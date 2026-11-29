@@ -455,7 +455,7 @@ def ensure_pango_rates(text):
 def pin_t7_prime_spec(text):
     """24.11.2026: T7 Прайм в «Спец» равен «Без границ».
     T7 Актив 2WD в «Без границ» нет.
-    T7 Актив 4WD снова в «Без границ» 2 600 000 / 2 500 000 (t7a4 в PANGO_BG, строка в BG_BLOCK).
+    T7 Актив 4WD в «Без границ» равен спецу: 2 700 000 / 2 600 000 (t7a4 в PANGO_BG и BG_BLOCK).
     «Спец» Актив 4WD не меняется: 2 700 000 / 2 600 000 (t7a4 в PANGO_FIX)."""
     sp = span(text, "PANGO_FIX")
     if sp:
