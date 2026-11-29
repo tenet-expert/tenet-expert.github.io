@@ -14,7 +14,7 @@ HELPERS = r'''    function isT8TwoWd(c){
       if(t.includes("4wd")||t.includes("ультра")||t.includes("7 мест")) return false;
       return t.includes("2wd") || t.includes("актив") || t.includes("прайм") || !t;
     }
-    function carIsMpt(c){ return !!(c && !c.invoice && (c.mpt || isT8TwoWd(c))); }
+    function carIsMpt(c){ return !!(c && (c.mpt || (!c.invoice && isT8TwoWd(c)))); }
     function carIsCorp(c){ return !!(c && !c.invoice && (c.corp || (typeof CORP_VINS!=="undefined"&&CORP_VINS.has(c.vin)) || isT8TwoWd(c))); }
     function kmHasBrandSub(m){
       if(!m) return false;
@@ -144,10 +144,9 @@ def flag_stock(text):
     n = 0
     for x in stock:
         if x.get("invoice"):
-            if x.get("mpt") or x.get("corp"):
-                n += 1
-            x["mpt"] = False
-            x["corp"] = False
+            # Keep mpt/corp from stock.json. Forcing both false dropped МПТ
+            # on special-invoice cars that are also MPT (e.g. EDXGB32BXTE087470).
+            pass
         elif is_t8_2wd(x):
             if not x.get("mpt") or not x.get("corp"):
                 n += 1
@@ -158,22 +157,23 @@ def flag_stock(text):
 
 
 def patch_badges(text):
-    xor = """      if(r.invoice) bits.push(`<span class="st inv">Спец инвойс</span>`);
-      else {
+    invoice_plus_mpt = """if(r.invoice) {
+        bits.push(`<span class="st inv">Спец инвойс</span>`);
         if(typeof carIsMpt==="function"?carIsMpt(r):r.mpt) bits.push(`<span class="st mpt">МПТ</span>`);
-        if(typeof carIsCorp==="function"?carIsCorp(r):(r.corp || (typeof CORP_VINS!=="undefined" && CORP_VINS.has(r.vin)))) bits.push(`<span class="st corp">Корпоративный</span>`);
       }"""
-    indep = """      if(r.invoice) bits.push(`<span class="st inv">Спец инвойс</span>`);
-      if(typeof carIsMpt==="function"?carIsMpt(r):r.mpt) bits.push(`<span class="st mpt">МПТ</span>`);
-      if(typeof carIsCorp==="function"?carIsCorp(r):(r.corp || (typeof CORP_VINS!=="undefined" && CORP_VINS.has(r.vin)))) bits.push(`<span class="st corp">Корпоративный</span>`);"""
-    indep_old = """      if(r.invoice) bits.push(`<span class="st inv">Спец инвойс</span>`);
-      if(r.mpt) bits.push(`<span class="st mpt">МПТ</span>`);
-      if(r.corp || (typeof CORP_VINS!=="undefined" && CORP_VINS.has(r.vin))) bits.push(`<span class="st corp">Корпоративный</span>`);"""
-    if xor in text:
+    if invoice_plus_mpt in text:
         return text, False
-    for old in (indep, indep_old):
-        if old in text:
-            return text.replace(old, xor, 1), True
+    # Exclusive invoice badge (followed by else): also keep МПТ when stock has mpt.
+    # Leave already-independent invoice+mpt badges alone, to avoid a duplicate mark.
+    m = re.search(
+        r'(else )?if\(r\.invoice\) bits\.push\(`<span class="st inv">Спец инвойс</span>`\);\n(\s*)else',
+        text,
+    )
+    if m:
+        prefix = "else " if m.group(1) else ""
+        repl = prefix + invoice_plus_mpt + "\n" + m.group(2) + "else"
+        text = text[: m.start()] + repl + text[m.end():]
+        return text, True
     old = """      if(r.mpt) bits.push(`<span class="st mpt">МПТ</span>`);
       if(r.corp || (typeof CORP_VINS!=="undefined" && CORP_VINS.has(r.vin))) bits.push(`<span class="st corp">Корпоративный</span>`);"""
     new = """      if(typeof carIsMpt==="function"?carIsMpt(r):r.mpt) bits.push(`<span class="st mpt">МПТ</span>`);
