@@ -76,15 +76,36 @@ def add_payload(payload):
         upd = payload["updated"]
     cars.extend(payload.get("cars") or [])
 
-for name in ("stock-part1.json", "stock-part2.json", "stock.json"):
+def load_stock_file(name):
     p = Path(name)
     if not p.exists():
-        continue
+        return None
     try:
         payload = json.loads(p.read_text())
     except Exception:
-        continue
-    add_payload(payload)
+        return None
+    if not isinstance(payload, dict):
+        return None
+    return payload
+
+# Prefer merged stock.json (spec/reserved/taxi/corp/mpt already applied by
+# the local sync). Parts are loaded after it only for VINs that stock.json
+# does not have: first-VIN-wins dedup would otherwise drop those flags.
+stock_payload = load_stock_file("stock.json")
+stock_n = len([c for c in ((stock_payload or {}).get("cars") or []) if c.get("vin")])
+if stock_n >= 40:
+    add_payload(stock_payload)
+    print("STOCK source: stock.json", stock_n)
+    for name in ("stock-part1.json", "stock-part2.json"):
+        payload = load_stock_file(name)
+        if payload:
+            add_payload(payload)
+else:
+    print("STOCK source: parts (stock.json missing or too small)")
+    for name in ("stock-part1.json", "stock-part2.json"):
+        payload = load_stock_file(name)
+        if payload:
+            add_payload(payload)
 
 if len({c.get("vin") for c in cars if c.get("vin")}) < 40:
     try:

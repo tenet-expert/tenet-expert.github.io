@@ -56,6 +56,33 @@ def main():
     if len(cars) < 40:
         raise SystemExit(f"too few cars: {len(cars)}")
 
+    # Preserve flags already written by the local sync (spec/taxi from Logic Star
+    # CSVs). This CI copy has no CSVs and must not strip those flags. reserved is
+    # not copied from the previous file: it comes from parts or manual-reserved.json
+    # so a VIN removed from the manual list can actually be un-reserved.
+    FLAG_KEYS = ("spec", "taxi", "corp", "mpt")
+    prev = {}
+    stock_path = Path("stock.json")
+    if stock_path.exists():
+        try:
+            old = json.loads(stock_path.read_text(encoding="utf-8"))
+            for c in old.get("cars") or []:
+                v = c.get("vin")
+                if v:
+                    prev[str(v)] = c
+        except Exception as e:
+            print("WARN previous stock.json unreadable:", e)
+    preserved = {k: 0 for k in FLAG_KEYS}
+    for c in cars:
+        old = prev.get(str(c.get("vin") or ""))
+        if not old:
+            continue
+        for k in FLAG_KEYS:
+            if old.get(k) is True and c.get(k) is not True:
+                c[k] = True
+                preserved[k] += 1
+    print("preserved flags from stock.json:", preserved)
+
     manual = load_manual()
     applied = []
     for c in cars:
