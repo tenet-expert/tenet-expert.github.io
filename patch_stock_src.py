@@ -23,6 +23,25 @@ def load_manual_reserved():
             out.add(v.strip().upper())
     return out
 
+def normalize_salon(car):
+    """Keep Logicstars interior colour. Black/Brown and Russian чёрный/черный/коричневый, any case."""
+    if not isinstance(car, dict) or "salon" not in car:
+        return car
+    raw = car.get("salon")
+    if raw is None:
+        return car
+    s = str(raw).strip().lower().replace("ё", "е")
+    if not s:
+        return car
+    if "коричн" in s or "brown" in s or "korich" in s:
+        car["salon"] = "Brown"
+    elif "черн" in s or s == "black":
+        car["salon"] = "Black"
+    else:
+        car["salon"] = str(raw).strip()
+    return car
+
+
 def normalize_t7_color(car):
     """T7 only: colour «Голубой» is stored as «Сине-зелёный». Other cars and colours are left as-is."""
     if not isinstance(car, dict):
@@ -205,6 +224,7 @@ for vin, stub in EXCL_CARS.items():
 for c in uniq:
     normalize_t7_color(c)
     normalize_trim(c)
+    normalize_salon(c)
 
 if len(uniq) < 40:
     print("skip stock inject, only", len(uniq), "cars")
