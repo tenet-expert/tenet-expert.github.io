@@ -136,9 +136,23 @@ STOCK_CARD = r"""    function stockCard(r){
       const priceTxt=price?rub(price)+" ₽":"—";
       const model=r.name||"";
       const trim=r.trim||"";
+      function stockSalonOf(car){
+        const mm=String(car&&car.model||"");
+        const nn=String(car&&car.name||"");
+        const tt=String(car&&car.trim||"").toLowerCase().replace(/ё/g,"е");
+        const t7p=(mm==="t7"||nn==="T7") && (tt.includes("прайм")||tt.includes("prime"));
+        const t9u=(mm==="t9"||mm==="tt9"||nn==="T9") && (tt.includes("ультра")||tt.includes("ultra"));
+        if(!t7p && !t9u) return "";
+        const s=String(car&&car.salon||"").toLowerCase().replace(/ё/g,"е");
+        if(s.includes("brown")||s.includes("коричн")||s.includes("korich")) return "brown";
+        if(s.includes("black")||s.includes("черн")) return "black";
+        return "";
+      }
+      const salon=stockSalonOf(r);
+      const swatch=salon?`<div class="st-swatch st-swatch-split"><span class="st-body">${escape(r.color||"")}</span><span class="st-salon st-salon-${salon}">салон: ${salon==="brown"?"коричневый":"чёрный"}</span></div>`:`<div class="st-swatch">${escape(r.color||"")}</div>`;
       return `<article class="st-row${tone?" "+tone:""}${reservedCls}${r.invoice?" is-invoice":""}${r.taxi?" is-taxi":""}${open}" data-st-card data-vin="${escape(r.vin||"")}">
         ${r.taxi?`<i class="st-taxi-dot" title="Подходит для такси" aria-label="Подходит для такси"></i>`:""}
-        <div class="st-swatch">${escape(r.color||"")}</div>
+        ${swatch}
         <div class="st-face">
           <b class="st-name">${escape(model)}${superOn?" · Спец":""}</b>
           <span class="st-trim">${escape(trim||"—")}</span>
