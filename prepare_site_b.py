@@ -21,8 +21,11 @@ if m:
             x["mpt"]=True
             x["corp"]=True
         salon=str(x.get("salon") or "")
-        if "коричнев" in salon.lower().replace("ё","е"):
+        sl=salon.lower().replace("ё","е")
+        if "коричнев" in sl or "brown" in sl or "korich" in sl:
             x["salon"]="Brown"
+        elif "черн" in sl or sl.strip()=="black":
+            x["salon"]="Black"
         if x.get("vin")=="EDEEB31B8TE003261":
             x["model"]="t4"
             x["name"]="T4"
