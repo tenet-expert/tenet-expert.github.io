@@ -35,7 +35,7 @@ def normalize_salon(car):
         return car
     if "черно-корич" in s or "коричн" in s or "brown" in s or "korich" in s:
         car["salon"] = "Brown"
-    elif "черн" in s or s == "black":
+    elif "черн" in s or "black" in s:
         car["salon"] = "Black"
     else:
         car["salon"] = str(raw).strip()

@@ -24,7 +24,7 @@ if m:
         sl=salon.lower().replace("ё","е")
         if "черно-корич" in sl or "коричн" in sl or "brown" in sl or "korich" in sl:
             x["salon"]="Brown"
-        elif "черн" in sl or sl.strip()=="black":
+        elif "черн" in sl or "black" in sl:
             x["salon"]="Black"
         if x.get("vin")=="EDEEB31B8TE003261":
             x["model"]="t4"
