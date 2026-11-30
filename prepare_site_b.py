@@ -22,7 +22,7 @@ if m:
             x["corp"]=True
         salon=str(x.get("salon") or "")
         sl=salon.lower().replace("ё","е")
-        if "коричнев" in sl or "brown" in sl or "korich" in sl:
+        if "черно-корич" in sl or "коричн" in sl or "brown" in sl or "korich" in sl:
             x["salon"]="Brown"
         elif "черн" in sl or sl.strip()=="black":
             x["salon"]="Black"

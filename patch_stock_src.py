@@ -33,7 +33,7 @@ def normalize_salon(car):
     s = str(raw).strip().lower().replace("ё", "е")
     if not s:
         return car
-    if "коричн" in s or "brown" in s or "korich" in s:
+    if "черно-корич" in s or "коричн" in s or "brown" in s or "korich" in s:
         car["salon"] = "Brown"
     elif "черн" in s or s == "black":
         car["salon"] = "Black"

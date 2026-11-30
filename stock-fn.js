@@ -204,7 +204,7 @@
         const t9u=(mm==="t9"||mm==="tt9"||nn==="T9") && (tt.includes("ультра")||tt.includes("ultra"));
         if(!t7p && !t9u) return "";
         const s=String(car&&car.salon||"").toLowerCase().replace(/ё/g,"е");
-        if(s.includes("brown")||s.includes("коричн")||s.includes("korich")) return "brown";
+        if(s.includes("черно-корич")||s.includes("brown")||s.includes("коричн")||s.includes("korich")) return "brown";
         if(s.includes("black")||s.includes("черн")) return "black";
         return "";
       }
