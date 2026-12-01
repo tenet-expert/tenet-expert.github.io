@@ -116,7 +116,7 @@ def pin_t9(text):
     return text[:sp[0]] + blk + text[sp[1]:]
 
 
-# 18.11.2026, указание Александра: модельный КМ T7 0/50, приоритетные VIN 0/0 (01.12.2026: без минуса).
+# 18.11.2026, указание Александра: модельный КМ T7 0/50, приоритетные VIN 0/50 (01.12.2026).
 # Chery Tiggo 7L (t7l) и кредитные поля (t7p/t7a4/t7p4 cr/crBack) не трогаются.
 # VIN-фиксы коридора (100/200, 50/100) не трогаются.
 T7_PRIO_VINS = (
@@ -127,11 +127,11 @@ T7_PRIO_VINS = (
     "EDEFD32B5TE102522",
 )
 T7_PRIO_ROWS = {
-    "EDEFB32B8TE105355": '{model:"T7",vin:"EDEFB32B8TE105355",trim:"Актив",year:"2026",color:"Белый",extra:"",pay:1000,kmTi:0,kmCash:0}',
-    "EDXFD32B2TE042710": '{model:"T7",vin:"EDXFD32B2TE042710",trim:"Актив 4WD",year:"2026",color:"Белый",extra:"",pay:1000,kmTi:0,kmCash:0}',
-    "EDEFB32BXTE100707": '{model:"T7",vin:"EDEFB32BXTE100707",trim:"Актив",year:"2026",color:"Белый",extra:"продана 26.11",pay:1000,kmTi:0,kmCash:0}',
-    "EDEFB32B8TE099203": '{model:"T7",vin:"EDEFB32B8TE099203",trim:"Прайм",year:"2026",color:"Белый",extra:"продана 28.11",pay:1000,kmTi:0,kmCash:0}',
-    "EDEFD32B5TE102522": '{model:"T7",vin:"EDEFD32B5TE102522",trim:"Прайм 4WD",year:"2026",color:"Белый",extra:"",pay:1000,kmTi:0,kmCash:0}',
+    "EDEFB32B8TE105355": '{model:"T7",vin:"EDEFB32B8TE105355",trim:"Актив",year:"2026",color:"Белый",extra:"",pay:1000,kmTi:0,kmCash:50}',
+    "EDXFD32B2TE042710": '{model:"T7",vin:"EDXFD32B2TE042710",trim:"Актив 4WD",year:"2026",color:"Белый",extra:"",pay:1000,kmTi:0,kmCash:50}',
+    "EDEFB32BXTE100707": '{model:"T7",vin:"EDEFB32BXTE100707",trim:"Актив",year:"2026",color:"Белый",extra:"продана 26.11",pay:1000,kmTi:0,kmCash:50}',
+    "EDEFB32B8TE099203": '{model:"T7",vin:"EDEFB32B8TE099203",trim:"Прайм",year:"2026",color:"Белый",extra:"продана 28.11",pay:1000,kmTi:0,kmCash:50}',
+    "EDEFD32B5TE102522": '{model:"T7",vin:"EDEFD32B5TE102522",trim:"Прайм 4WD",year:"2026",color:"Белый",extra:"",pay:1000,kmTi:0,kmCash:50}',
 }
 T7_PRIO_NOTE = "5 VIN: EDEFB32B8TE105355, EDXFD32B2TE042710, EDEFB32BXTE100707, EDEFB32B8TE099203, EDEFD32B5TE102522; остальные приоритеты T7 — стандарт 0/50"
 PRIO_EXTRA = {
@@ -139,13 +139,13 @@ PRIO_EXTRA = {
     "EDEFB32BXTE100707": "продана 26.11",
     "EDEFB32B8TE099203": "продана 28.11",
 }
-T7_PRIO_CORRIDOR = '{model:"T7",trim:"Приоритет",km:"0 / 0",note:"' + T7_PRIO_NOTE + '"}'
+T7_PRIO_CORRIDOR = '{model:"T7",trim:"Приоритет",km:"0 / 50",note:"' + T7_PRIO_NOTE + '"}'
 T7_ROW_RE = re.compile(r'\{model:"T7",trim:"([^"]*)",km:"([^"]*)",note:"([^"]*)"\}')
 T7_PRIO_ITEM_RE = re.compile(r'\{model:"T7",vin:"([A-Z0-9]{17})"[^}]*\}')
 
 
 def pin_t7(text):
-    """18.11.2026: TENET T7 КМ = 0 / 50; 5 приоритетных VIN = 0 / 0 (01.12.2026: без минуса).
+    """18.11.2026: TENET T7 КМ = 0 / 50; 5 приоритетных VIN = 0 / 50 (01.12.2026).
 
     Защищает живой сайт от отката следующим синкам (ту-google / patch_terms_sync),
     если в Sheet снова окажется старое 30/80. Не меняет Chery Tiggo 7L и cr/crBack.
@@ -186,7 +186,7 @@ def pin_t7(text):
     blk = T7_ROW_RE.sub(_gen, blk)
     text = text[:sp[0]] + blk + text[sp[1]:]
 
-    # TERMS_PRIO: 5 VIN 0/0; старый модельный 30/80 у прочих T7 -> 0/50
+    # TERMS_PRIO: 5 VIN 0/50; старый модельный 30/80 у прочих T7 -> 0/50
     sp = _span(text, "TERMS_PRIO")
     if sp:
         blk = text[sp[0]:sp[1]]
@@ -197,9 +197,9 @@ def pin_t7(text):
             if vin in T7_PRIO_VINS:
                 seen.add(vin)
                 row = re.sub(r"kmTi:-?\d+", "kmTi:0", row, count=1)
-                row = re.sub(r"kmCash:-?\d+", "kmCash:0", row, count=1)
+                row = re.sub(r"kmCash:-?\d+", "kmCash:50", row, count=1)
                 if "kmTi:" not in row:
-                    row = row[:-1] + ",kmTi:0,kmCash:0}"
+                    row = row[:-1] + ",kmTi:0,kmCash:50}"
                 return row
             if re.search(r"kmTi:30\b", row) and re.search(r"kmCash:80\b", row):
                 row = re.sub(r"kmTi:30\b", "kmTi:0", row, count=1)
@@ -367,8 +367,67 @@ def pin_rrc_2026(text):
     return text
 
 
+
+T8_PRIO_VINS = (
+    "EDXGD34B5TE095631",
+    "EDXGD34B8TE095347",
+)
+T8_PRIO_NOTE = "Только 2 VIN Prime 4WD; приоритетные 2WD — стандарт 0/30"
+T8_PRIO_CORRIDOR = '{model:"T8",trim:"Приоритет",km:"0 / 50",note:"' + T8_PRIO_NOTE + '"}'
+T8_PRIO_ROWS = {
+    "EDXGD34B5TE095631": '{model:"T8",vin:"EDXGD34B5TE095631",trim:"Прайм 7 мест 4WD",year:"2026",color:"Чёрный",extra:"",pay:1000,kmTi:0,kmCash:50}',
+    "EDXGD34B8TE095347": '{model:"T8",vin:"EDXGD34B8TE095347",trim:"Прайм 7 мест 4WD",year:"2026",color:"Белый",extra:"продана 27.11",pay:1000,kmTi:0,kmCash:50}',
+}
+T8_ROW_RE = re.compile(r'\{model:"T8",trim:"([^"]*)",km:"([^"]*)",note:"([^"]*)"\}')
+T8_PRIO_ITEM_RE = re.compile(r'\{model:"T8",vin:"([A-Z0-9]{17})"[^}]*\}')
+
+
+def pin_t8_prio(text):
+    """01.12.2026: T8 приоритет 0/50 (вместо −50/0), два VIN Prime 4WD kmTi 0 / kmCash 50."""
+    sp = _span(text, "KM_CORRIDOR")
+    if sp:
+        blk = text[sp[0]:sp[1]]
+        has_prio = False
+        for m in T8_ROW_RE.finditer(blk):
+            if "приоритет" in m.group(1).lower():
+                has_prio = True
+                blk = blk[:m.start()] + T8_PRIO_CORRIDOR + blk[m.end():]
+                break
+        if not has_prio:
+            m0 = T8_ROW_RE.search(blk)
+            if m0:
+                blk = blk[:m0.start()] + T8_PRIO_CORRIDOR + ",\n      " + blk[m0.start():]
+        text = text[:sp[0]] + blk + text[sp[1]:]
+    sp = _span(text, "TERMS_PRIO")
+    if sp:
+        blk = text[sp[0]:sp[1]]
+        seen = set()
+        def _prio(m):
+            vin = m.group(1)
+            row = m.group(0)
+            if vin in T8_PRIO_VINS:
+                seen.add(vin)
+                row = re.sub(r"kmTi:-?\d+", "kmTi:0", row, count=1)
+                row = re.sub(r"kmCash:-?\d+", "kmCash:50", row, count=1)
+                if "kmTi:" not in row:
+                    row = row[:-1] + ",kmTi:0,kmCash:50}"
+                return row
+            return row
+        blk = T8_PRIO_ITEM_RE.sub(_prio, blk)
+        missing = [v for v in T8_PRIO_VINS if v not in seen]
+        if missing:
+            ins = ",\n      ".join(T8_PRIO_ROWS[v] for v in missing)
+            end = blk.rfind("]")
+            head = blk[:end].rstrip()
+            if not head.endswith(",") and not head.endswith("["):
+                head += ","
+            blk = head + "\n      " + ins + "\n    ];"
+        text = text[:sp[0]] + blk + text[sp[1]:]
+    return text
+
+
 def fix_data(text):
-    text = pin_l6(sync_vin_forks(pin_t7(pin_t9(text))))
+    text = pin_l6(sync_vin_forks(pin_t8_prio(pin_t7(pin_t9(text)))))
     sp = _span(text, "KM_MODELS")
     if not sp:
         return pin_rrc_2026(text)
@@ -390,6 +449,13 @@ def fix_data(text):
                 if kind == "km" and not any(f[0] == model and f[1] == "prio" for f in fixes):
                     row = _set(_set(row, "prioMin", max(0, ti)), "prioMax", cash)
         row = re.sub(r"prioMin:-\d+", "prioMin:0", row)
+        # 01.12.2026: сбор KM TENET 2%; приоритет T7/T8 = 0/50
+        if re.search(r'brand:"TENET"', row) and "TENET PLUS" not in row:
+            row = re.sub(r"fee:0\.01\b", "fee:0.02", row, count=1)
+        mid = re.search(r'id:"([^"]+)"', row)
+        if mid and mid.group(1) in ("t7a","t7p","t7a4","t7p4","t8a","t8p","t8p4","t8u4"):
+            row = re.sub(r"prioMin:-?\d+", "prioMin:0", row, count=1)
+            row = re.sub(r"prioMax:-?\d+", "prioMax:50", row, count=1)
         lines[k] = row
     nb = "\n".join(lines)
     return pin_rrc_2026(text[:sp[0]] + nb + text[sp[1]:])
@@ -1096,12 +1162,12 @@ def pin_t4l_4wd(text):
     """26.11.2026: T4L Active/Prime 4WD из прайса. РРЦ и дилерская, официальные скидки 0.
     Держит строки, если синк канона их ещё не привёз или привёз со старыми цифрами."""
     rows = {
-        "t4la4": '{id:"t4la4",brand:"TENET",name:"T4L Active 4WD",stock:"t4l",rrc:2504000,dealer:2409000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50}',
-        "t4lp4": '{id:"t4lp4",brand:"TENET",name:"T4L Prime 4WD",stock:"t4l",rrc:2670000,dealer:2580000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50}',
+        "t4la4": '{id:"t4la4",brand:"TENET",name:"T4L Active 4WD",stock:"t4l",rrc:2504000,dealer:2409000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.02,kmMin:0,kmMax:50,prioMin:0,prioMax:50}',
+        "t4lp4": '{id:"t4lp4",brand:"TENET",name:"T4L Prime 4WD",stock:"t4l",rrc:2670000,dealer:2580000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.02,kmMin:0,kmMax:50,prioMin:0,prioMax:50}',
     }
     nums = {
-        "t4la4": {"rrc": 2504000, "dealer": 2409000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0, "bonus": 0.02, "vat": 1.22, "fee": 0.01, "kmMin": 0, "kmMax": 50, "prioMin": 0, "prioMax": 50},
-        "t4lp4": {"rrc": 2670000, "dealer": 2580000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0, "bonus": 0.02, "vat": 1.22, "fee": 0.01, "kmMin": 0, "kmMax": 50, "prioMin": 0, "prioMax": 50},
+        "t4la4": {"rrc": 2504000, "dealer": 2409000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0, "bonus": 0.02, "vat": 1.22, "fee": 0.02, "kmMin": 0, "kmMax": 50, "prioMin": 0, "prioMax": 50},
+        "t4lp4": {"rrc": 2670000, "dealer": 2580000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0, "bonus": 0.02, "vat": 1.22, "fee": 0.02, "kmMin": 0, "kmMax": 50, "prioMin": 0, "prioMax": 50},
     }
     a = text.find("const KM_MODELS")
     b = text.find("];", a if a >= 0 else 0)
