@@ -1058,7 +1058,8 @@ TPLUS_CHOICE_EXTRA = 0
 
 
 def pin_tplus_extra(text):
-    """Выбор = спец T+ (без +70 000). Держит extra:0 и цены = PANGO_FIX."""
+    """Выбор = спец T+ (без +70 000). Держит extra:0 и цены = PANGO_FIX.
+    L6 Ultra 4WD (l6u4) в «Выбор» не входит — только спец."""
     a = text.find("TPLUS_CHOICE_START")
     b = text.find("TPLUS_CHOICE_END", a if a >= 0 else 0)
     if a < 0 or b < 0:
@@ -1070,6 +1071,8 @@ def pin_tplus_extra(text):
     fix = {i: (int(c), int(ti)) for i, c, ti in re.findall(
         r"([A-Za-z0-9]+):\{cash:(\d+),ti:(\d+)\}", m.group(1))}
     block2 = re.sub(r"extra:\d+", "extra:%d" % TPLUS_CHOICE_EXTRA, block, count=1)
+    block2 = re.sub(r",\n\s*l6u4:\{cash:\d+,ti:\d+\}", "", block2)
+    block2 = re.sub(r"\n\s*l6u4:\{cash:\d+,ti:\d+\},?", "", block2)
     for i in ("l4s", "l4e", "l6e", "l6u"):
         if i not in fix:
             continue
