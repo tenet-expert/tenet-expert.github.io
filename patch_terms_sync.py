@@ -319,6 +319,7 @@ def ensure_l6u4(text):
 
 
 TPLUS_CHOICE_EXTRA = 0
+TPLUS_CHOICE_EXCLUDE = frozenset({"l6u4"})  # Ультра 4WD: только спец, не «Выбор»
 TPLUS_CHOICE_LABEL = "TENET Plus Выбор"
 TPLUS_CHOICE_UNTIL = "2026-12-31"
 TPLUS_CHOICE_START = "    /* TPLUS_CHOICE_START 24.11.2026: «Выбор» = спец T+, нал и ТИ. До 31.12.2026 включительно, Europe/Samara. С 01.01.2027 tplusChoiceOn()=false. */"
@@ -383,10 +384,10 @@ def ensure_tplus_choice(text):
     """01.12.2026: «Выбор» = спец T+, нал и ТИ (без +70 000).
     Срок до 31.12.2026 включительно (Europe/Samara); с 01.01.2027 tplusChoiceOn()=false.
     Пин пишет цены из PANGO_FIX + TPLUS_CHOICE_EXTRA (сейчас 0). L4: Style (l4s), затем Elegant (l4e).
-    В «Выбор» попадают только комплектации, у которых есть спец в PANGO_FIX."""
+    L6 Ultra 4WD (l6u4) имеет спец, но в «Выбор» не входит (TPLUS_CHOICE_EXCLUDE)."""
     fix = _pango_fix_map(text)
     plus_order = {"l4s": 0, "l4e": 1, "l6e": 2, "l6u": 3}
-    ids = [i for i in _tplus_model_ids(text) if i in fix]
+    ids = [i for i in _tplus_model_ids(text) if i in fix and i not in TPLUS_CHOICE_EXCLUDE]
     ids.sort(key=lambda i: (plus_order.get(i, 50), i))
     prices = []
     for i in ids:
