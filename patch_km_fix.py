@@ -116,7 +116,7 @@ def pin_t9(text):
     return text[:sp[0]] + blk + text[sp[1]:]
 
 
-# 18.11.2026, указание Александра: модельный КМ T7 0/50, пять приоритетных VIN −50/0.
+# 18.11.2026, указание Александра: модельный КМ T7 0/50, приоритетные VIN 0/0 (01.12.2026: без минуса).
 # Chery Tiggo 7L (t7l) и кредитные поля (t7p/t7a4/t7p4 cr/crBack) не трогаются.
 # VIN-фиксы коридора (100/200, 50/100) не трогаются.
 T7_PRIO_VINS = (
@@ -127,11 +127,11 @@ T7_PRIO_VINS = (
     "EDEFD32B5TE102522",
 )
 T7_PRIO_ROWS = {
-    "EDEFB32B8TE105355": '{model:"T7",vin:"EDEFB32B8TE105355",trim:"Актив",year:"2026",color:"Белый",extra:"",pay:1000,kmTi:-50,kmCash:0}',
-    "EDXFD32B2TE042710": '{model:"T7",vin:"EDXFD32B2TE042710",trim:"Актив 4WD",year:"2026",color:"Белый",extra:"",pay:1000,kmTi:-50,kmCash:0}',
-    "EDEFB32BXTE100707": '{model:"T7",vin:"EDEFB32BXTE100707",trim:"Актив",year:"2026",color:"Белый",extra:"продана 26.11",pay:1000,kmTi:-50,kmCash:0}',
-    "EDEFB32B8TE099203": '{model:"T7",vin:"EDEFB32B8TE099203",trim:"Прайм",year:"2026",color:"Белый",extra:"продана 28.11",pay:1000,kmTi:-50,kmCash:0}',
-    "EDEFD32B5TE102522": '{model:"T7",vin:"EDEFD32B5TE102522",trim:"Прайм 4WD",year:"2026",color:"Белый",extra:"",pay:1000,kmTi:-50,kmCash:0}',
+    "EDEFB32B8TE105355": '{model:"T7",vin:"EDEFB32B8TE105355",trim:"Актив",year:"2026",color:"Белый",extra:"",pay:1000,kmTi:0,kmCash:0}',
+    "EDXFD32B2TE042710": '{model:"T7",vin:"EDXFD32B2TE042710",trim:"Актив 4WD",year:"2026",color:"Белый",extra:"",pay:1000,kmTi:0,kmCash:0}',
+    "EDEFB32BXTE100707": '{model:"T7",vin:"EDEFB32BXTE100707",trim:"Актив",year:"2026",color:"Белый",extra:"продана 26.11",pay:1000,kmTi:0,kmCash:0}',
+    "EDEFB32B8TE099203": '{model:"T7",vin:"EDEFB32B8TE099203",trim:"Прайм",year:"2026",color:"Белый",extra:"продана 28.11",pay:1000,kmTi:0,kmCash:0}',
+    "EDEFD32B5TE102522": '{model:"T7",vin:"EDEFD32B5TE102522",trim:"Прайм 4WD",year:"2026",color:"Белый",extra:"",pay:1000,kmTi:0,kmCash:0}',
 }
 T7_PRIO_NOTE = "5 VIN: EDEFB32B8TE105355, EDXFD32B2TE042710, EDEFB32BXTE100707, EDEFB32B8TE099203, EDEFD32B5TE102522; остальные приоритеты T7 — стандарт 0/50"
 PRIO_EXTRA = {
@@ -139,13 +139,13 @@ PRIO_EXTRA = {
     "EDEFB32BXTE100707": "продана 26.11",
     "EDEFB32B8TE099203": "продана 28.11",
 }
-T7_PRIO_CORRIDOR = '{model:"T7",trim:"Приоритет",km:"−50 / 0",note:"' + T7_PRIO_NOTE + '"}'
+T7_PRIO_CORRIDOR = '{model:"T7",trim:"Приоритет",km:"0 / 0",note:"' + T7_PRIO_NOTE + '"}'
 T7_ROW_RE = re.compile(r'\{model:"T7",trim:"([^"]*)",km:"([^"]*)",note:"([^"]*)"\}')
 T7_PRIO_ITEM_RE = re.compile(r'\{model:"T7",vin:"([A-Z0-9]{17})"[^}]*\}')
 
 
 def pin_t7(text):
-    """18.11.2026: TENET T7 КМ = 0 / 50; 5 приоритетных VIN = −50 / 0.
+    """18.11.2026: TENET T7 КМ = 0 / 50; 5 приоритетных VIN = 0 / 0 (01.12.2026: без минуса).
 
     Защищает живой сайт от отката следующим синкам (ту-google / patch_terms_sync),
     если в Sheet снова окажется старое 30/80. Не меняет Chery Tiggo 7L и cr/crBack.
@@ -186,7 +186,7 @@ def pin_t7(text):
     blk = T7_ROW_RE.sub(_gen, blk)
     text = text[:sp[0]] + blk + text[sp[1]:]
 
-    # TERMS_PRIO: 5 VIN −50/0; старый модельный 30/80 у прочих T7 -> 0/50
+    # TERMS_PRIO: 5 VIN 0/0; старый модельный 30/80 у прочих T7 -> 0/50
     sp = _span(text, "TERMS_PRIO")
     if sp:
         blk = text[sp[0]:sp[1]]
@@ -196,10 +196,10 @@ def pin_t7(text):
             row = m.group(0)
             if vin in T7_PRIO_VINS:
                 seen.add(vin)
-                row = re.sub(r"kmTi:-?\d+", "kmTi:-50", row, count=1)
+                row = re.sub(r"kmTi:-?\d+", "kmTi:0", row, count=1)
                 row = re.sub(r"kmCash:-?\d+", "kmCash:0", row, count=1)
                 if "kmTi:" not in row:
-                    row = row[:-1] + ",kmTi:-50,kmCash:0}"
+                    row = row[:-1] + ",kmTi:0,kmCash:0}"
                 return row
             if re.search(r"kmTi:30\b", row) and re.search(r"kmCash:80\b", row):
                 row = re.sub(r"kmTi:30\b", "kmTi:0", row, count=1)
@@ -385,9 +385,11 @@ def fix_data(text):
         for model, kind, ti, cash, trim in fixes:
             if _model_match(model, row) and _trim_match(trim, row):
                 a, b = ("prioMin", "prioMax") if kind == "prio" else ("kmMin", "kmMax")
-                row = _set(_set(row, a, ti), b, cash)
+                ti_set = max(0, ti) if a == "prioMin" else ti
+                row = _set(_set(row, a, ti_set), b, cash)
                 if kind == "km" and not any(f[0] == model and f[1] == "prio" for f in fixes):
-                    row = _set(_set(row, "prioMin", ti), "prioMax", cash)
+                    row = _set(_set(row, "prioMin", max(0, ti)), "prioMax", cash)
+        row = re.sub(r"prioMin:-\d+", "prioMin:0", row)
         lines[k] = row
     nb = "\n".join(lines)
     return pin_rrc_2026(text[:sp[0]] + nb + text[sp[1]:])

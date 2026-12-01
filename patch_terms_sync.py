@@ -613,7 +613,7 @@ def ensure_local(text):
     text = move_plus_specs(text)
     text = drop_sold_vin_specs(text)
     # 27.10.2026: КМ «A / B» из Sheet = фикс A с ТИ / B без ТИ строго по позиции.
-    # 18.11.2026: pin_t7 в patch_km_fix.fix_data держит T7 0/50 и 5 приоритетных VIN −50/0,
+    # 18.11.2026: pin_t7 в patch_km_fix.fix_data держит T7 0/50 и 5 приоритетных VIN 0/0,
     # даже если Sheet/канон вернут старое 30/80.
     # Кредит T7 (18.11.2026): t7p/t7a4/t7p4 = 50/30; NO_CREDIT держит t7a (Актив 2WD) на cr 0 / crBack 0.
     try:
