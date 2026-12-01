@@ -645,7 +645,7 @@ def ensure_local(text):
     text = pin_t7_prime_spec(text)
     # 01.12.2026: «TENET Plus Выбор» = спец T+ (без +70 000). Пин, чтобы синк не вернул надбавку.
     text = ensure_tplus_choice(text)
-    # 19.11.2026: спец «Без границ» до 30.11. Пин, чтобы синк ТУ не стёр программу.
+    # 19.11.2026: спец «Без границ» до 31.12. Пин, чтобы синк ТУ не стёр программу.
     try:
         if hasattr(patch_km_fix, "ensure_borderless"):
             text = patch_km_fix.ensure_borderless(text)
