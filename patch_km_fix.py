@@ -663,11 +663,11 @@ def js_ok(html):
     return True
 
 
-BG_START = "    /* TENET_BG_START 19.11.2026: аналог спеца до 30.11.2026 включительно, Europe/Samara. С 01.12.2026 termsBgActive()=false. T7 Актив 4WD в «Без границ» 2 700 000 / 2 600 000 (t7a4), как спец. */"
+BG_START = "    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. T7 Актив 4WD в «Без границ» 2 700 000 / 2 600 000 (t7a4), как спец. */"
 BG_END = "    /* TENET_BG_END */"
 
-BG_BLOCK = r'''    /* TENET_BG_START 19.11.2026: аналог спеца до 30.11.2026 включительно, Europe/Samara. С 01.12.2026 termsBgActive()=false. T7 Актив 4WD в «Без границ» 2 700 000 / 2 600 000 (t7a4), как спец. */
-    const TERMS_BG_UNTIL = "2026-11-30";
+BG_BLOCK = r'''    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. T7 Актив 4WD в «Без границ» 2 700 000 / 2 600 000 (t7a4), как спец. */
+    const TERMS_BG_UNTIL = "2026-12-31";
     const TERMS_BG = [
       {model:"T7",trim:"Актив 4WD",price:"2 700 нал, 2 600 ТИ"},
       {model:"T7",trim:"Прайм 2WD",price:"2 550 нал, 2 450 ТИ"},
@@ -693,7 +693,7 @@ BG_BLOCK = r'''    /* TENET_BG_START 19.11.2026: аналог спеца до 30
       tt9u7:{cash:3900000,ti:3700000}
     };
     function termsBgActive(){
-      /* Until 2026-11-30 inclusive, Europe/Samara (UTC+4, no DST). */
+      /* Until 2026-12-31 inclusive, Europe/Samara (UTC+4, no DST). */
       try{
         const ymd=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Samara",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
         return ymd<=TERMS_BG_UNTIL;
@@ -746,7 +746,7 @@ BG_SECTION = (
     '<section class="terms-acc spec-bg"><h2 class="terms-acc-h">'
     '<button type="button" class="terms-acc-btn" aria-expanded="false" aria-controls="spec-bg-panel">'
     '<span class="terms-chevron" aria-hidden="true"></span>'
-    '<span class="terms-acc-title">Без границ · до 30.11</span></button></h2>'
+    '<span class="terms-acc-title">Без границ · до 31.12</span></button></h2>'
     '<div class="terms-acc-panel" id="spec-bg-panel" hidden><div class="terms-cards">`+termGroup(TERMS_BG,"price")+`</div></div></section>`:""}`+'
 )
 
@@ -792,7 +792,7 @@ def _insert_block(text):
 
 
 def _insert_terms_section(text):
-    if "spec-bg-panel" in text and "Без границ · до 30.11" in text:
+    if "spec-bg-panel" in text and "Без границ · до 31.12" in text:
         return text
     needle = '`<div class="terms-spec">`+\n        `<section class="terms-acc spec-tenet">'
     if needle not in text:
@@ -912,7 +912,7 @@ def _insert_plus_section(text):
     """TENET Plus Выбор sits in the same спеццены block as «Без границ»."""
     if "TENET Plus Выбор" in text and "spec-vybor-panel" in text:
         return text
-    needle = 'id="spec-bg-panel"><h3>Без границ · до 30.11</h3><div class="terms-cards">`+termGroup(TERMS_BG,"price")+`</div></section>`:""}`+'
+    needle = 'id="spec-bg-panel"><h3>Без границ · до 31.12</h3><div class="terms-cards">`+termGroup(TERMS_BG,"price")+`</div></section>`:""}`+'
     section = (
         needle + "\n        "
         '`${typeof tplusChoiceOn==="function"&&tplusChoiceOn()?'
