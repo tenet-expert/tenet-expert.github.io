@@ -318,10 +318,10 @@ def ensure_l6u4(text):
 
 
 
-TPLUS_CHOICE_EXTRA = 70000
+TPLUS_CHOICE_EXTRA = 0
 TPLUS_CHOICE_LABEL = "TENET Plus Выбор"
-TPLUS_CHOICE_UNTIL = "2026-11-30"
-TPLUS_CHOICE_START = "    /* TPLUS_CHOICE_START 24.11.2026: «Выбор» = спец T+ + 70 000 ₽, нал и ТИ. До 30.11.2026 включительно, Europe/Samara. С 01.12.2026 tplusChoiceOn()=false. */"
+TPLUS_CHOICE_UNTIL = "2026-12-31"
+TPLUS_CHOICE_START = "    /* TPLUS_CHOICE_START 24.11.2026: «Выбор» = спец T+, нал и ТИ. До 31.12.2026 включительно, Europe/Samara. С 01.01.2027 tplusChoiceOn()=false. */"
 TPLUS_CHOICE_END = "    /* TPLUS_CHOICE_END */"
 
 
@@ -380,10 +380,10 @@ def _tplus_choice_block(prices, until):
 
 
 def ensure_tplus_choice(text):
-    """24.11.2026: «Выбор» = спеццена T+ + 70 000, нал и ТИ.
-    Срок до 30.11.2026 включительно (Europe/Samara); с 01.12 tplusChoiceOn()=false.
-    Пин пишет цены из PANGO_FIX + TPLUS_CHOICE_EXTRA. L4: Style (l4s), затем Elegant (l4e).
-    Комплектации без спеца (например l6u4) не выдумываем."""
+    """01.12.2026: «Выбор» = спец T+, нал и ТИ (без +70 000).
+    Срок до 31.12.2026 включительно (Europe/Samara); с 01.01.2027 tplusChoiceOn()=false.
+    Пин пишет цены из PANGO_FIX + TPLUS_CHOICE_EXTRA (сейчас 0). L4: Style (l4s), затем Elegant (l4e).
+    В «Выбор» попадают только комплектации, у которых есть спец в PANGO_FIX."""
     fix = _pango_fix_map(text)
     plus_order = {"l4s": 0, "l4e": 1, "l6e": 2, "l6u": 3}
     ids = [i for i in _tplus_model_ids(text) if i in fix]
@@ -642,7 +642,7 @@ def ensure_local(text):
     except Exception as e:
         print("terms sync: t4l 4wd pin skipped:", e)
     text = pin_t7_prime_spec(text)
-    # 24.11.2026: «TENET Plus Выбор» = спец T+. Пин, чтобы синк не вернул +70 000.
+    # 01.12.2026: «TENET Plus Выбор» = спец T+ (без +70 000). Пин, чтобы синк не вернул надбавку.
     text = ensure_tplus_choice(text)
     # 19.11.2026: спец «Без границ» до 30.11. Пин, чтобы синк ТУ не стёр программу.
     try:

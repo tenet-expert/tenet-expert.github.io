@@ -1054,11 +1054,11 @@ def pin_l6u4_ui(text):
     return text
 
 
-TPLUS_CHOICE_EXTRA = 70000
+TPLUS_CHOICE_EXTRA = 0
 
 
 def pin_tplus_extra(text):
-    """Выбор = спец T+ + 70 000. Держит надбавку, если в файле ещё extra:0."""
+    """Выбор = спец T+ (без +70 000). Держит extra:0 и цены = PANGO_FIX."""
     a = text.find("TPLUS_CHOICE_START")
     b = text.find("TPLUS_CHOICE_END", a if a >= 0 else 0)
     if a < 0 or b < 0:

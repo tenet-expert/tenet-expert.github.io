@@ -171,7 +171,7 @@
     const TPLUS_CHOICE = {
       label:"TENET Plus Выбор",
       until:"2026-12-31",
-      extra:70000,
+      extra:0,
       prices:{
         l4s:{cash:2300000,ti:2200000},
         l4e:{cash:2400000,ti:2300000},
