@@ -4737,7 +4737,8 @@ async function pingTelegram(body){
       {model:"L4",trim:"Style",price:"2 300 нал, 2 200 ТИ"},
       {model:"L4",trim:"Elegant",price:"2 400 нал, 2 300 ТИ"},
       {model:"L6",trim:"Elegant",price:"2 600 нал, 2 500 ТИ"},
-      {model:"L6",trim:"Ultra",price:"2 700 нал, 2 600 ТИ"}
+      {model:"L6",trim:"Ultra",price:"2 700 нал, 2 600 ТИ"},
+      {model:"L6",trim:"Ultra 4WD",price:"2 800 нал, 2 700 ТИ"}
     ];
     const PANGO_FIX = {
       t4la:{cash:2150000,ti:2100000},
@@ -4756,7 +4757,8 @@ async function pingTelegram(body){
       l4s:{cash:2300000,ti:2200000},
       l4e:{cash:2400000,ti:2300000},
       l6e:{cash:2600000,ti:2500000},
-      l6u:{cash:2700000,ti:2600000}
+      l6u:{cash:2700000,ti:2600000},
+      l6u4:{cash:2800000,ti:2700000}
     };
     const PANGO_BUNDLE = 150000;
     const PANGO_RATE_A = 18.4;
@@ -4839,17 +4841,18 @@ async function pingTelegram(body){
     }
     /* TENET_BG_END */
 
-    /* TPLUS_CHOICE_START 24.11.2026: «Выбор» = спец T+ + 70 000 ₽, нал и ТИ. До 31.12.2026 включительно, Europe/Samara. С 01.01.2027 tplusChoiceOn()=false. */
+    /* TPLUS_CHOICE_START 24.11.2026: «Выбор» = спец T+, нал и ТИ. До 31.12.2026 включительно, Europe/Samara. С 01.01.2027 tplusChoiceOn()=false. */
     const TPLUS_CHOICE_UNTIL = "2026-12-31";
     const TPLUS_CHOICE = {
       label:"TENET Plus Выбор",
       until:"2026-12-31",
       extra:70000,
       prices:{
-        l4s:{cash:2370000,ti:2270000},
-        l4e:{cash:2470000,ti:2370000},
-        l6e:{cash:2670000,ti:2570000},
-        l6u:{cash:2770000,ti:2670000}
+        l4s:{cash:2300000,ti:2200000},
+        l4e:{cash:2400000,ti:2300000},
+        l6e:{cash:2600000,ti:2500000},
+        l6u:{cash:2700000,ti:2600000},
+        l6u4:{cash:2800000,ti:2700000}
       }
     };
     /* TPLUS_CHOICE_END */
