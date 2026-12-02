@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Карточка «График сотрудников» в кабинет tenet-expert.github.io."""
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parent
-MARKER = "/* График сотрудников · октябрь 2026"
+MARKER = "/* График сотрудников"
 
 CARD_ANCHOR = '["calc","%","Калькулятор","Платёж и калькулятор КМ от 10.09"]'
 CARD_LINE = '["sched","Гр","График сотрудников","Октябрь: смены, дежурства, собрание"],\n        '
@@ -13,6 +14,8 @@ EXTRA_NEW = 'boardrep:"Отчёт",sched:"График"}'
 
 MAP_OLD = "offer,tune,senior}"
 MAP_NEW = "offer,tune,senior,sched}"
+
+SCRIPT_RE = re.compile(r"<script>\s*/\* График сотрудников[\s\S]*?</script>")
 
 
 def patch(html: str, css: str, js: str) -> str:
@@ -24,15 +27,18 @@ def patch(html: str, css: str, js: str) -> str:
         html = html.replace(MAP_OLD, MAP_NEW, 1)
     if "hub/sched.jpg" not in html and "</style>" in html:
         html = html.replace("</style>", "\n" + css.strip() + "\n</style>", 1)
-    if MARKER not in html:
+    block = "<script>\n" + js.strip() + "\n</script>"
+    if SCRIPT_RE.search(html):
+        html = SCRIPT_RE.sub(block, html, count=1)
+    else:
         anchor = '<nav class="bot" id="navBot"></nav>\n  <script>'
-        block = (
+        insert = (
             '<nav class="bot" id="navBot"></nav>\n  <script>\n'
             + js.strip()
             + "\n  </script>\n  <script>"
         )
         if anchor in html:
-            html = html.replace(anchor, block, 1)
+            html = html.replace(anchor, insert, 1)
         elif "</body>" in html:
             html = html.replace("</body>", "<script>\n" + js.strip() + "\n</script>\n</body>", 1)
     return html
@@ -53,6 +59,10 @@ def main():
             done += 1
         else:
             print("unchanged", p)
+    site = ROOT / "_site"
+    site.mkdir(exist_ok=True)
+    (site / "sched.js").write_text(js, encoding="utf-8")
+    print("wrote", site / "sched.js")
     if not done:
         print("schedule patch: nothing to write")
 

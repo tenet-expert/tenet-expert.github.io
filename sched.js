@@ -1,7 +1,7 @@
-/* График сотрудников · октябрь 2026. Коды дня:
+/* График сотрудников · октябрь–декабрь 2026. Коды дня:
    . выходной  8 смена  M мероприятие  D дежурство
    T обучение  S собрание  V отпуск
-   1 смена «1»  e мероприятие «1»  4/2 число в салоне */
+   1 смена «1»  e мероприятие «1»  4/5/6/2 число в салоне */
 var SCHED_STATE = { day: 0, person: "", group: "all" };
 
 var SCHED_OCT = {
@@ -155,8 +155,97 @@ var SCHED_NOV = {
   ]
 };
 
-var SCHED = SCHED_NOV;
-var SCHED_MONTHS = { nov: SCHED_NOV, oct: SCHED_OCT };
+var SCHED_DEC = {
+  year: 2026,
+  month: 12,
+  title: "Декабрь",
+  gen: "декабря",
+  short: "ДЕК",
+  groups: [
+    {
+      id: "sales",
+      title: "TENET",
+      note: "В салоне по графику — 4–6",
+      floor: "4444445544555544555455445655554",
+      people: [
+        { id: "spitsyn", last: "Спицын", first: "Александр", days: "VVVVV8888T8888..888.88.8888888." },
+        { id: "ahmad", last: "Ахмадуллин", first: "Тимур", days: "D..S888..TD88...88D...88D...888" },
+        { id: "baz", last: "Базарнов", first: "Роман", days: ".D88...D88T..D88...888...D88..." },
+        { id: "volk", last: "Волкодаев", first: "Сергей", days: "888S..D..T888...D88..D8..888..D" },
+        { id: "dem", last: "Демьянов", first: "Глеб", days: "...D888..T88D...888...D88...D88" },
+        { id: "lav", last: "Лавров", first: "Михаил", days: "VVVVVVV8D8T..88D...8D...88..8D8" },
+        { id: "randin", last: "Рандин", first: "Иван", days: "88.S8D8..TD88...8D8...8D8...88." },
+        { id: "sid", last: "Сидоров", first: "Вадим", days: "..88D..888T..8D8...888...88D..." },
+        { id: "tal", last: "Тальков", first: "Сергей", days: "88D8...8.DT..888...D88...8D8..." }
+      ]
+    },
+    {
+      id: "plus",
+      title: "TENET PLUS",
+      note: "В смене один или двое. Возможны усиления при необходимости",
+      people: [
+        { id: "bik", last: "Бикулов", first: "Камиль", days: ".111..11.1.11..111..11...11..1." },
+        { id: "naz", last: "Назарян", first: "Карен", days: "1...11..111..11...11..111..11.." },
+        { id: "kov", last: "Ковалев", first: "Сергей", days: "..11..11..11..11..11..11..11..1" }
+      ]
+    },
+    {
+      id: "spec",
+      title: "Администратор",
+      note: "Отдельная лента графика",
+      people: [
+        { id: "shab", last: "Шабакаева", first: "Алиса", days: ".88..888....8888....88888...888" },
+        { id: "man", last: "Манукян", first: "Анна", days: "8..88...888...................." }
+      ]
+    },
+    {
+      id: "office",
+      title: "КСО",
+      note: "В салоне по графику — 2",
+      floor: "2222222222222222222222222222222",
+      people: [
+        { id: "myas", last: "Мясоедова", first: "", days: "8...888...888...888...888VVVVVV" },
+        { id: "vor", last: "Воронина", first: "", days: "..888..888.888..88888..888.8..8" },
+        { id: "nes", last: "Неськина", first: "", days: "88...8...888....88...88..8.8888" },
+        { id: "akh", last: "Ахметов", first: "", days: ".888..888....888...888...88.88." }
+      ]
+    },
+    {
+      id: "one",
+      title: "Трейд-ин",
+      note: "В клетке графика стоит 1",
+      floor: "2211221112211122211112221211222",
+      people: [
+        { id: "ish", last: "Ишмедов", first: "", days: "..111..11...11..111..11...11..1" },
+        { id: "kor", last: "Коровин", first: "", days: "11..11...11...111....111.1..111" },
+        { id: "kri", last: "Кривцов", first: "", days: "11...11..111..11...11..111..11." }
+      ]
+    },
+    {
+      id: "extra",
+      title: "Техник",
+      note: "",
+      people: [
+        { id: "oso", last: "Осокин", first: "Сергей", days: ".888...888...888...888...888..8" },
+        { id: "mol", last: "Молчанов", first: "Владимир", days: "8...888...888...888...888...888" }
+      ]
+    }
+  ]
+};
+
+var SCHED_MONTHS = { dec: SCHED_DEC, nov: SCHED_NOV, oct: SCHED_OCT };
+function schedPickMonth(){
+  var n = new Date();
+  var y = n.getFullYear(), mo = n.getMonth() + 1;
+  var keys = Object.keys(SCHED_MONTHS);
+  for(var i = 0; i < keys.length; i++){
+    var m = SCHED_MONTHS[keys[i]];
+    if(m.year === y && m.month === mo) return m;
+  }
+  return SCHED_MONTHS.dec || SCHED_MONTHS.nov || SCHED_MONTHS.oct;
+}
+var SCHED = schedPickMonth();
+
 
 var SCHED_KIND = {
   ".": { label: "Выходной", short: "", cls: "off" },
@@ -169,6 +258,8 @@ var SCHED_KIND = {
   "1": { label: "Смена", short: "1", cls: "s1" },
   "e": { label: "Мероприятие", short: "1", cls: "ev" },
   "4": { label: "В салоне", short: "4", cls: "fl" },
+  "5": { label: "В салоне", short: "5", cls: "fl" },
+  "6": { label: "В салоне", short: "6", cls: "fl" },
   "2": { label: "В салоне", short: "2", cls: "fl" }
 };
 
@@ -198,7 +289,7 @@ function schedPerson(id){
 function schedCode(person, day){
   var c = (person.days || "")[day - 1] || ".";
   var id = person && person.id;
-  var plain = schedWeekend(day) || id === "ish" || id === "nag" || id === "kri" || id === "oso" || id === "mol";
+  var plain = schedWeekend(day) || id === "ish" || id === "nag" || id === "kor" || id === "kri" || id === "oso" || id === "mol";
   if(plain && c === "M") return "8";
   if(plain && c === "e") return "1";
   return c;
