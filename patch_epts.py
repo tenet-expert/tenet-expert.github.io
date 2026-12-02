@@ -74,21 +74,35 @@ NEW_DRAW = '''      eptsWrap(ctx, body2, maxW).forEach(ln=>{ ctx.fillText(ln, L,
       ctx.fillText(signLine, L, signY);
       const nameW=ctx.measureText(signLine).width;
       const stampBox=eptsInkBox(eptsStamp);
+      const signBox=eptsInkBox(eptsSign);
       const gap=36;
-      // Картинка из письма: печать + росчерк в исходном разрешении, только уменьшение.
       const maxSide=200;
-      let dw=0, dh=0;
+      const originX=Math.round(L+nameW+gap);
+      let dw=0, dh=0, dx=originX, dy=signY;
       if(eptsStamp && stampBox){
         const scale=Math.min(1, maxSide/Math.max(stampBox.w, stampBox.h));
         dw=Math.round(stampBox.w*scale);
         dh=Math.round(stampBox.h*scale);
-        const dx=Math.round(L+nameW+gap);
-        const dy=Math.round(signY+18-dh*0.42);
+        dy=Math.round(signY+18-dh*0.42);
         ctx.save();
-        ctx.imageSmoothingEnabled=true;
+        ctx.imageSmoothingEnabled=scale<1;
         ctx.imageSmoothingQuality="high";
         ctx.globalAlpha=0.97;
         ctx.drawImage(eptsStamp, stampBox.x, stampBox.y, stampBox.w, stampBox.h, dx, dy, dw, dh);
+        ctx.restore();
+      }
+      if(eptsSign && signBox){
+        // Росчерк: исходные пиксели, не крупнее чем в v3 (шкала 200/380), без апскейла.
+        const v3Max=Math.round(136*(200/380));
+        const scale=Math.min(1, v3Max/Math.max(signBox.w, signBox.h));
+        const sw=Math.round(signBox.w*scale);
+        const sh=Math.round(signBox.h*scale);
+        const sx=originX+Math.max(0, dw-sw)+10;
+        const sy=dy+6;
+        ctx.save();
+        ctx.imageSmoothingEnabled=!(scale===1);
+        if(scale<1) ctx.imageSmoothingQuality="high";
+        ctx.drawImage(eptsSign, signBox.x, signBox.y, signBox.w, signBox.h, sx, sy, sw, sh);
         ctx.restore();
       }
       y=signY+Math.max(120, Math.round(dh*0.58)+56);
@@ -140,6 +154,164 @@ def dedupe_footer(html: str) -> str:
         print("epts footer glued deduped")
     return html
 
+
+
+HELPERS_JS = r"""    async function eptsDeflate(u8){
+      const cs=new CompressionStream("deflate");
+      const buf=await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer();
+      return new Uint8Array(buf);
+    }
+    function eptsFlateToPdf(rgbz, w, h){
+      const pageW=595, pageH=842;
+      const encoder=new TextEncoder();
+      const objects=[];
+      const addObj=(bodyBytes)=>{ objects.push(bodyBytes); return objects.length; };
+      const cat=addObj(encoder.encode("<< /Type /Catalog /Pages 2 0 R >>"));
+      const pages=addObj(encoder.encode("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+      const page=addObj(encoder.encode("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pageW+" "+pageH+"] /Contents 4 0 R /Resources << /XObject << /Im0 5 0 R >> >> >>"));
+      const content="q "+pageW+" 0 0 "+pageH+" 0 0 cm /Im0 Do Q\n";
+      const contentBytes=encoder.encode(content);
+      const h1=encoder.encode("<< /Length "+contentBytes.length+" >>\nstream\n");
+      const t1=encoder.encode("\nendstream");
+      const stream1=new Uint8Array(h1.length+contentBytes.length+t1.length);
+      stream1.set(h1,0); stream1.set(contentBytes,h1.length); stream1.set(t1,h1.length+contentBytes.length);
+      const cont=addObj(stream1);
+      const imgHead=encoder.encode("<< /Type /XObject /Subtype /Image /Width "+w+" /Height "+h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length "+rgbz.length+" >>\nstream\n");
+      const imgTail=encoder.encode("\nendstream");
+      const imgBody=new Uint8Array(imgHead.length+rgbz.length+imgTail.length);
+      imgBody.set(imgHead,0); imgBody.set(rgbz,imgHead.length); imgBody.set(imgTail,imgHead.length+rgbz.length);
+      const img=addObj(imgBody);
+      void cat; void pages; void page; void cont; void img;
+      const header=encoder.encode("%PDF-1.4\n");
+      const parts=[header];
+      let offset=header.length;
+      const xref=[0];
+      objects.forEach((body,i)=>{
+        xref.push(offset);
+        const o=encoder.encode((i+1)+" 0 obj\n");
+        const e=encoder.encode("\nendobj\n");
+        parts.push(o, body, e);
+        offset+=o.length+body.length+e.length;
+      });
+      const xrefStart=offset;
+      let xrefStr="xref\n0 "+(objects.length+1)+"\n0000000000 65535 f \n";
+      xref.slice(1).forEach(off=>{ xrefStr+=String(off).padStart(10,"0")+" 00000 n \n"; });
+      xrefStr+="trailer << /Size "+(objects.length+1)+" /Root 1 0 R >>\nstartxref\n"+xrefStart+"\n%%EOF";
+      parts.push(encoder.encode(xrefStr));
+      let total=0; parts.forEach(p=>total+=p.length);
+      const out=new Uint8Array(total);
+      let p=0; parts.forEach(b=>{ out.set(b,p); p+=b.length; });
+      return out;
+    }
+    async function eptsCanvasToPdfBytes(canvas){
+      const w=canvas.width, h=canvas.height;
+      const data=canvas.getContext("2d").getImageData(0,0,w,h).data;
+      const rgb=new Uint8Array(w*h*3);
+      for(let i=0,j=0;i<data.length;i+=4){ rgb[j++]=data[i]; rgb[j++]=data[i+1]; rgb[j++]=data[i+2]; }
+      try{
+        if(typeof CompressionStream!=="function") throw new Error("no CompressionStream");
+        const flate=await eptsDeflate(rgb);
+        return eptsFlateToPdf(flate,w,h);
+      }catch(err){
+        const dataUrl=canvas.toDataURL("image/jpeg",0.95);
+        const bin=atob(dataUrl.split(",")[1]);
+        const jpeg=new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++) jpeg[i]=bin.charCodeAt(i);
+        return eptsJpegToPdf(jpeg,w,h);
+      }
+    }
+    """
+
+def pin_stamp_sign(html: str) -> str:
+    """Печать «ЭКСПЕРТ АВТО САМАРА» + росчерк из исходных пикселей в масштабе v3; PDF lossless/0.95."""
+    # Только блок письма, не offerJpeg (там запятая после jpeg).
+    for q in ("0.86", "0.94", "0.95"):
+        old = (
+            f'      const dataUrl=canvas.toDataURL("image/jpeg",{q});\n'
+            '      const bin=atob(dataUrl.split(",")[1]);\n'
+            '      const jpeg=new Uint8Array(bin.length);\n'
+            '      for(let i=0;i<bin.length;i++) jpeg[i]=bin.charCodeAt(i);\n'
+            '      const pdf=eptsJpegToPdf(jpeg, canvas.width, canvas.height);'
+        )
+        new = (
+            '      const pdf=await eptsCanvasToPdfBytes(canvas);\n'
+            '      const dataUrl=canvas.toDataURL("image/png");'
+        )
+        if old in html:
+            html = html.replace(old, new, 1)
+            print("epts letter pdf lossless")
+    if "function eptsCanvasToPdfBytes" not in html and "async function eptsBuildPdf" in html:
+        html = html.replace("async function eptsBuildPdf", HELPERS_JS + "async function eptsBuildPdf", 1)
+        print("epts injected canvas-to-pdf helpers")
+    vip = """      const stampBox=eptsInkBox(eptsStamp);
+      const gap=36;
+      // Картинка из письма: печать + росчерк в исходном разрешении, только уменьшение.
+      const maxSide=200;
+      let dw=0, dh=0;
+      if(eptsStamp && stampBox){
+        const scale=Math.min(1, maxSide/Math.max(stampBox.w, stampBox.h));
+        dw=Math.round(stampBox.w*scale);
+        dh=Math.round(stampBox.h*scale);
+        const dx=Math.round(L+nameW+gap);
+        const dy=Math.round(signY+18-dh*0.42);
+        ctx.save();
+        ctx.imageSmoothingEnabled=true;
+        ctx.imageSmoothingQuality="high";
+        ctx.globalAlpha=0.97;
+        ctx.drawImage(eptsStamp, stampBox.x, stampBox.y, stampBox.w, stampBox.h, dx, dy, dw, dh);
+        ctx.restore();
+      }
+      y=signY+Math.max(120, Math.round(dh*0.58)+56);"""
+    v5 = """      if(eptsSign && signBox){
+        const sw=signBox.w, sh=signBox.h;
+        const sx=originX+6;
+        const sy=Math.round(dy+dh*0.10-sh*0.12);
+        ctx.save();
+        ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(eptsSign, signBox.x, signBox.y, signBox.w, signBox.h, sx, sy, sw, sh);
+        ctx.restore();
+      }"""
+    v6 = """      if(eptsSign && signBox){
+        // Росчерк: исходные пиксели, не крупнее чем в v3 (шкала 200/380), без апскейла.
+        const v3Max=Math.round(136*(200/380));
+        const scale=Math.min(1, v3Max/Math.max(signBox.w, signBox.h));
+        const sw=Math.round(signBox.w*scale);
+        const sh=Math.round(signBox.h*scale);
+        const sx=originX+Math.max(0, dw-sw)+10;
+        const sy=dy+6;
+        ctx.save();
+        ctx.imageSmoothingEnabled=!(scale===1);
+        if(scale<1) ctx.imageSmoothingQuality="high";
+        ctx.drawImage(eptsSign, signBox.x, signBox.y, signBox.w, signBox.h, sx, sy, sw, sh);
+        ctx.restore();
+      }"""
+    expert_tail = """      const stampBox=eptsInkBox(eptsStamp);
+      const signBox=eptsInkBox(eptsSign);
+      const gap=36;
+      const maxSide=200;
+      const originX=Math.round(L+nameW+gap);
+      let dw=0, dh=0, dx=originX, dy=signY;
+      if(eptsStamp && stampBox){
+        const scale=Math.min(1, maxSide/Math.max(stampBox.w, stampBox.h));
+        dw=Math.round(stampBox.w*scale);
+        dh=Math.round(stampBox.h*scale);
+        dy=Math.round(signY+18-dh*0.42);
+        ctx.save();
+        ctx.imageSmoothingEnabled=scale<1;
+        ctx.imageSmoothingQuality="high";
+        ctx.globalAlpha=0.97;
+        ctx.drawImage(eptsStamp, stampBox.x, stampBox.y, stampBox.w, stampBox.h, dx, dy, dw, dh);
+        ctx.restore();
+      }
+""" + v6 + """
+      y=signY+Math.max(120, Math.round(dh*0.58)+56);"""
+    if vip in html:
+        html = html.replace(vip, expert_tail, 1)
+        print("epts expert stamp + v3-scale original-ink sign")
+    if v5 in html:
+        html = html.replace(v5, v6, 1)
+        print("epts v5 sign draw -> v6 v3-scale")
+    return html
 
 def pin_car_gap(html: str) -> str:
     # Одна пустая строка (36px) над первой и под последней строкой с а/м.
@@ -280,6 +452,7 @@ def patch_html(html: str) -> str:
     html = fix_stamp(html)
     html = pin_signer(html)
     html = pin_car_gap(html)
+    html = pin_stamp_sign(html)
     return html
 
 def main():
