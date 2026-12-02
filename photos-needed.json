@@ -16,7 +16,7 @@
    "feed_photos_present": 21
   },
   "TENET PLUS": {
-   "shoot": 1,
+   "shoot": 3,
    "check_set": 23,
    "feed_photos_present": 10
   }
@@ -1034,6 +1034,62 @@
    "cars": [
     {
      "vin": "EDXDC24B2TG053356",
+     "state": "в салоне"
+    }
+   ]
+  },
+  {
+   "id": "manual-tenet-plus-l4-krasnyy-nakleyki",
+   "queue": 1,
+   "brand": "TENET PLUS",
+   "model": "L4",
+   "trim": "с наклейками",
+   "drive": "",
+   "color": "красный",
+   "stage": "shoot",
+   "reason": "Задание Александра 02.12: снять красный L4 с наклейками — 1) у дороги; 2) чистый. VIN машины с наклейками не указан, ниже красные L4 в салоне.",
+   "photo_folder": null,
+   "cars": [
+    {
+     "vin": "EFEDB21B1T3003416",
+     "state": "в салоне"
+    },
+    {
+     "vin": "EFEDB21B1T3000922",
+     "state": "в салоне"
+    }
+   ]
+  },
+  {
+   "id": "manual-tenet-plus-l4-seryy-nakleyki",
+   "queue": 1,
+   "brand": "TENET PLUS",
+   "model": "L4",
+   "trim": "с наклейками",
+   "drive": "",
+   "color": "серый",
+   "stage": "shoot",
+   "reason": "Задание Александра 02.12: снять серый L4 с наклейками — 1) у входа в EXEED; 2) чистый. VIN машины с наклейками не указан, ниже серые L4 в салоне.",
+   "photo_folder": null,
+   "cars": [
+    {
+     "vin": "EFEDB21B5T3000583",
+     "state": "в салоне"
+    },
+    {
+     "vin": "EFEDB21B3T3002803",
+     "state": "в салоне"
+    },
+    {
+     "vin": "EFEDB21B3T3002798",
+     "state": "в салоне"
+    },
+    {
+     "vin": "EFEDB21B0T3001351",
+     "state": "в салоне"
+    },
+    {
+     "vin": "EFEDB21B1T3004257",
      "state": "в салоне"
     }
    ]
