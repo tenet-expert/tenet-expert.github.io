@@ -287,6 +287,17 @@ PAIRS += [
 ]
 
 
+
+# Drive 01.12.2026 (сверка 02.12): T4L / L6 Pirelli Formula → Triangle IcelynX TI501 14 000/56 000 ×2;
+# T4 R17 / L4 убран Fortune без цены (остаток 0)
+PAIRS += [
+    ('["Автошина 225/60 R18 Pirelli Formula 104T XL Ice TL (шип.)",15500,62000,"2"]',
+     '["Автошина 225/60 R18 Triangle 104T XL IcelynX TI501 TL (шип.)",14000,56000,"2"]'),
+    ('["T4 R17 / L4",[["Triangle 215/60R17 100T XL IcelynX TI501 TL M+S 3PMSF (шип.)",12500,50000,"2"],["Автошина Fortune 215/60R17 100T Polaro Ice TL ( шип.)",null,null,"0"]]]',
+     '["T4 R17 / L4",[["Triangle 215/60R17 100T XL IcelynX TI501 TL M+S 3PMSF (шип.)",12500,50000,"2"]]]'),
+]
+
+
 def patch(path: Path) -> bool:
     if not path.exists():
         return False
