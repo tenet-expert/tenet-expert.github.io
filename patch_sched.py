@@ -29,7 +29,7 @@ def patch(html: str, css: str, js: str) -> str:
         html = html.replace("</style>", "\n" + css.strip() + "\n</style>", 1)
     block = "<script>\n" + js.strip() + "\n</script>"
     if SCRIPT_RE.search(html):
-        html = SCRIPT_RE.sub(block, html, count=1)
+        html = SCRIPT_RE.sub(lambda _m: block, html, count=1)
     else:
         anchor = '<nav class="bot" id="navBot"></nav>\n  <script>'
         insert = (
