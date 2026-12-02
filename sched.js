@@ -224,9 +224,9 @@ var SCHED_DEC = {
     {
       id: "extra",
       title: "Техник",
-      note: "",
+      note: "Смена 12 часов",
       people: [
-        { id: "oso", last: "Осокин", first: "Сергей", days: ".888...888...888...888...888..8" },
+        { id: "maks", last: "Максимов", first: "Сергей", days: ".888...888...888...888...888..." },
         { id: "mol", last: "Молчанов", first: "Владимир", days: "8...888...888...888...888...888" }
       ]
     }
@@ -290,7 +290,7 @@ function schedPerson(id){
 function schedCode(person, day){
   var c = (person.days || "")[day - 1] || ".";
   var id = person && person.id;
-  var plain = schedWeekend(day) || id === "ish" || id === "nag" || id === "kor" || id === "kri" || id === "oso" || id === "mol";
+  var plain = schedWeekend(day) || id === "ish" || id === "nag" || id === "kor" || id === "kri" || id === "oso" || id === "maks" || id === "mol";
   if(plain && c === "M") return "8";
   if(plain && c === "e") return "1";
   return c;
