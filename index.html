@@ -1853,7 +1853,7 @@ function isRop(){
 }
 
 function issueEsc(s){
-  return String(s == null ? "" : s).replace(/&/g,"&").replace(/</g,"<").replace(/>/g,">").replace(/"/g,""");
+  return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
 
 function issueHours(type){
@@ -3436,7 +3436,7 @@ if(!window.__schedListen){
     function shuffle(a){ const x=[...a]; for(let i=x.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [x[i],x[j]]=[x[j],x[i]]; } return x; }
     function grade(p){ return p>=EXPERT?"expert":p>=PASS?"pass":p>=60?"retry":"fail"; }
     const GRADE = {expert:{t:"Эксперт",l:"90%+. Результат закреплён в рейтинге. Тренировки — по желанию."},pass:{t:"Зачёт",l:"Результат закреплён. До 90% — тренировка и пересдача по коду РОП."},retry:{t:"Пересдача",l:"Результат закреплён. Тренировка и пересдача — код РОП."},fail:{t:"Не сдал",l:"Результат закреплён. Тренировка и пересдача — код РОП."}};
-    function escape(s){ return String(s||"").replace(/[&<>"']/g,m=>({"&":"&","<":"<",">":">","\"":""","'":"&#39;"}[m])); }
+    function escape(s){ return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m])); }
     function packResult(rec){
       try { return "TENET1."+btoa(unescape(encodeURIComponent(JSON.stringify(rec)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
       catch(e){ return ""; }
@@ -12112,7 +12112,7 @@ async function confirmCloud(rec){
     return out;
   }
   function fleetKpDocx(doc){
-    const x = s => String(s==null?"":s).replace(/&/g,"&").replace(/</g,"<").replace(/>/g,">");
+    const x = s => String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     const run = (t,o={}) => `<w:r><w:rPr>${o.b?"<w:b/>":""}${o.color?`<w:color w:val="${o.color}"/>`:""}<w:sz w:val="${(o.sz||10)*2}"/></w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
     const para = (runs,o={}) => `<w:p><w:pPr>${o.shd?`<w:shd w:val="clear" w:color="auto" w:fill="${o.shd}"/>`:""}${o.jc?`<w:jc w:val="${o.jc}"/>`:""}<w:spacing w:before="${o.before||0}" w:after="${o.after==null?60:o.after}"/>${o.ind?`<w:ind w:left="${o.ind}"/>`:""}</w:pPr>${runs}</w:p>`;
     const P = (t,o={}) => para(run(t,o), o);
