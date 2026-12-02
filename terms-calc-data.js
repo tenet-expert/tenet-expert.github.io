@@ -241,10 +241,10 @@
       }
     };
     const KM_BANKS = [
-      {id:"sber", name:"Сбер", fee:100000},
-      {id:"sovcom", name:"Совкомбанк", fee:0},
-      {id:"alfa", name:"Альфа", fee:100000},
-      {id:"tbank", name:"Т-Банк", fee:100000}
+      {id:"sber", name:"Сбер", fee:30000},
+      {id:"sovcom", name:"Совкомбанк", fee:30000},
+      {id:"alfa", name:"Альфа", fee:30000},
+      {id:"tbank", name:"Т-Банк", fee:30000}
     ];
     const KM_BANK_MONTHS = {
       sber:[12,24,36,48,60,72,84,96,108,120],

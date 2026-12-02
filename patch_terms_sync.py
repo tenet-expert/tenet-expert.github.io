@@ -548,9 +548,9 @@ def pin_a8_ultra_spec(text):
 
 
 def pin_bank_dms(text):
-    """26.11.2026: ДМС банка в ₽. Совкомбанк 0, остальные 100 000. Поле KM_BANKS.fee,
+    """02.12.2026: ДМС банка в ₽. Все банки 30 000, включая Совкомбанк. Поле KM_BANKS.fee,
     чтобы синк канона не стёр его. KM_BANK_FEE — запас для ВТБ и банков без fee."""
-    fees = (("sber", 100000), ("sovcom", 0), ("alfa", 100000), ("tbank", 100000))
+    fees = (("sber", 30000), ("sovcom", 30000), ("alfa", 30000), ("tbank", 30000))
     sp = span(text, "KM_BANKS")
     if sp:
         block = text[sp[0]:sp[1]]
@@ -565,9 +565,9 @@ def pin_bank_dms(text):
         if block2 != block:
             text = text[:sp[0]] + block2 + text[sp[1]:]
             print("terms sync: pin KM_BANKS.fee")
-    text2, n = re.subn(r"(const KM_BANK_FEE = )\d+;", r"\g<1>100000;", text, count=1)
+    text2, n = re.subn(r"(const KM_BANK_FEE = )\d+;", r"\g<1>30000;", text, count=1)
     if n and text2 != text:
-        print("terms sync: pin KM_BANK_FEE 100000")
+        print("terms sync: pin KM_BANK_FEE 30000")
     return text2
 
 
