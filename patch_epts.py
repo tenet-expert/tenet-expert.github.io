@@ -70,29 +70,28 @@ OLD_DRAW = '''      eptsWrap(ctx, body2, maxW).forEach(ln=>{ ctx.fillText(ln, L,
 NEW_DRAW = '''      eptsWrap(ctx, body2, maxW).forEach(ln=>{ ctx.fillText(ln, L, y); y+=36; });
       y+=96;
       const signY=y;
-      ctx.fillText("Леонтьев А. А. __________", L, signY);
-      const nameW=ctx.measureText("Леонтьев А. А. ").width;
+      const signLine="Директор Полева О. А.";
+      ctx.fillText(signLine, L, signY);
+      const nameW=ctx.measureText(signLine).width;
       const stampBox=eptsInkBox(eptsStamp);
-      const signBox=eptsInkBox(eptsSign);
-      const stampSize=196;
-      const stampCX=L+nameW+78;
-      const stampCY=signY+14;
+      const gap=36;
+      // Картинка из письма: печать + росчерк в исходном разрешении, только уменьшение.
+      const maxSide=200;
+      let dw=0, dh=0;
       if(eptsStamp && stampBox){
+        const scale=Math.min(1, maxSide/Math.max(stampBox.w, stampBox.h));
+        dw=Math.round(stampBox.w*scale);
+        dh=Math.round(stampBox.h*scale);
+        const dx=Math.round(L+nameW+gap);
+        const dy=Math.round(signY+18-dh*0.42);
         ctx.save();
-        ctx.globalAlpha=0.93;
-        ctx.drawImage(eptsStamp, stampBox.x, stampBox.y, stampBox.w, stampBox.h,
-          Math.round(stampCX-stampSize/2), Math.round(stampCY-stampSize/2), stampSize, stampSize);
+        ctx.imageSmoothingEnabled=true;
+        ctx.imageSmoothingQuality="high";
+        ctx.globalAlpha=0.97;
+        ctx.drawImage(eptsStamp, stampBox.x, stampBox.y, stampBox.w, stampBox.h, dx, dy, dw, dh);
         ctx.restore();
       }
-      if(eptsSign && signBox){
-        const nw=152, nh=nw*(signBox.h/signBox.w);
-        ctx.save();
-        ctx.translate(stampCX-8, stampCY-4);
-        ctx.rotate(-8*Math.PI/180);
-        ctx.drawImage(eptsSign, signBox.x, signBox.y, signBox.w, signBox.h, -nw*0.32, -nh*0.42, nw, nh);
-        ctx.restore();
-      }
-      y=signY+Math.max(120, stampSize/2+64);
+      y=signY+Math.max(120, Math.round(dh*0.58)+56);
       ctx.font="700 20px Tinos, 'Times New Roman', Times, serif";
       ctx.fillText("Исполнитель: руководитель отдела продаж Леонтьев А. А.", L, y); y+=28;
       ctx.fillText("Тел.: +7 927 724 92 77", L, y);'''
@@ -139,6 +138,21 @@ def dedupe_footer(html: str) -> str:
     while glued in html:
         html = html.replace(glued, FOOTER, 1)
         print("epts footer glued deduped")
+    return html
+
+def pin_signer(html: str) -> str:
+    # Подписант — «Директор Полева О. А.»; исполнитель остаётся Леонтьев.
+    html = html.replace("Директор О. А. Полева", "Директор Полева О. А.")
+    for old in (
+        'ctx.fillText("Леонтьев А. А. __________", L, signY);',
+        'ctx.fillText("Полева О. А. __________", L, signY);',
+        'ctx.fillText("Директор О. А. Полева", L, signY);',
+    ):
+        html = html.replace(old, 'ctx.fillText("Директор Полева О. А.", L, signY);')
+    html = html.replace(
+        'Печать и подпись Леонтьева уже в бланке',
+        'Печать и подпись Полевой уже в бланке',
+    )
     return html
 
 def fix_stamp(html: str) -> str:
@@ -219,6 +233,7 @@ def patch_html(html: str) -> str:
             html = html.replace(key, key + '\n      if(typeof eptsBind==="function") eptsBind();', 1)
             print("bind")
     html = fix_stamp(html)
+    html = pin_signer(html)
     return html
 
 def main():
