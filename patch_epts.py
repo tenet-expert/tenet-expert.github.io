@@ -140,6 +140,51 @@ def dedupe_footer(html: str) -> str:
         print("epts footer glued deduped")
     return html
 
+
+def pin_car_gap(html: str) -> str:
+    # Одна пустая строка (36px) над первой и под последней строкой с а/м.
+    org_old = """      y+=8;
+      ctx.font="700 28px Tinos, 'Times New Roman', Times, serif";
+      const carLines=(draft.cars&&draft.cars.length>1)?draft.cars.map(c=>c.carLine):[draft.carLine];
+      if(carLines.length<2){
+        ctx.fillText(draft.carLine, L, y); y+=44;
+      }else{
+        carLines.forEach(line=>{
+          eptsWrap(ctx, line, maxW).forEach(ln=>{ ctx.fillText(ln, L, y); y+=36; });
+          y+=8;
+        });
+      }
+      ctx.font="400 28px Tinos, 'Times New Roman', Times, serif";"""
+    org_new = """      y+=36;
+      ctx.font="700 28px Tinos, 'Times New Roman', Times, serif";
+      const carLines=(draft.cars&&draft.cars.length>1)?draft.cars.map(c=>c.carLine):[draft.carLine];
+      if(carLines.length<2){
+        ctx.fillText(draft.carLine, L, y); y+=36;
+      }else{
+        carLines.forEach((line,i)=>{
+          eptsWrap(ctx, line, maxW).forEach(ln=>{ ctx.fillText(ln, L, y); y+=36; });
+          if(i<carLines.length-1) y+=8;
+        });
+      }
+      y+=36;
+      ctx.font="400 28px Tinos, 'Times New Roman', Times, serif";"""
+    canon_old = """      y+=8;
+      ctx.font="700 28px Tinos, 'Times New Roman', Times, serif";
+      ctx.fillText(draft.carLine, L, y); y+=44;
+      ctx.font="400 28px Tinos, 'Times New Roman', Times, serif";"""
+    canon_new = """      y+=36;
+      ctx.font="700 28px Tinos, 'Times New Roman', Times, serif";
+      ctx.fillText(draft.carLine, L, y); y+=36;
+      y+=36;
+      ctx.font="400 28px Tinos, 'Times New Roman', Times, serif";"""
+    if org_old in html:
+        html = html.replace(org_old, org_new, 1)
+        print("epts car gap")
+    elif canon_old in html:
+        html = html.replace(canon_old, canon_new, 1)
+        print("epts car gap (single)")
+    return html
+
 def pin_signer(html: str) -> str:
     # Подписант — «Директор Полева О. А.»; исполнитель остаётся Леонтьев.
     html = html.replace("Директор О. А. Полева", "Директор Полева О. А.")
@@ -234,6 +279,7 @@ def patch_html(html: str) -> str:
             print("bind")
     html = fix_stamp(html)
     html = pin_signer(html)
+    html = pin_car_gap(html)
     return html
 
 def main():
