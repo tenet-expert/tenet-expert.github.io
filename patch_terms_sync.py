@@ -623,9 +623,29 @@ def ensure_km_mgr(text):
 
 
 
+def _reorder_t4l_term_rows(block):
+    """T4L display order: 2WD (Актив, Прайм), then 4WD (Актив 4WD, Прайм 4WD). Prices unchanged."""
+    rows = list(re.finditer(r'\{model:"T4L",trim:"([^"]+)",price:"[^"]+"\}', block))
+    if len(rows) < 2:
+        return block
+    def rank(trim):
+        t = trim.lower().replace("ё", "е")
+        return (1 if "4wd" in t else 0, 1 if ("прайм" in t or "prime" in t) else 0)
+    ordered = sorted(rows, key=lambda m: rank(m.group(1)))
+    if [m.group(0) for m in ordered] == [m.group(0) for m in rows]:
+        return block
+    start, end = rows[0].start(), rows[-1].end()
+    mid = block[start:end]
+    if re.search(r'model:"(?!T4L")', mid):
+        return block
+    new = ",\n      ".join(m.group(0) for m in ordered)
+    return block[:start] + new + block[end:]
+
+
 def pin_spec_today(text):
     """03.12.2026: T4L 4WD в спец и «Без границ»; T7 Актив 4WD и T9 новые цены;
-    цвет подорожания/подешевления в обеих таблицах. Не откатывать синком."""
+    цвет подорожания/подешевления в обеих таблицах.
+    Порядок T4L в таблице: 2WD (Актив, Прайм), затем 4WD (Актив 4WD, Прайм 4WD). Не откатывать синком."""
     # --- PANGO_FIX ---
     sp = span(text, "PANGO_FIX")
     if sp:
@@ -675,30 +695,25 @@ def pin_spec_today(text):
     if sp:
         block = text[sp[0]:sp[1]]
         block2 = block
-        # T4L 2WD stays; add/pin 4WD after 2WD
-        block2, _ = _pin_inv_rows(
-            block2, "T4L", ["Active 4WD", "Актив 4WD"], "2 350 нал, 2 250 ТИ",
-            insert_after_re=r'\{model:"T4L",trim:"(?:Active|Актив)",price:"[^"]+"\}',
-            insert_row='{model:"T4L",trim:"Active 4WD",price:"2 350 нал, 2 250 ТИ"}',
-        )
-        # If Russian 2WD row is present, use Russian 4WD insert
+        # T4L prices; display order 2WD then 4WD: Актив, Прайм, Актив 4WD, Прайм 4WD.
+        block2, _ = _pin_inv_rows(block2, "T4L", ["Active 4WD", "Актив 4WD"], "2 350 нал, 2 250 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T4L", ["Prime 4WD", "Прайм 4WD"], "2 450 нал, 2 350 ТИ")
         if not re.search(r'model:"T4L",trim:"(?:Active 4WD|Актив 4WD)"', block2):
-            block2, _ = _pin_inv_rows(
-                block2, "T4L", ["Актив 4WD"], "2 350 нал, 2 250 ТИ",
-                insert_after_re=r'\{model:"T4L",trim:"Актив",price:"[^"]+"\}',
-                insert_row='{model:"T4L",trim:"Актив 4WD",price:"2 350 нал, 2 250 ТИ"}',
-            )
-        block2, _ = _pin_inv_rows(
-            block2, "T4L", ["Prime 4WD", "Прайм 4WD"], "2 450 нал, 2 350 ТИ",
-            insert_after_re=r'\{model:"T4L",trim:"(?:Prime|Прайм)",price:"[^"]+"\}',
-            insert_row='{model:"T4L",trim:"Prime 4WD",price:"2 450 нал, 2 350 ТИ"}',
-        )
+            ru = '{model:"T4L",trim:"Актив"' in block2
+            row = '{model:"T4L",trim:"%s",price:"2 350 нал, 2 250 ТИ"}' % ("Актив 4WD" if ru else "Active 4WD")
+            after = r'\{model:"T4L",trim:"(?:Prime|Прайм)",price:"[^"]+"\}'
+            if re.search(after, block2):
+                block2 = re.sub(after, r"\g<0>,\n      " + row, block2, count=1)
         if not re.search(r'model:"T4L",trim:"(?:Prime 4WD|Прайм 4WD)"', block2):
-            block2, _ = _pin_inv_rows(
-                block2, "T4L", ["Прайм 4WD"], "2 450 нал, 2 350 ТИ",
-                insert_after_re=r'\{model:"T4L",trim:"Прайм",price:"[^"]+"\}',
-                insert_row='{model:"T4L",trim:"Прайм 4WD",price:"2 450 нал, 2 350 ТИ"}',
-            )
+            ru = '{model:"T4L",trim:"Прайм"' in block2 or '{model:"T4L",trim:"Актив"' in block2
+            row = '{model:"T4L",trim:"%s",price:"2 450 нал, 2 350 ТИ"}' % ("Прайм 4WD" if ru else "Prime 4WD")
+            after = r'\{model:"T4L",trim:"(?:Active 4WD|Актив 4WD|Prime|Прайм)",price:"[^"]+"\}'
+            # insert after the last 2WD/4WD-актив already present; reorder will fix
+            matches = list(re.finditer(r'\{model:"T4L",trim:"[^"]+",price:"[^"]+"\}', block2))
+            if matches:
+                m = matches[-1]
+                block2 = block2[:m.end()] + ",\n      " + row + block2[m.end():]
+        block2 = _reorder_t4l_term_rows(block2)
         block2, _ = _pin_inv_rows(block2, "T7", ["Active 4WD", "Актив 4WD"], "2 600 нал, 2 500 ТИ")
         block2, _ = _pin_inv_rows(block2, "T7", ["Prime 2WD", "Прайм 2WD"], "2 550 нал, 2 450 ТИ")
         block2, _ = _pin_inv_rows(block2, "T7", ["Prime 4WD", "Прайм 4WD"], "2 800 нал, 2 700 ТИ")
@@ -724,6 +739,7 @@ def pin_spec_today(text):
         else:
             block2, _ = _pin_inv_rows(block2, "T4L", ["Актив 4WD"], "2 350 нал, 2 250 ТИ")
             block2, _ = _pin_inv_rows(block2, "T4L", ["Прайм 4WD"], "2 450 нал, 2 350 ТИ")
+        block2 = _reorder_t4l_term_rows(block2)
         block2, _ = _pin_inv_rows(block2, "T7", ["Актив 4WD", "Active 4WD"], "2 600 нал, 2 500 ТИ")
         block2, _ = _pin_inv_rows(block2, "T7", ["Прайм 2WD", "Prime 2WD"], "2 550 нал, 2 450 ТИ")
         block2, _ = _pin_inv_rows(block2, "T7", ["Прайм 4WD", "Prime 4WD"], "2 800 нал, 2 700 ТИ")
@@ -808,6 +824,38 @@ def pin_spec_today(text):
         print("terms sync: pin specPairTable colouring")
     elif "numTd(" not in text and "function specPairTable(" in text:
         print("terms sync: WARNING specPairTable colouring anchor missing")
+
+
+    # --- T4L row order in both columns: 2WD then 4WD ---
+    if "list=list.slice().sort((a,b)=>{" in text:
+        text = text.replace("list=list.slice().sort((a,b)=>{", "list.sort((a,b)=>{", 1)
+        text = text.replace(
+            '        const list=groups[k];\n        const title=list[0].model||"";\n        if(k==="t4l"){',
+            '        let list=groups[k].slice();\n        const title=list[0].model||"";\n        if(k==="t4l"){',
+            1,
+        )
+        print("terms sync: fix T4L sort const reassignment")
+    elif 'if(k==="t4l"){' not in text and "function specPairTable(" in text:
+        anchor = '        const list=groups[k];\n        const title=list[0].model||"";\n        const rows=list.map(r=>{'
+        sorted_map = (
+            '        let list=groups[k].slice();\n'
+            '        const title=list[0].model||"";\n'
+            '        if(k==="t4l"){\n'
+            '          list.sort((a,b)=>{\n'
+            '            const rank=r=>{\n'
+            '              const t=String(r.trim||"").toLowerCase().replace(/ё/g,"е");\n'
+            '              return (/4wd/.test(t)?2:0)+(/прайм|prime/.test(t)?1:0);\n'
+            '            };\n'
+            '            return rank(a)-rank(b);\n'
+            '          });\n'
+            '        }\n'
+            '        const rows=list.map(r=>{'
+        )
+        if anchor in text:
+            text = text.replace(anchor, sorted_map, 1)
+            print("terms sync: pin T4L 2WD-then-4WD table order")
+        else:
+            print("terms sync: WARNING T4L sort anchor missing")
 
     # --- CSS ---
     css_num = ".terms-spec .spec-table .num{white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}"

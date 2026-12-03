@@ -663,10 +663,10 @@ def js_ok(html):
     return True
 
 
-BG_START = "    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. 03.12.2026: T4L 4WD в «Без границ»; T7 Актив 4WD 2 600 000 / 2 500 000 (t7a4), как спец. */"
+BG_START = "    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. 03.12.2026: T4L 4WD в «Без границ»; T7 Актив 4WD 2 600 000 / 2 500 000 (t7a4), как спец. В таблице T4L: сначала 2WD (Актив, Прайм), затем 4WD. */"
 BG_END = "    /* TENET_BG_END */"
 
-BG_BLOCK = r'''    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. 03.12.2026: T4L 4WD в «Без границ»; T7 Актив 4WD 2 600 000 / 2 500 000 (t7a4), как спец. */
+BG_BLOCK = r'''    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. 03.12.2026: T4L 4WD в «Без границ»; T7 Актив 4WD 2 600 000 / 2 500 000 (t7a4), как спец. В таблице T4L: сначала 2WD (Актив, Прайм), затем 4WD. */
     const TERMS_BG_UNTIL = "2026-12-31";
     const TERMS_BG = [
       {model:"T4L",trim:"Актив 4WD",price:"2 350 нал, 2 250 ТИ"},

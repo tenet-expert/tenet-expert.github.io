@@ -4814,8 +4814,8 @@ async function pingTelegram(body){
     ];
     const TERMS_INV = [
       {model:"T4L",trim:"Active",price:"2 150 нал, 2 100 ТИ"},
-      {model:"T4L",trim:"Active 4WD",price:"2 350 нал, 2 250 ТИ"},
       {model:"T4L",trim:"Prime",price:"2 250 нал, 2 200 ТИ"},
+      {model:"T4L",trim:"Active 4WD",price:"2 350 нал, 2 250 ТИ"},
       {model:"T4L",trim:"Prime 4WD",price:"2 450 нал, 2 350 ТИ"},
       {model:"T7",trim:"Active 2WD",price:"2 450 нал, 2 350 ТИ"},
       {model:"T7",trim:"Prime 2WD",price:"2 550 нал, 2 450 ТИ"},
@@ -6090,8 +6090,17 @@ async function pingTelegram(body){
         return (ia<0?99:ia)-(ib<0?99:ib);
       });
       const body=keys.map(k=>{
-        const list=groups[k];
+        let list=groups[k].slice();
         const title=list[0].model||"";
+        if(k==="t4l"){
+          list.sort((a,b)=>{
+            const rank=r=>{
+              const t=String(r.trim||"").toLowerCase().replace(/ё/g,"е");
+              return (/4wd/.test(t)?2:0)+(/прайм|prime/.test(t)?1:0);
+            };
+            return rank(a)-rank(b);
+          });
+        }
         const rows=list.map(r=>{
           const key=specFold(r.model,r.trim);
           const ch=(typeof SPEC_TODAY_CH==="object"&&SPEC_TODAY_CH[key])||{};

@@ -41,8 +41,8 @@
     ];
     const TERMS_INV = [
       {model:"T4L",trim:"Active",price:"2 150 нал, 2 100 ТИ"},
-      {model:"T4L",trim:"Active 4WD",price:"2 350 нал, 2 250 ТИ"},
       {model:"T4L",trim:"Prime",price:"2 250 нал, 2 200 ТИ"},
+      {model:"T4L",trim:"Active 4WD",price:"2 350 нал, 2 250 ТИ"},
       {model:"T4L",trim:"Prime 4WD",price:"2 450 нал, 2 350 ТИ"},
       {model:"T7",trim:"Active 2WD",price:"2 450 нал, 2 350 ТИ"},
       {model:"T7",trim:"Prime 2WD",price:"2 550 нал, 2 450 ТИ"},
