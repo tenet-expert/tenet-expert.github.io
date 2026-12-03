@@ -198,7 +198,9 @@
       const toLay=(typeof window.dutyToLayout==="function")?window.dutyToLayout(plus):{lines:[],height:0};
       const avitoH=18+avitoCardH(avitoPack, avitoRows)+40;
       const carRows=Math.max(1, Math.ceil((cars&&cars.length)||1)/3);
-      const H=Math.max(1754, 154+carRows*(carH+gap)+footH+20+(toLay.height||0)+avitoH+64);
+      const showHead=plus?28:0, showCardH=plus?128:0, showGap=plus?gap:0;
+      const showBlock=showHead+showCardH+showGap;
+      const H=Math.max(1754, 154+carRows*(carH+gap)+showBlock+footH+20+(toLay.height||0)+avitoH+64);
       const c=document.createElement("canvas");
       c.width=W; c.height=H;
       const ctx=c.getContext("2d");
@@ -312,6 +314,24 @@
         ctx.fillText(note?("Заметка: "+note.slice(0,46)):"Заметка —", x+16, iy+8);
       });
       y+=Math.ceil(cars.length/3)*(carH+gap);
+      if(plus){
+        ctx.fillStyle="#8a7d6e"; ctx.font="800 12px Inter, Arial, sans-serif";
+        ctx.fillText("ВЫСТАВОЧНЫЕ АВТО", pad, y+14);
+        y+=showHead;
+        const showW=(hw-gap)/2;
+        [
+          ["Красный L4 с наклейками",[["plus_show_red_road","У дороги"],["plus_show_red_clean","Чистый"]]],
+          ["Серый L4 с наклейками",[["plus_show_grey_exeed","У входа в EXEED"],["plus_show_grey_clean","Чистый"]]]
+        ].forEach((card,i)=>{
+          const x=pad+i*(showW+gap);
+          panel(x,y,showW,showCardH);
+          ctx.fillStyle="#161618"; ctx.font="800 16px Inter, Arial, sans-serif";
+          ctx.fillText(card[0], x+16, y+30);
+          let iy=y+48;
+          card[1].forEach(pair=>{ item(x+14, iy, showW-28, pair[1], d[pair[0]]); iy+=32; });
+        });
+        y+=showCardH+showGap;
+      }
       const footW=(hw-gap)/2;
       function box(x,title,keys,note){
         panel(x,y,footW,footH);
@@ -489,6 +509,9 @@
         tot+=2; if(String(d[car.id+"_km"]==null?"":d[car.id+"_km"]).trim()) on++; { const fv=d[car.id+"_fuel"]; const fn=Number(fv); if(fv!=null && String(fv).trim()!=="" && Number.isFinite(fn) && fn>0) on++; }
       });
       ["dc_light","dc_music","dc_price_hold","dc_desk","dm_body","dm_mats","dm_trunk","dm_dust","dm_wheel","dm_bat"].forEach(k=>{ tot++; if(dutyOk(d[k])) on++; });
+      if((typeof dutyIsPlus==="function")&&dutyIsPlus()){
+        ["plus_show_red_road","plus_show_red_clean","plus_show_grey_exeed","plus_show_grey_clean"].forEach(k=>{ tot++; if(dutyOk(d[k])) on++; });
+      }
       if(typeof window.dutyToKeys==="function"){
         const plus=(typeof dutyIsPlus==="function")&&dutyIsPlus();
         window.dutyToKeys(plus).forEach(k=>{ tot++; if(dutyOk(d[k])) on++; });
@@ -585,6 +608,21 @@
             <input data-duty="note" placeholder="Заметка: помыть T7, T4L" value="${escape(d.note||"")}" style="width:100%;margin-top:8px;min-height:34px" />
             </div>
           </div>
+          ${plus?`<section class="cl-sec cl-show">
+            <h2 class="cl-sec-title">Выставочные авто</h2>
+            <div class="cl-cars">
+              <article class="cl-car">
+                <h3>Красный L4 с наклейками</h3>
+                ${dutyItem("plus_show_red_road","У дороги", d.plus_show_red_road)}
+                ${dutyItem("plus_show_red_clean","Чистый", d.plus_show_red_clean)}
+              </article>
+              <article class="cl-car">
+                <h3>Серый L4 с наклейками</h3>
+                ${dutyItem("plus_show_grey_exeed","У входа в EXEED", d.plus_show_grey_exeed)}
+                ${dutyItem("plus_show_grey_clean","Чистый", d.plus_show_grey_clean)}
+              </article>
+            </div>
+          </section>`:""}
           ${(typeof window.dutyToSection==="function")?window.dutyToSection(d, plus, dutyItem):""}
           <div class="cl-print" id="dutyPrintBar">
             <button type="button" class="btn ivory" id="dutyPrint" disabled>Печать / сохранить</button>

@@ -50,6 +50,21 @@
             <h2 class="cl-sec-title">Тестовые автомобили</h2>
             <div class="cl-cars">${cards}</div>
           </section>
+          ${plus?`<section class="cl-sec cl-show">
+            <h2 class="cl-sec-title">Выставочные авто</h2>
+            <div class="cl-cars">
+              <article class="cl-car">
+                <h3>Красный L4 с наклейками</h3>
+                ${dutyItem("plus_show_red_road","У дороги", d.plus_show_red_road)}
+                ${dutyItem("plus_show_red_clean","Чистый", d.plus_show_red_clean)}
+              </article>
+              <article class="cl-car">
+                <h3>Серый L4 с наклейками</h3>
+                ${dutyItem("plus_show_grey_exeed","У входа в EXEED", d.plus_show_grey_exeed)}
+                ${dutyItem("plus_show_grey_clean","Чистый", d.plus_show_grey_clean)}
+              </article>
+            </div>
+          </section>`:""}
           ${(typeof window.dutyToSection==="function")?window.dutyToSection(d, plus, dutyItem):""}
           <section class="cl-sec cl-salon">
             <h2 class="cl-sec-title">Салон</h2>
