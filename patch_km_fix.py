@@ -107,12 +107,12 @@ T9_PIN = re.compile(r'(\{model:"T9",trim:"[^"]*",km:")[^"]*(")')
 
 
 def pin_t9(text):
-    """03.11.2026: T9 КМ = 0 / 30 (с ТИ / без ТИ). Старое правило −30/50 отменено.
-    Любое значение в коридоре T9 приводится к 0 / 30. A8 не трогается."""
+    """03.12.2026: T9 КМ = 0 / 50 (как все TENET). Старое 0/30 отменено.
+    Целиком коридор держит pin_km_month_start."""
     sp = _span(text, "KM_CORRIDOR")
     if not sp:
         return text
-    blk = T9_PIN.sub(lambda m: m.group(1) + "0 / 30" + m.group(2), text[sp[0]:sp[1]])
+    blk = T9_PIN.sub(lambda m: m.group(1) + "0 / 50" + m.group(2), text[sp[0]:sp[1]])
     return text[:sp[0]] + blk + text[sp[1]:]
 
 
@@ -145,47 +145,9 @@ T7_PRIO_ITEM_RE = re.compile(r'\{model:"T7",vin:"([A-Z0-9]{17})"[^}]*\}')
 
 
 def pin_t7(text):
-    """18.11.2026: TENET T7 КМ = 0 / 50; 5 приоритетных VIN = 0 / 50 (01.12.2026).
-
-    Защищает живой сайт от отката следующим синкам (ту-google / patch_terms_sync),
-    если в Sheet снова окажется старое 30/80. Не меняет Chery Tiggo 7L и cr/crBack.
+    """18.11.2026 / 03.12.2026: приоритетные VIN T7 = 0 / 50. Коридор целиком держит pin_km_month_start.
+    Не меняет Chery Tiggo 7L и cr/crBack.
     """
-    sp = _span(text, "KM_CORRIDOR")
-    if not sp:
-        return text
-    blk = text[sp[0]:sp[1]]
-    rows = list(T7_ROW_RE.finditer(blk))
-    has_prio = False
-    for m in rows:
-        trim = m.group(1)
-        if re.fullmatch(r"[A-HJ-NPR-Z0-9]{17}", trim):
-            continue  # VIN-фикс коридора не трогаем
-        if "приоритет" in trim.lower():
-            has_prio = True
-            blk = blk[:m.start()] + T7_PRIO_CORRIDOR + blk[m.end():]
-            rows = list(T7_ROW_RE.finditer(blk))  # refresh after replacement (same length not guaranteed)
-            break
-    if not has_prio:
-        # вставить строку приоритета перед первой общей строкой T7
-        m0 = T7_ROW_RE.search(blk)
-        if m0:
-            blk = blk[:m0.start()] + T7_PRIO_CORRIDOR + ",\n      " + blk[m0.start():]
-        else:
-            # коридор без T7 — вставим после T4L / в конец массива
-            ins = "      " + T7_PRIO_CORRIDOR + ",\n      {model:\"T7\",trim:\"Все\",km:\"0 / 50\",note:\"\"},\n"
-            end = blk.rfind("]")
-            blk = blk[:end] + ins + blk[end:]
-    # общие строки T7 (Все / Остальные / Любые) -> 0 / 50
-    def _gen(m):
-        trim = m.group(1)
-        if re.fullmatch(r"[A-HJ-NPR-Z0-9]{17}", trim):
-            return m.group(0)
-        if "приоритет" in trim.lower():
-            return m.group(0)
-        return '{model:"T7",trim:"%s",km:"0 / 50",note:"%s"}' % (trim, m.group(3))
-    blk = T7_ROW_RE.sub(_gen, blk)
-    text = text[:sp[0]] + blk + text[sp[1]:]
-
     # TERMS_PRIO: 5 VIN 0/50; старый модельный 30/80 у прочих T7 -> 0/50
     sp = _span(text, "TERMS_PRIO")
     if sp:
@@ -247,16 +209,15 @@ def sync_vin_forks(text):
     return text[:sp[0]] + "\n    const KM_FORK = " + 'Object.fromEntries([\n      ...KM_CORRIDOR.filter(r=>/^[A-HJ-NPR-Z0-9]{17}$/.test(r.trim)).map(r=>{\n        const pair=r.km.replace(/[−–]/g,"-").split("/").map(Number);\n        return [r.trim,{ti:pair[0],cash:pair[1]}];\n      }),\n      ...TERMS_PRIO.filter(r=>Number.isFinite(r.kmTi)&&Number.isFinite(r.kmCash)).map(r=>[r.vin,{ti:r.kmTi,cash:r.kmCash}])\n    ])' + ";" + text[sp[1]:]
 
 
-L6_KM_TI = 100
-L6_KM_CASH = 200
-L6_KM_IDS = ("l6e", "l6u")  # Ultra 4WD (l6u4) без фикса КМ
-L6_CORRIDOR_ROW = '{model:"L6",trim:"Кроме Ultra 4WD",km:"100 / 200",note:"фикс: с ТИ 100, без ТИ 200"}'
+L6_KM_TI = 0
+L6_KM_CASH = 50
+L6_KM_IDS = ("l6e", "l6u", "l6u4")  # 03.12.2026: все L6, включая Ultra 4WD, фикс 0/50
+L6_CORRIDOR_ROW = '{model:"L6",trim:"Все",km:"0 / 50",note:""}'
 L6_CORRIDOR_RE = re.compile(r'\{model:"L6",trim:"[^"]*",km:"[^"]*",note:"[^"]*"\}')
 
 
 def pin_l6(text):
-    """22.11.2026: L6 Elegant/Ultra КМ 100 с ТИ / 200 без ТИ.
-    L6 Ultra 4WD (l6u4) без КМ: km 0/50, noKM:true, dcMax 0, cascoGapMin 200000.
+    """03.12.2026: все L6 (Elegant/Ultra/Ultra 4WD) КМ 0 с ТИ / 50 без ТИ, без noKM/dcMax/cascoGapMin.
     Один источник чисел — константы выше. Вызывается после синка Sheet."""
     sp = _span(text, "KM_CORRIDOR")
     if sp:
@@ -280,21 +241,13 @@ def pin_l6(text):
                 row = row[:-1] + ",%s:%s}" % (key, val)
         return row
 
-    blk = re.sub(r'\{id:"(?:l6e|l6u)"(?!4)[^}]*\}', _row, blk)
+    blk = re.sub(r'\{id:"(?:l6e|l6u|l6u4)"[^}]*\}', _row, blk)
 
     def _row_u4(m):
         row = m.group(0)
-        for key, val in (("kmMin", 0), ("kmMax", 50), ("prioMin", 0), ("prioMax", 50),
-                         ("dcMax", 0), ("cascoGapMin", 200000)):
-            if re.search(r"\b" + key + r":-?\d+(?:\.\d+)?", row):
-                row = re.sub(r"\b" + key + r":-?\d+(?:\.\d+)?", "%s:%s" % (key, val), row, count=1)
-            else:
-                row = row[:-1] + ",%s:%s}" % (key, val)
-        if re.search(r"\bnoKM:[^,}\s]+", row):
-            row = re.sub(r"\bnoKM:[^,}\s]+", "noKM:true", row, count=1)
-        else:
-            row = row[:-1] + ",noKM:true}"
-        return row
+        for key in ("noKM", "dcMax", "cascoGapMin"):
+            row = re.sub(r",?\s*" + key + r":[^,}\s]+", "", row)
+        return re.sub(r",+}", "}", row)
 
     blk = re.sub(r'\{id:"l6u4"[^}]*\}', _row_u4, blk)
     return text[:sp[0]] + blk + text[sp[1]:]
@@ -383,21 +336,7 @@ T8_PRIO_ITEM_RE = re.compile(r'\{model:"T8",vin:"([A-Z0-9]{17})"[^}]*\}')
 
 
 def pin_t8_prio(text):
-    """01.12.2026: T8 приоритет 0/50 (вместо −50/0), два VIN Prime 4WD kmTi 0 / kmCash 50."""
-    sp = _span(text, "KM_CORRIDOR")
-    if sp:
-        blk = text[sp[0]:sp[1]]
-        has_prio = False
-        for m in T8_ROW_RE.finditer(blk):
-            if "приоритет" in m.group(1).lower():
-                has_prio = True
-                blk = blk[:m.start()] + T8_PRIO_CORRIDOR + blk[m.end():]
-                break
-        if not has_prio:
-            m0 = T8_ROW_RE.search(blk)
-            if m0:
-                blk = blk[:m0.start()] + T8_PRIO_CORRIDOR + ",\n      " + blk[m0.start():]
-        text = text[:sp[0]] + blk + text[sp[1]:]
+    """01.12.2026 / 03.12.2026: два VIN T8 Prime 4WD kmTi 0 / kmCash 50. Коридор держит pin_km_month_start."""
     sp = _span(text, "TERMS_PRIO")
     if sp:
         blk = text[sp[0]:sp[1]]
@@ -449,9 +388,9 @@ def fix_data(text):
                 if kind == "km" and not any(f[0] == model and f[1] == "prio" for f in fixes):
                     row = _set(_set(row, "prioMin", max(0, ti)), "prioMax", cash)
         row = re.sub(r"prioMin:-\d+", "prioMin:0", row)
-        # 01.12.2026: сбор KM TENET 2%; приоритет T7/T8 = 0/50
-        if re.search(r'brand:"TENET"', row) and "TENET PLUS" not in row:
-            row = re.sub(r"fee:0\.01\b", "fee:0.02", row, count=1)
+        # 03.12.2026: сбор KM TENET и TENET PLUS 1%
+        if re.search(r'brand:"TENET"', row):
+            row = re.sub(r"fee:0\.02\b", "fee:0.01", row, count=1)
         mid = re.search(r'id:"([^"]+)"', row)
         if mid and mid.group(1) in ("t7a","t7p","t7a4","t7p4","t8a","t8p","t8p4","t8u4"):
             row = re.sub(r"prioMin:-?\d+", "prioMin:0", row, count=1)
@@ -1166,12 +1105,12 @@ def pin_t4l_4wd(text):
     """26.11.2026: T4L Active/Prime 4WD из прайса. РРЦ и дилерская, официальные скидки 0.
     Держит строки, если синк канона их ещё не привёз или привёз со старыми цифрами."""
     rows = {
-        "t4la4": '{id:"t4la4",brand:"TENET",name:"T4L Active 4WD",stock:"t4l",rrc:2504000,dealer:2409000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.02,kmMin:0,kmMax:50,prioMin:0,prioMax:50}',
-        "t4lp4": '{id:"t4lp4",brand:"TENET",name:"T4L Prime 4WD",stock:"t4l",rrc:2670000,dealer:2580000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.02,kmMin:0,kmMax:50,prioMin:0,prioMax:50}',
+        "t4la4": '{id:"t4la4",brand:"TENET",name:"T4L Active 4WD",stock:"t4l",rrc:2504000,dealer:2409000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50}',
+        "t4lp4": '{id:"t4lp4",brand:"TENET",name:"T4L Prime 4WD",stock:"t4l",rrc:2670000,dealer:2580000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50}',
     }
     nums = {
-        "t4la4": {"rrc": 2504000, "dealer": 2409000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0, "bonus": 0.02, "vat": 1.22, "fee": 0.02, "kmMin": 0, "kmMax": 50, "prioMin": 0, "prioMax": 50},
-        "t4lp4": {"rrc": 2670000, "dealer": 2580000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0, "bonus": 0.02, "vat": 1.22, "fee": 0.02, "kmMin": 0, "kmMax": 50, "prioMin": 0, "prioMax": 50},
+        "t4la4": {"rrc": 2504000, "dealer": 2409000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0, "bonus": 0.02, "vat": 1.22, "fee": 0.01, "kmMin": 0, "kmMax": 50, "prioMin": 0, "prioMax": 50},
+        "t4lp4": {"rrc": 2670000, "dealer": 2580000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0, "bonus": 0.02, "vat": 1.22, "fee": 0.01, "kmMin": 0, "kmMax": 50, "prioMin": 0, "prioMax": 50},
     }
     a = text.find("const KM_MODELS")
     b = text.find("];", a if a >= 0 else 0)
@@ -1244,8 +1183,85 @@ def pin_km_rop(text):
     return text
 
 
+
+KM_MONTH_CORRIDOR = """    const KM_CORRIDOR = [
+      {model:"T4",trim:"Все",km:"0 / 50",note:""},
+      {model:"T4L",trim:"Все",km:"0 / 50",note:""},
+      {model:"T7",trim:"Все",km:"0 / 50",note:""},
+      {model:"T8",trim:"Все",km:"0 / 50",note:""},
+      {model:"T9",trim:"Все",km:"0 / 50",note:""},
+      {model:"A8",trim:"Все",km:"0 / 50",note:""},
+      {model:"L4",trim:"Все",km:"0 / 50",note:""},
+      {model:"L6",trim:"Все",km:"0 / 50",note:""}
+    ];"""
+
+KM_MONTH_MGR_MODELS = """models:{
+        l6e:{kmMin:0,kmMax:50,prioMin:0,prioMax:50},
+        l6u:{kmMin:0,kmMax:50,prioMin:0,prioMax:50},
+        l6u4:{kmMin:0,kmMax:50,prioMin:0,prioMax:50}
+      }"""
+
+
+def pin_km_month_start(text):
+    """03.12.2026 11:28 Самара, Александр: на все авто TENET и TENET+ доходность 0/50 и сбор 1%;
+    начинаем месяц со слива (без исключений и VIN-строк в коридоре). Д/О стандарт 130 000.
+    Chery, РРЦ, спец/БГ/Выбор, банки, TERMS_BONUS и скрытие «Доходность»/«Бонусы» не трогать."""
+    sp = _span(text, "KM_CORRIDOR")
+    if sp:
+        text = text[:sp[0]] + KM_MONTH_CORRIDOR + text[sp[1]:]
+    sp = _span(text, "KM_MODELS")
+    if sp:
+        blk = text[sp[0]:sp[1]]
+
+        def _row(m):
+            row = m.group(0)
+            if re.search(r'brand:"CHERY"', row):
+                return row
+            if not re.search(r'brand:"TENET', row):
+                return row
+            if re.search(r"\bfee:0\.\d+", row):
+                row = re.sub(r"\bfee:0\.\d+", "fee:0.01", row, count=1)
+            for key, val in (("kmMin", 0), ("kmMax", 50), ("prioMin", 0), ("prioMax", 50)):
+                if re.search(r"\b" + key + r":-?\d+(?:\.\d+)?", row):
+                    row = re.sub(r"\b" + key + r":-?\d+(?:\.\d+)?", "%s:%s" % (key, val), row, count=1)
+                else:
+                    row = row[:-1] + ",%s:%s}" % (key, val)
+            for key in ("noKM", "dcMax", "cascoGapMin"):
+                row = re.sub(r",?\s*" + key + r":[^,}\s]+", "", row)
+            row = re.sub(r",+}", "}", row)
+            return row
+
+        blk = re.sub(r'\{id:"[^"]+"[^}]*\}', _row, blk)
+        text = text[:sp[0]] + blk + text[sp[1]:]
+    sp = _span(text, "TERMS_PRIO")
+    if sp:
+        blk = text[sp[0]:sp[1]]
+
+        def _prio(m):
+            row = m.group(0)
+            row = re.sub(r"kmTi:-?\d+", "kmTi:0", row, count=1)
+            row = re.sub(r"kmCash:-?\d+", "kmCash:50", row, count=1)
+            if "kmTi:" not in row:
+                row = row[:-1] + ",kmTi:0,kmCash:50}"
+            return row
+
+        blk = re.sub(r'\{model:"[^"]*",vin:"[A-Z0-9]{17}"[^}]*\}', _prio, blk)
+        text = text[:sp[0]] + blk + text[sp[1]:]
+    sp = _span(text, "KM_MGR_OVR")
+    if sp:
+        blk = text[sp[0]:sp[1]]
+        blk2, n = re.subn(r"models:\{.*?\n      \}", KM_MONTH_MGR_MODELS, blk, count=1, flags=re.S)
+        if n:
+            text = text[:sp[0]] + blk2 + text[sp[1]:]
+    # Д/О: сначала пара с фолбэком, затем одиночный kmVal, затем дельта.
+    text = text.replace('kmVal("kmDo", 70000):70000', 'kmVal("kmDo", 130000):130000')
+    text = text.replace('kmVal("kmDo", 70000)', 'kmVal("kmDo", 130000)')
+    text = text.replace("(addons-70000)", "(addons-130000)")
+    return text
+
+
 def apply(text):
-    return pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))
+    return pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text)))))))))
 
 
 def main():

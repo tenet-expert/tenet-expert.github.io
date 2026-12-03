@@ -184,9 +184,9 @@
       const downMode=_down?_down.downMode:(typeof kmStr==="function"?kmStr("cDownMode","sum"):"sum");
       let downPct=_down?_down.downPct:20;
       let down=_down?_down.down:Math.round(base*0.2);
-      const addons=typeof kmVal==="function"?kmVal("kmDo", 70000):70000;
+      const addons=typeof kmVal==="function"?kmVal("kmDo", 130000):130000;
       const pack=typeof kmVal==="function"?kmVal("kmPack", 150000):150000;
-      const finDelta=(addons-70000)+(pack-150000);
+      const finDelta=(addons-130000)+(pack-150000);
       const q=fleetSubQuote(base, subAmt, down, addons, pack, months, isSub);
       const creditMpt=q.credit;
       const banksMpt=[{id:"sovcom", name:"Совкомбанк", rate:q.rate, term:q.termAfter, capped:!q.early && q.term!==months, termNote:q.early?(q.termAfter+" мес. вместо "+q.term+" · досрочное не меняет платёж"):"", payMpt:q.pay, overMpt:q.over}];

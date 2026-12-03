@@ -31,7 +31,7 @@ HELPERS = r"""    function kmProfit(p){
 OLD_DCCR = """      const useDcCr=useLoan && kmVal("kmUseDcCr", false);
       const dcTi=useDcTi?kmVal("kmDcTi", typeof KM_DC_DEF==="number"?KM_DC_DEF:100000):0;
       const dcCr=useDcCr?kmVal("kmDcCr", typeof KM_DC_DEF==="number"?KM_DC_DEF:100000):0;
-      const addons=kmVal("kmDo", 70000);
+      const addons=kmVal("kmDo", 130000);
       let casco=0, card=0, pack=0;
       if(useLoan){
         pack=kmVal("kmPack", 150000);
@@ -51,7 +51,7 @@ OLD_DCCR = """      const useDcCr=useLoan && kmVal("kmUseDcCr", false);
 
 NEW_DCCR = """      const useDcCr=useLoan && kmVal("kmUseDcCr", false);
       const dcTi=useDcTi?kmVal("kmDcTi", typeof KM_DC_DEF==="number"?KM_DC_DEF:100000):0;
-      const addons=kmVal("kmDo", 70000);
+      const addons=kmVal("kmDo", 130000);
       let casco=0, card=0, pack=0;
       if(useLoan){
         pack=kmVal("kmPack", 150000);

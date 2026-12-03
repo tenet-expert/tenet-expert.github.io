@@ -282,14 +282,14 @@ def drop_sold_tests(text):
 
 
 
-L6U4_ROW = '{id:"l6u4",brand:"TENET PLUS",name:"L6 Ultra 4WD",stock:"pl6",rrc:3290000,dealer:3138000,ti:100000,tiBack:70000,cr:0,crBack:0,bonus:0.022,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50,noKM:true,dcMax:0,cascoGapMin:200000}'
+L6U4_ROW = '{id:"l6u4",brand:"TENET PLUS",name:"L6 Ultra 4WD",stock:"pl6",rrc:3290000,dealer:3138000,ti:100000,tiBack:70000,cr:0,crBack:0,bonus:0.022,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50}'
 L6U4_NUMS = {
     "rrc": 3290000, "dealer": 3138000, "ti": 100000, "tiBack": 70000,
     "cr": 0, "crBack": 0, "bonus": 0.022, "vat": 1.22, "fee": 0.01,
     "kmMin": 0, "kmMax": 50, "prioMin": 0, "prioMax": 50,
-    "dcMax": 0, "cascoGapMin": 200000,
 }
-L6U4_FLAGS = {"noKM": "true"}
+L6U4_FLAGS = {}
+L6U4_STRIP = ("noKM", "dcMax", "cascoGapMin")
 
 
 def ensure_l6u4(text):
@@ -311,6 +311,9 @@ def ensure_l6u4(text):
                 row = re.sub(r"\b" + k + r":[^,}\s]+", f"{k}:{v}", row, count=1)
             else:
                 row = row[:-1] + f",{k}:{v}" + "}"
+        for k in L6U4_STRIP:
+            row = re.sub(r",?\s*" + k + r":[^,}\s]+", "", row)
+        row = re.sub(r",+}", "}", row)
         if 'stock:"pl6"' not in row:
             if "stock:" in row:
                 row = re.sub(r'stock:"[^"]*"', 'stock:"pl6"', row, count=1)
@@ -605,7 +608,7 @@ KM_MGR_OVR_BLOCK = """    const KM_MGR_OVR = {/*km-mgr 28.11.2026*/
       models:{
         l6e:{kmMin:0,kmMax:50,prioMin:0,prioMax:50},
         l6u:{kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-        l6u4:{kmMin:100,kmMax:200,prioMin:100,prioMax:200,noKM:false,dcMax:null,cascoGapMin:0}
+        l6u4:{kmMin:0,kmMax:50,prioMin:0,prioMax:50}
       }
     };"""
 
@@ -978,6 +981,12 @@ def ensure_local(text):
         print("terms sync: borderless skipped:", e)
     text = pin_spec_today(text)
     text = pin_hide_yield_and_subtitle(text)
+    try:
+        import patch_km_fix
+        if hasattr(patch_km_fix, "pin_km_month_start"):
+            text = patch_km_fix.pin_km_month_start(text)
+    except Exception as e:
+        print("terms sync: km month start pin skipped:", e)
     return text
 
 

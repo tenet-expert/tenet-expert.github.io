@@ -6,7 +6,7 @@ PAIRS = [
     (
         "const extras=(useLoan||_pgTrim)?(addons+(pack||0)+fee):0;\n",
         "const extras=(useLoan||_pgTrim)?(addons+(pack||0)+fee):0;\n"
-        "      const finDelta=(addons-70000)+((useLoan||_pgTrim)?((pack||0)-150000):0);\n",
+        "      const finDelta=(addons-130000)+((useLoan||_pgTrim)?((pack||0)-150000):0);\n",
     ),
     (
         "      const downMptCar=Math.max(0, downMptShow-MPT_EXTRA);\n"
@@ -14,9 +14,9 @@ PAIRS = [
         "      const mptTerm=Math.min(Math.max(1, months), 84);\n"
         "      const payMpt=typeof calcPay==\"function\"?calcPay(priceMpt, downMptCar, mptTerm, 19.2):0;\n",
         "      const downMptCar=Math.max(0, downMptShow-MPT_EXTRA);\n"
-        "      const addons=typeof kmVal===\"function\"?kmVal(\"kmDo\", 70000):70000;\n"
+        "      const addons=typeof kmVal===\"function\"?kmVal(\"kmDo\", 130000):130000;\n"
         "      const pack=typeof kmVal===\"function\"?kmVal(\"kmPack\", 150000):150000;\n"
-        "      const finDelta=(addons-70000)+(pack-150000);\n"
+        "      const finDelta=(addons-130000)+(pack-150000);\n"
         "      const creditMpt=Math.max(0, priceMpt-downMptCar+finDelta);\n"
         "      const mptTerm=Math.min(Math.max(1, months), 84);\n"
         "      const payMpt=typeof calcPay===\"function\"?calcPay(priceMpt+finDelta, downMptCar, mptTerm, 19.2):0;\n",
