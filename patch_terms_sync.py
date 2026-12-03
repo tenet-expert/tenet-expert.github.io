@@ -84,20 +84,39 @@ def js_ok(html):
 
 
 def ensure_t9(text):
-    """T9 specials added 15.10 in the trade-terms sheet. Keep them if the remote source is behind."""
-    if "tt9p:{cash:3500000" not in text and "t8u4:{cash:3300000,ti:3200000}" in text:
+    """03.12.2026: T9 спец = без границ.
+    Прайм 3 400 нал / 3 300 ТИ, Ультра 5 мест 3 700 / 3 600, Ультра 7 мест 3 800 / 3 700.
+    Не восстанавливает старые 3 500 / 3 800 / 3 900."""
+    pango = {
+        "tt9p": (3400000, 3300000),
+        "tt9u": (3700000, 3600000),
+        "tt9u7": (3800000, 3700000),
+    }
+    missing = []
+    for key, (cash, ti) in pango.items():
+        pat = r"%s:\{cash:\d+,ti:\d+\}" % key
+        if re.search(pat, text):
+            text, n = re.subn(pat, "%s:{cash:%d,ti:%d}" % (key, cash, ti), text)
+            if n:
+                print("terms sync: pin T9 %s x%d" % (key, n))
+        else:
+            missing.append(key)
+    if missing and "t8u4:{cash:3300000,ti:3200000}" in text:
         text = text.replace(
             "t8u4:{cash:3300000,ti:3200000}",
-            "t8u4:{cash:3300000,ti:3200000},\n      tt9p:{cash:3500000,ti:3400000},\n      tt9u:{cash:3800000,ti:3500000}",
+            "t8u4:{cash:3300000,ti:3200000},\n      tt9p:{cash:3400000,ti:3300000},\n      tt9u:{cash:3700000,ti:3600000},\n      tt9u7:{cash:3800000,ti:3700000}",
             1,
         )
-    needle = '{model:"T8",trim:"Ultra 4WD",price:"3 300 нал, 3 200 ТИ"}'
-    if "3 500 нал, 3 400 ТИ" not in text and needle in text:
-        text = text.replace(
-            needle,
-            needle + ',\n      {model:"T9",trim:"Prime 5 мест 4WD",price:"3 500 нал, 3 400 ТИ"},\n      {model:"T9",trim:"Ultra 5 мест 4WD",price:"3 800 нал, 3 500 ТИ"}',
-            1,
-        )
+        print("terms sync: insert T9 pango after t8u4")
+    inv = [
+        (r'(model:"T9",trim:"(?:Prime 5 мест 4WD|Прайм 5 мест)",price:")[^"]+', r"\g<1>3 400 нал, 3 300 ТИ"),
+        (r'(model:"T9",trim:"(?:Ultra 5 мест 4WD|Ультра 5 мест)",price:")[^"]+', r"\g<1>3 700 нал, 3 600 ТИ"),
+        (r'(model:"T9",trim:"(?:Ultra 7 мест 4WD|Ультра 7 мест)",price:")[^"]+', r"\g<1>3 800 нал, 3 700 ТИ"),
+    ]
+    for pat, repl in inv:
+        text, n = re.subn(pat, repl, text)
+        if n:
+            print("terms sync: pin T9 TERMS row x%d" % n)
     return text
 
 
@@ -456,18 +475,21 @@ def ensure_pango_rates(text):
 def pin_t7_prime_spec(text):
     """24.11.2026: T7 Прайм в «Спец» равен «Без границ».
     T7 Актив 2WD в «Без границ» нет.
-    T7 Актив 4WD в «Без границ» равен спецу: 2 700 000 / 2 600 000 (t7a4 в PANGO_BG и BG_BLOCK).
-    «Спец» Актив 4WD не меняется: 2 700 000 / 2 600 000 (t7a4 в PANGO_FIX)."""
+    03.12.2026: T7 Актив 4WD в «Без границ» равен спецу: 2 600 000 / 2 500 000 (t7a4).
+    T7 Прайм 2WD 2 550 / 2 450 и Прайм 4WD 2 800 / 2 700 без изменений."""
     sp = span(text, "PANGO_FIX")
     if sp:
         block = text[sp[0]:sp[1]]
         block2 = re.sub(r"t7p:\{cash:\d+,ti:\d+\}", "t7p:{cash:2550000,ti:2450000}", block, count=1)
+        block2 = re.sub(r"t7a4:\{cash:\d+,ti:\d+\}", "t7a4:{cash:2600000,ti:2500000}", block2, count=1)
         if "t7p4:" not in block2:
-            block2 = block2.replace(
-                "t7a4:{cash:2700000,ti:2600000}",
-                "t7a4:{cash:2700000,ti:2600000},\n      t7p4:{cash:2800000,ti:2700000}",
-                1,
-            )
+            if re.search(r"t7a4:\{cash:\d+,ti:\d+\}", block2):
+                block2 = re.sub(
+                    r"(t7a4:\{cash:\d+,ti:\d+\})",
+                    r"\1,\n      t7p4:{cash:2800000,ti:2700000}",
+                    block2,
+                    count=1,
+                )
         else:
             block2 = re.sub(r"t7p4:\{cash:\d+,ti:\d+\}", "t7p4:{cash:2800000,ti:2700000}", block2, count=1)
         if block2 != block:
@@ -483,14 +505,21 @@ def pin_t7_prime_spec(text):
         block,
         count=1,
     )
+    block2 = re.sub(
+        r'(\{model:"T7",trim:"(?:Active 4WD|Актив 4WD)",price:")[^"]+("\})',
+        r"\g<1>2 600 нал, 2 500 ТИ\2",
+        block2,
+        count=1,
+    )
     if not re.search(r'model:"T7",trim:"(?:Prime 4WD|Прайм 4WD)"', block2):
         row_en = '{model:"T7",trim:"Prime 4WD",price:"2 800 нал, 2 700 ТИ"}'
         row_ru = '{model:"T7",trim:"Прайм 4WD",price:"2 800 нал, 2 700 ТИ"}'
         if '{model:"T7",trim:"Active 4WD"' in block2:
-            block2 = block2.replace(
-                '{model:"T7",trim:"Active 4WD",price:"2 700 нал, 2 600 ТИ"}',
-                '{model:"T7",trim:"Active 4WD",price:"2 700 нал, 2 600 ТИ"},\n      ' + row_en,
-                1,
+            block2 = re.sub(
+                r'(\{model:"T7",trim:"Active 4WD",price:"[^"]+"\})',
+                r"\1,\n      " + row_en,
+                block2,
+                count=1,
             )
         elif '{model:"T7",trim:"Актив 4WD"' in block2:
             block2 = re.sub(
@@ -593,6 +622,207 @@ def ensure_km_mgr(text):
     return text.replace(needle, needle + KM_MGR_OVR_BLOCK + "\n", 1)
 
 
+
+def pin_spec_today(text):
+    """03.12.2026: T4L 4WD в спец и «Без границ»; T7 Актив 4WD и T9 новые цены;
+    цвет подорожания/подешевления в обеих таблицах. Не откатывать синком."""
+    # --- PANGO_FIX ---
+    sp = span(text, "PANGO_FIX")
+    if sp:
+        block = text[sp[0]:sp[1]]
+        pins = {
+            "t4la4": (2350000, 2250000),
+            "t4lp4": (2450000, 2350000),
+            "t7a4": (2600000, 2500000),
+            "t7p": (2550000, 2450000),
+            "t7p4": (2800000, 2700000),
+            "tt9p": (3400000, 3300000),
+            "tt9u": (3700000, 3600000),
+            "tt9u7": (3800000, 3700000),
+        }
+        block2 = block
+        for key, (cash, ti) in pins.items():
+            pat = r"%s:\{cash:\d+,ti:\d+\}" % key
+            if re.search(pat, block2):
+                block2 = re.sub(pat, "%s:{cash:%d,ti:%d}" % (key, cash, ti), block2, count=1)
+        if "t4la4:" not in block2 and "t4lp:{cash:" in block2:
+            block2 = re.sub(
+                r"(t4lp:\{cash:\d+,ti:\d+\})",
+                r"\1,\n      t4la4:{cash:2350000,ti:2250000},\n      t4lp4:{cash:2450000,ti:2350000}",
+                block2,
+                count=1,
+            )
+        if block2 != block:
+            text = text[:sp[0]] + block2 + text[sp[1]:]
+            print("terms sync: pin PANGO_FIX T4L 4WD / T7a4 / T9")
+
+    def _pin_inv_rows(block, model, trims, price, insert_after_re=None, insert_row=None):
+        found = False
+        for trim in trims:
+            pat = r'(\{model:"%s",trim:"%s",price:")[^"]+("\})' % (model, re.escape(trim))
+            if re.search(pat, block):
+                block, n = re.subn(pat, r"\g<1>%s\2" % price, block, count=1)
+                found = True
+                break
+        if (not found) and insert_after_re and insert_row:
+            if re.search(insert_after_re, block):
+                block = re.sub(insert_after_re, r"\g<0>,\n      " + insert_row, block, count=1)
+                found = True
+        return block, found
+
+    # --- TERMS_INV ---
+    sp = span(text, "TERMS_INV")
+    if sp:
+        block = text[sp[0]:sp[1]]
+        block2 = block
+        # T4L 2WD stays; add/pin 4WD after 2WD
+        block2, _ = _pin_inv_rows(
+            block2, "T4L", ["Active 4WD", "Актив 4WD"], "2 350 нал, 2 250 ТИ",
+            insert_after_re=r'\{model:"T4L",trim:"(?:Active|Актив)",price:"[^"]+"\}',
+            insert_row='{model:"T4L",trim:"Active 4WD",price:"2 350 нал, 2 250 ТИ"}',
+        )
+        # If Russian 2WD row is present, use Russian 4WD insert
+        if not re.search(r'model:"T4L",trim:"(?:Active 4WD|Актив 4WD)"', block2):
+            block2, _ = _pin_inv_rows(
+                block2, "T4L", ["Актив 4WD"], "2 350 нал, 2 250 ТИ",
+                insert_after_re=r'\{model:"T4L",trim:"Актив",price:"[^"]+"\}',
+                insert_row='{model:"T4L",trim:"Актив 4WD",price:"2 350 нал, 2 250 ТИ"}',
+            )
+        block2, _ = _pin_inv_rows(
+            block2, "T4L", ["Prime 4WD", "Прайм 4WD"], "2 450 нал, 2 350 ТИ",
+            insert_after_re=r'\{model:"T4L",trim:"(?:Prime|Прайм)",price:"[^"]+"\}',
+            insert_row='{model:"T4L",trim:"Prime 4WD",price:"2 450 нал, 2 350 ТИ"}',
+        )
+        if not re.search(r'model:"T4L",trim:"(?:Prime 4WD|Прайм 4WD)"', block2):
+            block2, _ = _pin_inv_rows(
+                block2, "T4L", ["Прайм 4WD"], "2 450 нал, 2 350 ТИ",
+                insert_after_re=r'\{model:"T4L",trim:"Прайм",price:"[^"]+"\}',
+                insert_row='{model:"T4L",trim:"Прайм 4WD",price:"2 450 нал, 2 350 ТИ"}',
+            )
+        block2, _ = _pin_inv_rows(block2, "T7", ["Active 4WD", "Актив 4WD"], "2 600 нал, 2 500 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T7", ["Prime 2WD", "Прайм 2WD"], "2 550 нал, 2 450 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T7", ["Prime 4WD", "Прайм 4WD"], "2 800 нал, 2 700 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T9", ["Prime 5 мест 4WD", "Прайм 5 мест"], "3 400 нал, 3 300 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T9", ["Ultra 5 мест 4WD", "Ультра 5 мест"], "3 700 нал, 3 600 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T9", ["Ultra 7 мест 4WD", "Ультра 7 мест"], "3 800 нал, 3 700 ТИ")
+        if block2 != block:
+            text = text[:sp[0]] + block2 + text[sp[1]:]
+            print("terms sync: pin TERMS_INV T4L 4WD / T7a4 / T9")
+
+    # --- TERMS_BG (safety; BG_BLOCK is the primary pin) ---
+    sp = span(text, "TERMS_BG")
+    if sp:
+        block = text[sp[0]:sp[1]]
+        block2 = block
+        if '{model:"T4L",trim:"Актив 4WD"' not in block2:
+            block2 = re.sub(
+                r'(const TERMS_BG = \[)',
+                r'\1\n      {model:"T4L",trim:"Актив 4WD",price:"2 350 нал, 2 250 ТИ"},\n      {model:"T4L",trim:"Прайм 4WD",price:"2 450 нал, 2 350 ТИ"}',
+                block2,
+                count=1,
+            )
+        else:
+            block2, _ = _pin_inv_rows(block2, "T4L", ["Актив 4WD"], "2 350 нал, 2 250 ТИ")
+            block2, _ = _pin_inv_rows(block2, "T4L", ["Прайм 4WD"], "2 450 нал, 2 350 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T7", ["Актив 4WD", "Active 4WD"], "2 600 нал, 2 500 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T7", ["Прайм 2WD", "Prime 2WD"], "2 550 нал, 2 450 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T7", ["Прайм 4WD", "Prime 4WD"], "2 800 нал, 2 700 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T9", ["Прайм 5 мест", "Prime 5 мест 4WD"], "3 400 нал, 3 300 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T9", ["Ультра 5 мест", "Ultra 5 мест 4WD"], "3 700 нал, 3 600 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T9", ["Ультра 7 мест", "Ultra 7 мест 4WD"], "3 800 нал, 3 700 ТИ")
+        if block2 != block:
+            text = text[:sp[0]] + block2 + text[sp[1]:]
+            print("terms sync: pin TERMS_BG T4L 4WD / T7a4 / T9")
+
+    # --- PANGO_BG ---
+    sp = span(text, "PANGO_BG")
+    if sp:
+        block = text[sp[0]:sp[1]]
+        pins = {
+            "t4la4": (2350000, 2250000),
+            "t4lp4": (2450000, 2350000),
+            "t7a4": (2600000, 2500000),
+            "t7p": (2550000, 2450000),
+            "t7p4": (2800000, 2700000),
+            "tt9p": (3400000, 3300000),
+            "tt9u": (3700000, 3600000),
+            "tt9u7": (3800000, 3700000),
+        }
+        block2 = block
+        for key, (cash, ti) in pins.items():
+            pat = r"%s:\{cash:\d+,ti:\d+\}" % key
+            if re.search(pat, block2):
+                block2 = re.sub(pat, "%s:{cash:%d,ti:%d}" % (key, cash, ti), block2, count=1)
+        if "t4la4:" not in block2:
+            block2 = re.sub(
+                r"(const PANGO_BG = \{)",
+                r"\1\n      t4la4:{cash:2350000,ti:2250000},\n      t4lp4:{cash:2450000,ti:2350000}",
+                block2,
+                count=1,
+            )
+        if block2 != block:
+            text = text[:sp[0]] + block2 + text[sp[1]:]
+            print("terms sync: pin PANGO_BG T4L 4WD / T7a4 / T9")
+
+    # --- SPEC_TODAY_CH ---
+    spec_ch = (
+        '    const SPEC_TODAY_CH = { /* 03.12.2026 */\n'
+        '      "l4|стайл":{a:"down",b:"down"}, "l4|элегант":{a:"down",b:"down"}, "l6|элегант":{a:"down",b:"down"},\n'
+        '      "l6|ультра 4wd":{a:"up"},\n'
+        '      "t7|актив 4wd":{a:"down",b:"down"},\n'
+        '      "t9|прайм 5 мест":{a:"down",b:"down"}, "t9|ультра 5 мест":{a:"down",b:"down"}, "t9|ультра 7 мест":{a:"down",b:"down"}\n'
+        '    };\n'
+    )
+    if "const SPEC_TODAY_CH" not in text:
+        needle = "    function specFold(model, trim){"
+        if needle in text:
+            text = text.replace(needle, spec_ch + needle, 1)
+            print("terms sync: insert SPEC_TODAY_CH")
+    else:
+        text, n = re.subn(
+            r"    const SPEC_TODAY_CH = \{ /\* 03\.12\.2026 \*/.*?    \};\n",
+            spec_ch,
+            text,
+            count=1,
+            flags=re.S,
+        )
+        if n:
+            print("terms sync: refresh SPEC_TODAY_CH")
+
+    # --- specPairTable colouring ---
+    old_rows = '        const rows=list.map(r=>`<tr><td>${escape(r.trim)}</td><td class="num">${r.a?escape(r.a):"—"}</td><td class="num">${r.b?escape(r.b):"—"}</td></tr>`).join("");'
+    new_rows = (
+        '        const rows=list.map(r=>{\n'
+        '          const key=specFold(r.model,r.trim);\n'
+        '          const ch=(typeof SPEC_TODAY_CH==="object"&&SPEC_TODAY_CH[key])||{};\n'
+        '          function numTd(field,val){\n'
+        '            const d=val?ch[field]:"";\n'
+        '            const cls=d==="down"?"num spec-down":d==="up"?"num spec-up":"num";\n'
+        '            return `<td class="${cls}">${val?escape(val):"—"}</td>`;\n'
+        '          }\n'
+        '          return `<tr><td>${escape(r.trim)}</td>${numTd("a",r.a)}${numTd("b",r.b)}</tr>`;\n'
+        '        }).join("");'
+    )
+    if old_rows in text:
+        text = text.replace(old_rows, new_rows, 1)
+        print("terms sync: pin specPairTable colouring")
+    elif "numTd(" not in text and "function specPairTable(" in text:
+        print("terms sync: WARNING specPairTable colouring anchor missing")
+
+    # --- CSS ---
+    css_num = ".terms-spec .spec-table .num{white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}"
+    css_add = (
+        css_num
+        + "\n.spec-table td.num.spec-down{color:#1b7a32;font-weight:700}"
+        + "\n.spec-table td.num.spec-up{color:#c62828;font-weight:700}"
+    )
+    if "td.num.spec-down" not in text:
+        if css_num in text:
+            text = text.replace(css_num, css_add, 1)
+            print("terms sync: insert spec-down/spec-up CSS")
+        else:
+            print("terms sync: WARNING CSS .num rule not found")
+    return text
 
 def pin_hide_yield_and_subtitle(text):
     """03.12.2026: в ТУ скрыть блоки «Доходность» и «Бонусы»; подзаголовок без них.
@@ -698,6 +928,7 @@ def ensure_local(text):
             print("terms sync: borderless skipped:", e)
     except Exception as e:
         print("terms sync: borderless skipped:", e)
+    text = pin_spec_today(text)
     text = pin_hide_yield_and_subtitle(text)
     return text
 

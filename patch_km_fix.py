@@ -663,34 +663,38 @@ def js_ok(html):
     return True
 
 
-BG_START = "    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. T7 Актив 4WD в «Без границ» 2 700 000 / 2 600 000 (t7a4), как спец. */"
+BG_START = "    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. 03.12.2026: T4L 4WD в «Без границ»; T7 Актив 4WD 2 600 000 / 2 500 000 (t7a4), как спец. */"
 BG_END = "    /* TENET_BG_END */"
 
-BG_BLOCK = r'''    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. T7 Актив 4WD в «Без границ» 2 700 000 / 2 600 000 (t7a4), как спец. */
+BG_BLOCK = r'''    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. 03.12.2026: T4L 4WD в «Без границ»; T7 Актив 4WD 2 600 000 / 2 500 000 (t7a4), как спец. */
     const TERMS_BG_UNTIL = "2026-12-31";
     const TERMS_BG = [
-      {model:"T7",trim:"Актив 4WD",price:"2 700 нал, 2 600 ТИ"},
+      {model:"T4L",trim:"Актив 4WD",price:"2 350 нал, 2 250 ТИ"},
+      {model:"T4L",trim:"Прайм 4WD",price:"2 450 нал, 2 350 ТИ"},
+      {model:"T7",trim:"Актив 4WD",price:"2 600 нал, 2 500 ТИ"},
       {model:"T7",trim:"Прайм 2WD",price:"2 550 нал, 2 450 ТИ"},
       {model:"T7",trim:"Прайм 4WD",price:"2 800 нал, 2 700 ТИ"},
       {model:"T8",trim:"Актив 2WD 5 мест",price:"2 800 нал, 2 700 ТИ"},
       {model:"T8",trim:"Прайм 2WD 5 мест",price:"2 900 нал, 2 800 ТИ"},
       {model:"T8",trim:"Прайм 4WD 7 мест",price:"3 200 нал, 3 100 ТИ"},
       {model:"T8",trim:"Ультра 4WD 7 мест",price:"3 300 нал, 3 200 ТИ"},
-      {model:"T9",trim:"Прайм 5 мест",price:"3 500 нал, 3 400 ТИ"},
-      {model:"T9",trim:"Ультра 5 мест",price:"3 800 нал, 3 600 ТИ"},
-      {model:"T9",trim:"Ультра 7 мест",price:"3 900 нал, 3 700 ТИ"}
+      {model:"T9",trim:"Прайм 5 мест",price:"3 400 нал, 3 300 ТИ"},
+      {model:"T9",trim:"Ультра 5 мест",price:"3 700 нал, 3 600 ТИ"},
+      {model:"T9",trim:"Ультра 7 мест",price:"3 800 нал, 3 700 ТИ"}
     ];
     const PANGO_BG = {
-      t7a4:{cash:2700000,ti:2600000},
+      t4la4:{cash:2350000,ti:2250000},
+      t4lp4:{cash:2450000,ti:2350000},
+      t7a4:{cash:2600000,ti:2500000},
       t7p:{cash:2550000,ti:2450000},
       t7p4:{cash:2800000,ti:2700000},
       t8a:{cash:2800000,ti:2700000},
       t8p:{cash:2900000,ti:2800000},
       t8p4:{cash:3200000,ti:3100000},
       t8u4:{cash:3300000,ti:3200000},
-      tt9p:{cash:3500000,ti:3400000},
-      tt9u:{cash:3800000,ti:3600000},
-      tt9u7:{cash:3900000,ti:3700000}
+      tt9p:{cash:3400000,ti:3300000},
+      tt9u:{cash:3700000,ti:3600000},
+      tt9u7:{cash:3800000,ti:3700000}
     };
     function termsBgActive(){
       /* Until 2026-12-31 inclusive, Europe/Samara (UTC+4, no DST). */
