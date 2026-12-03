@@ -593,6 +593,47 @@ def ensure_km_mgr(text):
     return text.replace(needle, needle + KM_MGR_OVR_BLOCK + "\n", 1)
 
 
+
+def pin_hide_yield_and_subtitle(text):
+    """03.12.2026: в ТУ скрыть блоки «Доходность» и «Бонусы»; подзаголовок без них.
+    Данные KM_CORRIDOR / TERMS_BONUS и калькулятор КМ не трогаем."""
+    live = (
+        '        `<div class="terms-top">`+\n'
+        '        `<details class="terms-fold"><summary>Доходность</summary>`+\n'
+        '        `<div class="terms-cards">`+termGroup((typeof kmFixRaw==="function"?KM_CORRIDOR.map(r=>Object.assign({},r,{km:kmFixRaw(r.km),note:kmFixRaw(r.note)})):KM_CORRIDOR),"km")+`</div></details>`+\n'
+        '        `<details class="terms-fold"><summary>Бонусы</summary>`+\n'
+        '        `<div class="terms-cards">`+termGroup(TERMS_BONUS,"bonus")+`</div></details>`+\n'
+        '        `</div>`+\n'
+    )
+    if live in text:
+        text = text.replace(live, "", 1)
+        print("terms: hide Доходность/Бонусы (live fold)")
+    section = (
+        '        `<section><h2>Доходность</h2>`+\n'
+        '        `<div class="terms-cards">`+termGroup(KM_CORRIDOR,"km")+`</div></section>`+\n'
+        '        `<section><h2>Бонусы</h2>`+\n'
+        '        `<div class="terms-cards">`+termGroup(TERMS_BONUS,"bonus")+`</div></section>`+\n'
+    )
+    if section in text:
+        text = text.replace(section, "", 1)
+        print("terms: hide Доходность/Бонусы (section)")
+    h2 = (
+        '        `<h2>Доходность</h2>`+\n'
+        '        `<div class="terms-cards">`+termGroup(KM_CORRIDOR,"km")+`</div>`+\n'
+        '        `<h2>Бонусы</h2>`+\n'
+        '        `<div class="terms-cards">`+termGroup(TERMS_BONUS,"bonus")+`</div>`+\n'
+    )
+    if h2 in text:
+        text = text.replace(h2, "", 1)
+        print("terms: hide Доходность/Бонусы (h2)")
+    old_sub = '["terms","₽","Торговые условия","Доходность, бонусы, МПТ, спец инвойс, приоритет"]'
+    new_sub = '["terms","₽","Торговые условия","МПТ, спец инвойс, приоритет"]'
+    if old_sub in text:
+        text = text.replace(old_sub, new_sub)
+        print("terms: pin subtitle without Доходность/Бонусы")
+    return text
+
+
 def ensure_local(text):
     text = ensure_km_mgr(text)
     text = drop_sold_tests(text)
@@ -657,6 +698,7 @@ def ensure_local(text):
             print("terms sync: borderless skipped:", e)
     except Exception as e:
         print("terms sync: borderless skipped:", e)
+    text = pin_hide_yield_and_subtitle(text)
     return text
 
 

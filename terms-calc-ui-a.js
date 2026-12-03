@@ -136,10 +136,6 @@
       return banner("Торговые условия","Файл «Торговые условия» · с "+TERMS_DATE,"TENET")+
         `<div class="terms-col">`+
         `<div class="terms-top">`+
-        `<section><h2>Доходность</h2>`+
-        `<div class="terms-cards">`+termGroup(KM_CORRIDOR,"km")+`</div></section>`+
-        `<section><h2>Бонусы</h2>`+
-        `<div class="terms-cards">`+termGroup(TERMS_BONUS,"bonus")+`</div></section>`+
         `<section><h2>Спец инвойс</h2>`+
         `<div class="terms-cards">`+TERMS_INV.map(r=>termCard(r.model+" · "+r.trim, escape(r.price), "")).join("")+`</div></section>`+
         `</div>`+
