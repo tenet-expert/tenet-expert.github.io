@@ -4,7 +4,9 @@
    и window.__dutyStock (тот же STOCK, что на сайте, включая TENET+).
    Статус way и машины, которых нет в складе, не показываются.
    Блоки upload_error и check_set в чек-лист не выводятся; файл не меняется.
-   TENET+ (Назарян, Бикулов, Ковалев) видит только L4/L6, остальные — прочие группы. */
+   TENET+ (Назарян, Бикулов, Ковалев) видит только L4/L6, остальные — прочие группы.
+   Папки старого T4 (в названии T4, не T4L) для модели T4L не считаются комплектом:
+   если из-за такой папки стадия check_set, в чек-листе это съёмка, ссылка на папку не показывается. */
 (function(){
   if (window.__avitoPhotosBoot) return;
   window.__avitoPhotosBoot = true;
@@ -133,8 +135,31 @@
     return false;
   }
 
+  function normT4Token(s){
+    return String(s || "").toUpperCase().replace(/Ё/g, "Е").replace(/Т/g, "T");
+  }
+
+  function isT4LModel(g){
+    return normT4Token(g && g.model).replace(/\s+/g, "") === "T4L";
+  }
+
+  // Папка «T4 …» (не «T4L …») — это старый T4, к T4L не подходит.
+  // Слово T4L сначала вырезается, чтобы его не принять за T4.
+  function folderNameIsOldT4NotT4L(name){
+    var n = normT4Token(name).replace(/T4L/g, " ");
+    return /(^|[^A-Z0-9])T4(?![A-Z0-9])/.test(n);
+  }
+
+  function isOldT4FolderForT4L(g){
+    if (!isT4LModel(g)) return false;
+    var f = g && g.photo_folder;
+    var name = f && typeof f === "object" ? String(f.name || "") : "";
+    return folderNameIsOldT4NotT4L(name);
+  }
+
   function stageOf(g){
     var s = String(g && g.stage || "");
+    if (isOldT4FolderForT4L(g) && s === "check_set") s = "shoot";
     return STAGE_META[s] ? s : "shoot";
   }
 
@@ -228,6 +253,7 @@
   }
 
   function folderOf(g){
+    if (isOldT4FolderForT4L(g)) return null;
     var f = g && g.photo_folder;
     if (!f || typeof f !== "object") return null;
     var url = String(f.url || "");
