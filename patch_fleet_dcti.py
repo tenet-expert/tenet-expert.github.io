@@ -323,6 +323,9 @@ def plus_patch(text):
 PLUS_MODELS = {"pl4", "pl6"}
 PLUS_VIN_PREFIXES = ("EFEDB21", "EDEMB31", "EDEMD")
 PLUS_CARS = [
+    {"vin": "EDEMB31B0TE140576", "model": "pl6", "name": "L6", "trim": "Элегант", "color": "Белый", "status": "way", "note": "Акулово / не отгружен", "rrc": 2890000},
+    {"vin": "EDEMB31B1TE143843", "model": "pl6", "name": "L6", "trim": "Элегант", "color": "Серебристый", "status": "way", "note": "Акулово / не отгружен", "rrc": 2890000},
+    {"vin": "EDEMB31B1TE146578", "model": "pl6", "name": "L6", "trim": "Ультра", "color": "Серебристый", "status": "way", "note": "Акулово / не отгружен", "rrc": 3060000},
     {"vin": "EDEMD31B0TE160353", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Чёрный", "status": "way", "note": "Калуга / не отгружен", "rrc": 3290000},
     {"vin": "EDEMD31B1TE160359", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Чёрный", "status": "way", "note": "Калуга / не отгружен", "rrc": 3290000},
     {"vin": "EDEMD31B1TE160328", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Чёрный", "status": "way", "note": "Калуга / не отгружен", "rrc": 3290000},
@@ -354,7 +357,7 @@ PLUS_CARS = [
     {"vin": "EFEDB21B4T3003944", "model": "pl4", "name": "L4", "trim": "Стайл", "color": "Чёрный", "status": "in", "note": "В салоне · с 10.11.2026", "rrc": 2540000},
     {"vin": "EFEDB21B1T3003996", "model": "pl4", "name": "L4", "trim": "Стайл", "color": "Белый", "status": "in", "note": "В салоне · с 27.10.2026", "rrc": 2540000, "spec": True},
     {"vin": "EFEDB21B1T3004257", "model": "pl4", "name": "L4", "trim": "Элегант", "color": "Серый", "status": "in", "note": "В салоне · с 10.11.2026", "rrc": 2690000},
-    {"vin": "EDEMB31B3TE144489", "model": "pl6", "name": "L6", "trim": "Ультра", "color": "Чёрный", "status": "in", "note": "В салоне · с 20.11.2026", "rrc": 3060000, "spec": True, "reserved": True},
+    {"vin": "EDEMB31B3TE144489", "model": "pl6", "name": "L6", "trim": "Ультра", "color": "Чёрный", "status": "in", "note": "В салоне · с 20.11.2026", "rrc": 3060000, "spec": True},
     {"vin": "EFEDB21BXT3003706", "model": "pl4", "name": "L4", "trim": "Стайл", "color": "Белый", "status": "in", "note": "В салоне · с 27.11.2026", "rrc": 2540000},
     {"vin": "EFEDB21B3T3002803", "model": "pl4", "name": "L4", "trim": "Стайл", "color": "Серый", "status": "in", "note": "В салоне · с 27.11.2026", "rrc": 2540000, "spec": True},
     {"vin": "EFEDB21B1T3003416", "model": "pl4", "name": "L4", "trim": "Стайл", "color": "Красный", "status": "in", "note": "В салоне · с 27.11.2026", "rrc": 2540000, "spec": True},
