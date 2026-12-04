@@ -297,6 +297,13 @@ PAIRS += [
      '["T4 R17 / L4",[["Triangle 215/60R17 100T XL IcelynX TI501 TL M+S 3PMSF (шип.)",12500,50000,"2"]]]'),
 ]
 
+# Drive 03.12.2026 (сверка 04.12): T7 R19 / L6 убран LingLong Leao 12 500/50 000 ×4;
+# остался Pirelli Formula 18 500/74 000 ×8
+PAIRS += [
+    ('["T7 R19 / L6",[["LingLong Leao 225/55R19 99T Winter Defender SUV TL, липучка",12500,50000,"4"],["Pirelli Formula 225/55 R19 103T XL Ice TL, шип.",18500,74000,"8"]]]',
+     '["T7 R19 / L6",[["Pirelli Formula 225/55 R19 103T XL Ice TL, шип.",18500,74000,"8"]]]'),
+]
+
 
 def patch(path: Path) -> bool:
     if not path.exists():
