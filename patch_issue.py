@@ -164,3 +164,11 @@ if __name__ == "__main__":
             runpy.run_path("patch_fleet_kp.py", run_name="__main__")
     except BaseException as e:
         print("fleet-kp: skipped:", e)
+    # «Чек-лист выдачи» (view vydacha): vydacha.js + логотипы brand/ (patch_vydacha.py).
+    try:
+        import runpy
+        from pathlib import Path as _P
+        if _P("patch_vydacha.py").exists():
+            runpy.run_path("patch_vydacha.py", run_name="__main__")
+    except BaseException as e:
+        print("vydacha: skipped:", e)
