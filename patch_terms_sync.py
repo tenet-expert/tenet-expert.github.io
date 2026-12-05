@@ -582,7 +582,7 @@ def pin_a8_ultra_spec(text):
 def pin_bank_dms(text):
     """02.12.2026: ДМС банка в ₽. Все банки 30 000, включая Совкомбанк. Поле KM_BANKS.fee,
     чтобы синк канона не стёр его. KM_BANK_FEE — запас для ВТБ и банков без fee."""
-    fees = (("sber", 30000), ("sovcom", 30000), ("alfa", 30000), ("tbank", 30000))
+    fees = (("sber", 30000), ("sovcom", 30000), ("alfa", 30000), ("tbank", 30000), ("otp", 30000))
     sp = span(text, "KM_BANKS")
     if sp:
         block = text[sp[0]:sp[1]]
@@ -915,6 +915,70 @@ def pin_hide_yield_and_subtitle(text):
     return text
 
 
+def _brace_block(text, head):
+    """Span of '<head>{ ... }' (with trailing comma/newline) matched by braces, or None."""
+    i = text.find(head)
+    if i < 0:
+        return None
+    k = text.index("{", i)
+    depth = 0
+    for q in range(k, len(text)):
+        if text[q] == "{":
+            depth += 1
+        elif text[q] == "}":
+            depth -= 1
+            if depth == 0:
+                end = q + 1
+                if text[end:end + 1] == ",":
+                    end += 1
+                if text[end:end + 1] == "\n":
+                    end += 1
+                return i, end
+    return None
+
+
+def pin_otp_bank(text):
+    """05.12.2026: ОТП БАНК («TENET Директ», ИП 3059/И) — 5-й банк калькулятора, ДМС 30 000, 12–96 мес.
+    Канон его не знает: синк перезаписывает KM_BANKS / KM_BANK_MONTHS / KM_BANK_RATES.
+    Пин возвращает ОТП в каждый блок, если его нет; таблицы берёт из terms-calc-data.js
+    этого репозитория. Работает и когда канон обновлён по другим банкам."""
+    changed = False
+    sp = span(text, "KM_BANKS")
+    if sp and '{id:"otp"' not in text[sp[0]:sp[1]]:
+        blk = text[sp[0]:sp[1]]
+        nb = re.sub(r"\n(\s*)\];$", r',\n\1  {id:"otp", name:"ОТП", fee:30000}\n\1];', blk, count=1)
+        if nb != blk:
+            text = text[:sp[0]] + nb + text[sp[1]:]
+            changed = True
+    sp = span(text, "KM_BANK_MONTHS")
+    if sp and "otp:[" not in text[sp[0]:sp[1]]:
+        blk = text[sp[0]:sp[1]]
+        nb = re.sub(r"(\n\s*)(tbank:\[)", r"\1otp:[12,24,36,48,60,72,84,96],\1\2", blk, count=1)
+        if nb != blk:
+            text = text[:sp[0]] + nb + text[sp[1]:]
+            changed = True
+    sp = span(text, "KM_BANK_RATES")
+    if sp and "\n      otp:{" not in text[sp[0]:sp[1]]:
+        try:
+            local = Path("terms-calc-data.js").read_text(encoding="utf-8")
+        except Exception as e:
+            print("terms sync: otp pin skipped:", e)
+            return text
+        ls = span(local, "KM_BANK_RATES")
+        lb = _brace_block(local[ls[0]:ls[1]], "      otp:{") if ls else None
+        if lb:
+            block = local[ls[0]:ls[1]][lb[0]:lb[1]]
+            blk = text[sp[0]:sp[1]]
+            m = re.search(r"\n      tbank:\{\n", blk)
+            if m:
+                nb = blk[:m.start() + 1] + block + blk[m.start() + 1:]
+                text = text[:sp[0]] + nb + text[sp[1]:]
+                changed = True
+    if changed:
+        print("terms sync: pin ОТП (KM_BANKS / KM_BANK_MONTHS / KM_BANK_RATES)")
+    return text
+
+
 def pin_bank_rates(text):
     """05.12.2026: ставки банков TENET ФИНАНС по ИП 3059/И от 03.12.2026 (с 04.12.2026).
     Канон ещё несёт ИП 2641/И (комментарий в начале KM_BANK_RATES), синк возвращал бы
@@ -982,6 +1046,7 @@ def ensure_local(text):
     text = ensure_pango_rates(text)
     text = pin_bank_dms(text)
     text = pin_bank_rates(text)
+    text = pin_otp_bank(text)
     try:
         import patch_km_fix
         if hasattr(patch_km_fix, "pin_t4l_4wd"):
