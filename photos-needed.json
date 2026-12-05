@@ -1,1390 +1,1666 @@
 {
- "updated": "04.12.2026",
- "note": "Полный склад LS: в наличии и в пути. Съёмка, неподтверждённые комплекты и проверка загрузки показаны отдельно. Наличие фото в выгрузке не доказывает их загрузку на Авито.",
- "sources": {
-  "stock": "Встроенный JSON склада на https://tenet-expert.github.io/ (STOCK_META 03.12.2026 17:09 MSK, 139 авто, в наличии и в пути). Сверка с CM.Expert 04.12 07:2x Самара (кабинеты TENET, Chery, TENET PLUS, in/out): выбытие DMS = продажа. Убраны 4 VIN: EDEFB32B9TE146383 (T7 Прайм светло-серый) и EDEFD32B5TE152787 (T7 Прайм 4WD серый) — выбытие DMS 03.12; EDELB31B0TE116838 (T4L Актив чёрный) и EDEHD24B2TE122100 (T9 Ультра 4WD чёрный) — выбытие DMS 30.11, их уже нет в складе сайта. Новых VIN в складе сайта по сравнению с 02.12 нет.",
-  "drive": "Каталог Drive «Авито фото» и TENET PLUS/Авито пересобран живым поиском 04.12.2026 (папки, title_only, T4/T4L/T7/T8/T9/A8/L4/L6/Актив/Прайм/Ультра/Elegant/Style/Prime/Active/Ultra и др., все владельцы). Новых папок по сравнению с 03.12 нет; для групп на съёмке подходящих папок не появилось. Только чтение.",
-  "feeds": "Файл 1 CM.Expert (XML, снимок 24.11.2026 06:52 Самара) и отчёт автозагрузки Авито 24.11.2026 06:50 (файл 1 + файл 2, оба кабинета); не равно факту активной публикации",
-  "avito_errors": "Отчёт Авито API 24.11.2026 06:50 Самара: ошибка фото 1409 (partial) у T8 EDXGD34B8TE095641 и EDXGB32B8TE110275; T8 EDXGD34B5TE095631 с 06:54 возвращён в файл 2 (объявление 8418302651), результат не подтверждён",
-  "limitations": "Содержимое папок Drive не открывалось (комплекты по названию модель/комплектация/цвет). Фото в выгрузках не пересчитывались (feed_photos_present перенесён с 25.11). Выгрузки Авито/CM.Expert не обновлялись с 24.11. Папки старого T4 (в названии T4, не T4L) к T4L не подходят, в том числе к T4L 4WD; T4L 4WD новый, папок для него нет. Старые машины в салоне, которых нет в очереди, оставлены как в версии 24.11/25.11; оранжевая L6 Ультра EDEMB31B0TE139542 (в объявлении 8544538484) в очередь не добавлена. 27.11: из очереди убраны два VIN (EDEFB32B7TE146205 T7 Прайм чёрный; EDEMB31B1TE139629 L6 Элегант серебристый), которых нет в складе сайта — вероятно проданы. 28.11: состав очереди не менялся, обновлены только состояния 8 VIN; прямая сверка с LS-синком и CM.Expert не выполнена (нового синка нет). 29.11: содержимое папок Drive не открывалось; feed_photos_present перенесён с 25.11; выгрузки Авито/CM.Expert не обновлялись. L6 Ультра 4WD оранжевый/белый оставлены на съёмке: папки «L6 Ultra оранжевый/белый» без указания привода (привязаны к 2WD-группам) — привод не подтверждён. Нового синка LS и данных CM.Expert о продажах за 28–29.11 нет, прямая сверка не выполнена. 30.11: Drive-каталог не пересобирался (нет доступа к поиску из этого запуска), новых папок не учтено; сверка с LS/CM.Expert напрямую не выполнена. 01.12: содержимое папок Drive не открывалось; feed_photos_present перенесён; выгрузки Авито/CM.Expert и LS-синк напрямую не сверялись, наличие по складу сайта от 30.11 17:00 MSK. 02.12: содержимое папок Drive не открывалось; feed_photos_present перенесён; выгрузки Авито/CM.Expert и LS-синк напрямую не сверялись, наличие по складу сайта от 01.12 17:20 MSK. 03.12: содержимое папок Drive не открывалось; feed_photos_present перенесён; выгрузки Авито/CM.Expert и LS-синк напрямую не сверялись, наличие по складу сайта от 02.12 17:09 MSK. 04.12: живая выгрузка LS (синк Logicstars) из этого запуска недоступна — выбытие проверено по CM.Expert (DMS), наличие по складу сайта от 03.12 17:09 MSK; содержимое папок Drive не открывалось; feed_photos_present TENET уменьшен 21→20 (убран T4L EDELB31B0TE116838 с фото в CM.Expert), остальное перенесено; выгрузки Авито не обновлялись. В складе сайта 21 авто (T4L/T7/T8/T9/L4/L6, в т.ч. L6 Ультра оранжевый EDEMB31B0TE139542 и 7 L4 T+) не входят в очередь — состав очереди не расширялся, у них в CM.Expert есть фото (10–24); T4L Актив чёрный EDELB31BXTE106401 в CM.Expert не найден. Два VIN (T7 Актив 4WD белый EDXFD32B2TE042710, T7 Прайм 4WD белый EDEFD32B5TE102522) пропали из склада сайта, но в CM.Expert ещё в наличии — в очереди их не было."
- },
- "summary": {
-  "TENET": {
-   "check_set": 79,
-   "upload_error": 2,
-   "shoot": 10,
-   "feed_photos_present": 20
+  "updated": "05.12.2026",
+  "note": "Полный склад LS: в наличии и в пути. Съёмка, неподтверждённые комплекты и проверка загрузки показаны отдельно. Наличие фото в выгрузке не доказывает их загрузку на Авито.",
+  "sources": {
+    "stock": "Встроенный JSON склада на https://tenet-expert.github.io/ (STOCK_META 04.12.2026 17:10 MSK, 142 авто, в наличии и в пути). Сверка с CM.Expert 05.12 07:2x Самара (кабинеты TENET, Chery, TENET PLUS, in/out; sort=id): выбытие DMS = продажа. Убраны 3 VIN, проданные по DMS, но ещё стоящие в складе сайта: EDEFB32BXTE150023 (T7 Прайм/Актив 2WD), EDEFD32B0TE152678 (T7 4WD), EDEMB31B3TE144489 (L6) — ранее в очереди; EFEDB21B0T3000135 (L4 Элегант чёрный) не входил в очередь. Добавлены 26 авто склада, которых не было в очереди (в т.ч. 6 новых VIN L6 в пути: EDEMB31B0TE140576, EDEMB31B1TE143843, EDEMB31B1TE146578, EDEMD31B0TE160353, EDEMD31B1TE160359, EDEMD31B1TE160328) — очередь теперь покрывает весь склад сайта за вычетом проданных. Синк Logicstars напрямую не получен, наличие по складу сайта.",
+    "drive": "Каталог Drive «Авито фото» и TENET PLUS/Авито пересобран живым поиском 05.12.2026 (папки, title_only-запросы по T7/T8/T9/T4/L4/L6/A8/Ultra/Ультра/Elegant/Style/Т-кириллица, все владельцы, с пагинацией). Для групп на съёмке подходящих папок не появилось. Только чтение; содержимое папок не открывалось.",
+    "feeds": "Файл 1 CM.Expert (XML, снимок 24.11.2026 06:52 Самара) и отчёт автозагрузки Авито 24.11.2026 06:50 (файл 1 + файл 2, оба кабинета); не равно факту активной публикации",
+    "avito_errors": "Отчёт Авито API 24.11.2026 06:50 Самара: ошибка фото 1409 (partial) у T8 EDXGD34B8TE095641 и EDXGB32B8TE110275; T8 EDXGD34B5TE095631 с 06:54 возвращён в файл 2 (объявление 8418302651), результат не подтверждён",
+    "limitations": "05.12: содержимое папок Drive не открывалось (комплекты по названию модель/комплектация/цвет); feed_photos_present перенесён с 04.12 (выгрузки Авито/CM.Expert не пересчитывались); живой LS-синк недоступен — выбытие по CM.Expert DMS, наличие по складу сайта от 04.12 17:10 MSK. Неподтверждено: L6 Ультра 4WD чёрный (3 авто в пути) и оранжевый 4WD оставлены на съёмке — папки L6 Ultra без указания привода, привод 4WD не подтверждён. Для новых групп использованы папки: T8 Прайм 2WD белый («Т8 Prime 2WD Белая»), T8 Актив 2WD св.-серый («T8 Active 1.6 2WD светло-серый»), T8 Актив 2WD чёрный (подтверждена 17.11), T9 Ультра белый («t9_ultra_white_jpg»), T9 Ультра 7 мест тёмно-зелёный («T9 Ультра Зелёный 7 мест 30.10»). Предыдущие примечания по 24.11–04.12 (ошибки Авито 1409, Arrizo исключён) сохраняются."
   },
-  "TENET PLUS": {
-   "shoot": 1,
-   "check_set": 23,
-   "feed_photos_present": 10
-  }
- },
- "groups": [
-  {
-   "id": "tenet-t7-praym-svetlo-seryy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T7",
-   "trim": "Прайм",
-   "drive": "2WD",
-   "color": "светло-серый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "12IfSI5SXLhIKIN0t7uFNUVmwBh7qqRo-",
-    "name": "T7 Prime 2WD светло-серый Спицын 05.10",
-    "url": "https://drive.google.com/drive/folders/12IfSI5SXLhIKIN0t7uFNUVmwBh7qqRo-"
-   },
-   "cars": [
-    {
-     "vin": "EDEFB32B6TE145059",
-     "state": "в салоне"
+  "summary": {
+    "TENET": {
+      "check_set": 93,
+      "upload_error": 2,
+      "shoot": 7,
+      "feed_photos_present": 20
     },
-    {
-     "vin": "EDEFB32B0TE120559",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFB32B8TE120504",
-     "state": "в салоне"
+    "TENET PLUS": {
+      "shoot": 4,
+      "check_set": 32,
+      "feed_photos_present": 10
     }
-   ]
   },
-  {
-   "id": "tenet-t8-praym-5-mest-2wd-chernyy-upload-error",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T8",
-   "trim": "Прайм 5 мест 2WD",
-   "drive": "2WD",
-   "color": "чёрный",
-   "stage": "upload_error",
-   "reason": "В отчёте Авито есть ошибка загрузки 1 фото; пересъёмка не установлена. 24.11 06:50: ошибка 1409 в отчёте Авито у EDXGB32B8TE110275 сохраняется (1 фото из 15 не скачалось).",
-   "photo_folder": {
-    "id": "1BLiS7bhaIuxkpsT-6hhpYAyfbYNt0tfq",
-    "name": "T8 Prime 1.6 2WD черный 21.08 Сидоров",
-    "url": "https://drive.google.com/drive/folders/1BLiS7bhaIuxkpsT-6hhpYAyfbYNt0tfq"
-   },
-   "cars": [
+  "groups": [
     {
-     "vin": "EDXGB32B8TE110275",
-     "state": "в салоне"
+      "id": "tenet-t7-praym-svetlo-seryy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Прайм",
+      "drive": "2WD",
+      "color": "светло-серый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "12IfSI5SXLhIKIN0t7uFNUVmwBh7qqRo-",
+        "name": "T7 Prime 2WD светло-серый Спицын 05.10",
+        "url": "https://drive.google.com/drive/folders/12IfSI5SXLhIKIN0t7uFNUVmwBh7qqRo-"
+      },
+      "cars": [
+        {
+          "vin": "EDEFB32B6TE145059",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFB32B0TE120559",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFB32B8TE120504",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t8-praym-5-mest-2wd-chernyy-upload-error",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T8",
+      "trim": "Прайм 5 мест 2WD",
+      "drive": "2WD",
+      "color": "чёрный",
+      "stage": "upload_error",
+      "reason": "В отчёте Авито есть ошибка загрузки 1 фото; пересъёмка не установлена. 24.11 06:50: ошибка 1409 в отчёте Авито у EDXGB32B8TE110275 сохраняется (1 фото из 15 не скачалось).",
+      "photo_folder": {
+        "id": "1BLiS7bhaIuxkpsT-6hhpYAyfbYNt0tfq",
+        "name": "T8 Prime 1.6 2WD черный 21.08 Сидоров",
+        "url": "https://drive.google.com/drive/folders/1BLiS7bhaIuxkpsT-6hhpYAyfbYNt0tfq"
+      },
+      "cars": [
+        {
+          "vin": "EDXGB32B8TE110275",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t8-praym-7-mest-4wd-chernyy-upload-error",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T8",
+      "trim": "Прайм 7 мест 4WD",
+      "drive": "4WD",
+      "color": "чёрный",
+      "stage": "upload_error",
+      "reason": "В отчёте Авито есть ошибка загрузки 1 фото (24.11 06:50: у EDXGD34B8TE095641 ошибка 1409, 1 фото из 15 не скачалось); пересъёмка не установлена. EDXGD34B5TE095631 выбыл из склада LS (продана в CME 23.11) — из группы убран.",
+      "photo_folder": {
+        "id": "1hLjeIeX-Jf6IO7ESIxwR8umGXmIQhsXf",
+        "name": "T8 Prime 4WD черный Сидоров 08.11.25",
+        "url": "https://drive.google.com/drive/folders/1hLjeIeX-Jf6IO7ESIxwR8umGXmIQhsXf"
+      },
+      "cars": [
+        {
+          "vin": "EDXGD34B8TE095641",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t4l-praym-belyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T4L",
+      "trim": "Прайм",
+      "drive": "2WD",
+      "color": "белый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1_xhkmWPrUbcrSbAf0mfnDpYpLqDoJf3d",
+        "name": "T4L Prime белый Лавров 25.06.26",
+        "url": "https://drive.google.com/drive/folders/1_xhkmWPrUbcrSbAf0mfnDpYpLqDoJf3d"
+      },
+      "cars": [
+        {
+          "vin": "EDELB31B9TE105966",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B6TE132249",
+          "state": "в пути"
+        },
+        {
+          "vin": "EDELB31B6TE137600",
+          "state": "в пути"
+        },
+        {
+          "vin": "EDELB31B7TE137640",
+          "state": "в пути"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t4l-aktiv-svetlo-seryy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T4L",
+      "trim": "Актив",
+      "drive": "2WD",
+      "color": "светло-серый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1HJP73kg74LubeWTFuLR1s9Hn3pf4G5LQ",
+        "name": "T4L Active 2WD серый Спицын",
+        "url": "https://drive.google.com/drive/folders/1HJP73kg74LubeWTFuLR1s9Hn3pf4G5LQ"
+      },
+      "cars": [
+        {
+          "vin": "EDELB31B0TE106553",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B5TE106502",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B7TE120188",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B5TE120142",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t4l-aktiv-chernyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T4L",
+      "trim": "Актив",
+      "drive": "2WD",
+      "color": "чёрный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1epZazkUJsI5OT1yXIN2iugGvc4lAJvsM",
+        "name": "T4L Active 2WD черный",
+        "url": "https://drive.google.com/drive/folders/1epZazkUJsI5OT1yXIN2iugGvc4lAJvsM"
+      },
+      "cars": [
+        {
+          "vin": "EDELB31B9TE116241",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B1TE118873",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B4TE118754",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B2TE119918",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B1TE121465",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B7TE121356",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B5TE121484",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B5TE121422",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B7TE153935",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B3TE153706",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B8TE153488",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t4l-aktiv-krasnyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T4L",
+      "trim": "Актив",
+      "drive": "2WD",
+      "color": "красный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1Wxb_7cGOD71Gqh-MKGRhsKIXQE0CZzFj",
+        "name": "T4L Active красный",
+        "url": "https://drive.google.com/drive/folders/1Wxb_7cGOD71Gqh-MKGRhsKIXQE0CZzFj"
+      },
+      "cars": [
+        {
+          "vin": "EDELB31B8TE119776",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B6TE120277",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B3TE119457",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B9TE119432",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B2TE131065",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-aktiv-seryy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Актив",
+      "drive": "2WD",
+      "color": "серый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1HnDbimaqqA7TQ3cKTWWPJo0xrcvh2QKN",
+        "name": "T7 2WD серый Тальков",
+        "url": "https://drive.google.com/drive/folders/1HnDbimaqqA7TQ3cKTWWPJo0xrcvh2QKN"
+      },
+      "cars": [
+        {
+          "vin": "EDEFB32B7TE122342",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFB32B8TE122298",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-praym-4wd-seryy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Прайм 4WD",
+      "drive": "4WD",
+      "color": "серый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1KXFDLKRtzlFRHZJmA--ahW9Mhoz-s69P",
+        "name": "T7 Prime 4x4 светло-серый черный салон",
+        "url": "https://drive.google.com/drive/folders/1KXFDLKRtzlFRHZJmA--ahW9Mhoz-s69P"
+      },
+      "cars": [
+        {
+          "vin": "EDEFD32B9TE151948",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFD32B6TE152796",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t8-ultra-7-mest-4wd-svetlo-seryy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T8",
+      "trim": "Ультра 7 мест 4WD",
+      "drive": "4WD",
+      "color": "светло-серый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1Zv5X2A1hTeG54D_lWsOT3gy5hLNPpFVo",
+        "name": "T8 Ultra 4WD светло-серый Елчин 22.01.26",
+        "url": "https://drive.google.com/drive/folders/1Zv5X2A1hTeG54D_lWsOT3gy5hLNPpFVo"
+      },
+      "cars": [
+        {
+          "vin": "EDXGD34B4TE148741",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-praym-4wd-belyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Прайм 4WD",
+      "drive": "4WD",
+      "color": "белый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1t5Hpuj0oFS4ho9Uu2s3wqcIsaPnzla4a",
+        "name": "T7 Prime 4x4 белый Хорош 04.12",
+        "url": "https://drive.google.com/drive/folders/1t5Hpuj0oFS4ho9Uu2s3wqcIsaPnzla4a"
+      },
+      "cars": [
+        {
+          "vin": "EDEFD32B3TE149449",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFD32B5TE149839",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFD32B4TE152246",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFD32B2TE152262",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFD32B7TE152046",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFD32B4TE152196",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFD32B3TE152237",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t4l-praym-krasnyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T4L",
+      "trim": "Прайм",
+      "drive": "2WD",
+      "color": "красный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1CDhXWWVG6wOP7iCN51Sgf5t0UY0wIZ0s",
+        "name": "Т4L Prime красный",
+        "url": "https://drive.google.com/drive/folders/1CDhXWWVG6wOP7iCN51Sgf5t0UY0wIZ0s"
+      },
+      "cars": [
+        {
+          "vin": "EDELB31B4TE121993",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t8-ultra-7-mest-4wd-chernyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T8",
+      "trim": "Ультра 7 мест 4WD",
+      "drive": "4WD",
+      "color": "чёрный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1dpKhKk4wvtk7-FaOd2emw0Nf_mcG768g",
+        "name": "T8 Ultra 4WD черный Сидоров 08.09.25",
+        "url": "https://drive.google.com/drive/folders/1dpKhKk4wvtk7-FaOd2emw0Nf_mcG768g"
+      },
+      "cars": [
+        {
+          "vin": "EDXGD34B7TE034443",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDXGD34BXTE038762",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDXGD34B1TE052257",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-a8-2-0t-8at-ultra-chernyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "A8",
+      "trim": "2.0T 8AT Ultra",
+      "drive": "2WD",
+      "color": "чёрный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1N3UjEMa4nSWdoZN9Ia4DDLOgx1vSRkBx",
+        "name": "Ультра/ черная ",
+        "url": "https://drive.google.com/drive/folders/1N3UjEMa4nSWdoZN9Ia4DDLOgx1vSRkBx"
+      },
+      "cars": [
+        {
+          "vin": "EDXDC24B5TG041704",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-praym-4wd-sine-zelenyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Прайм 4WD",
+      "drive": "4WD",
+      "color": "сине-зелёный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1ZxaEjjaW4vUVL1P7Z-q2CZYh_qyeuiqP",
+        "name": "Т7 прайм 4вд сине-зеленая Сидоров",
+        "url": "https://drive.google.com/drive/folders/1ZxaEjjaW4vUVL1P7Z-q2CZYh_qyeuiqP"
+      },
+      "cars": [
+        {
+          "vin": "EDEFD32B4TE136144",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t4l-praym-chernyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T4L",
+      "trim": "Прайм",
+      "drive": "2WD",
+      "color": "чёрный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1twUvqGl3UvIjb2EdcduWdreMSHtu8Xt4",
+        "name": "T4L Prime 2WD черный Сидоров",
+        "url": "https://drive.google.com/drive/folders/1twUvqGl3UvIjb2EdcduWdreMSHtu8Xt4"
+      },
+      "cars": [
+        {
+          "vin": "EDELB31B9TE125473",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t9-ultra-4wd-temno-zelenyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T9",
+      "trim": "Ультра 4WD",
+      "drive": "4WD",
+      "color": "тёмно-зелёный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть (новая, создана 24.11, владелец vadim.sidorov163; содержимое не открывалось, число мест в названии не указано); фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать новой съёмкой.",
+      "photo_folder": {
+        "id": "1duaoIIPhsGoAWOpPqycqZdNuRKrvA24o",
+        "name": "Т9 ультра темно-зеленый",
+        "url": "https://drive.google.com/drive/folders/1duaoIIPhsGoAWOpPqycqZdNuRKrvA24o"
+      },
+      "cars": [
+        {
+          "vin": "EDEHD24B8TE106287",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEHD24BXTE106209",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t8-praym-7-mest-4wd-svetlo-seryy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T8",
+      "trim": "Прайм 7 мест 4WD",
+      "drive": "4WD",
+      "color": "светло-серый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1qZT9n6r-kr3HxnLViyw11OYFYKOrwmeh",
+        "name": "T8 Prime 4WD светло-серый Ахмадуллин 19.06.26",
+        "url": "https://drive.google.com/drive/folders/1qZT9n6r-kr3HxnLViyw11OYFYKOrwmeh"
+      },
+      "cars": [
+        {
+          "vin": "EDXGD34B5TE130653",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDXGD34B2TE158247",
+          "state": "в пути"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t4l-aktiv-belyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T4L",
+      "trim": "Актив",
+      "drive": "2WD",
+      "color": "белый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1SD0IKz-f4a2uw_zrHlg0K_jNwAvaSYRm",
+        "name": "T4L Active 2WD белый",
+        "url": "https://drive.google.com/drive/folders/1SD0IKz-f4a2uw_zrHlg0K_jNwAvaSYRm"
+      },
+      "cars": [
+        {
+          "vin": "EDELB31B2TE104643",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B4TE104739",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B7TE153577",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B4TE153603",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B4TE153682",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B0TE154098",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B1TE154515",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-praym-belyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Прайм",
+      "drive": "2WD",
+      "color": "белый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "16f093nZeWRMZ7nspbgIEBbz68ffo935q",
+        "name": "T7 Prime 2WD белый Сидоров 13.09",
+        "url": "https://drive.google.com/drive/folders/16f093nZeWRMZ7nspbgIEBbz68ffo935q"
+      },
+      "cars": [
+        {
+          "vin": "EDEFB32B2TE136567",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFB32B2TE136648",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-aktiv-4wd-belyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Актив 4WD",
+      "drive": "4WD",
+      "color": "белый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1dj2yF5c7zhH2opULxKbaF4z1uPVc9t9J",
+        "name": "T7 Active 4x4 белый Селезнев 14.11",
+        "url": "https://drive.google.com/drive/folders/1dj2yF5c7zhH2opULxKbaF4z1uPVc9t9J"
+      },
+      "cars": [
+        {
+          "vin": "EDEFD32B5TE138047",
+          "state": "в пути"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-aktiv-4wd-chernyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Актив 4WD",
+      "drive": "4WD",
+      "color": "чёрный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1l56U9GhZDsKuWJjdNe-yblkbZ7PsrSeo",
+        "name": "T7 Active 4x4 черный Селезнев 05.12",
+        "url": "https://drive.google.com/drive/folders/1l56U9GhZDsKuWJjdNe-yblkbZ7PsrSeo"
+      },
+      "cars": [
+        {
+          "vin": "EDEFD32B9TE138147",
+          "state": "в пути"
+        },
+        {
+          "vin": "EDEFD32B7TE149017",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t9-praym-4wd-belyy-shoot",
+      "queue": 1,
+      "brand": "TENET",
+      "model": "T9",
+      "trim": "Прайм 4WD",
+      "drive": "4WD",
+      "color": "белый",
+      "stage": "shoot",
+      "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены. Фото другой комплектации/числа мест не подходят.",
+      "photo_folder": null,
+      "cars": [
+        {
+          "vin": "EDEHD24B7TE098862",
+          "state": "в пути"
+        },
+        {
+          "vin": "EDEHD24B9TE149150",
+          "state": "в пути"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t9-ultra-4wd-chernyy-shoot",
+      "queue": 1,
+      "brand": "TENET",
+      "model": "T9",
+      "trim": "Ультра 4WD",
+      "drive": "4WD",
+      "color": "чёрный",
+      "stage": "shoot",
+      "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены. Фото другой комплектации/числа мест не подходят.",
+      "photo_folder": null,
+      "cars": [
+        {
+          "vin": "EDEHD24B0TE125271",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-praym-sine-zelenyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Прайм",
+      "drive": "2WD",
+      "color": "сине-зелёный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1xRbgxUXWTd3RUk2lsYeSB2zH3qeEAUrs",
+        "name": "T7 Prime 2WD сине-зеленый Спицын 10.02.26",
+        "url": "https://drive.google.com/drive/folders/1xRbgxUXWTd3RUk2lsYeSB2zH3qeEAUrs"
+      },
+      "cars": [
+        {
+          "vin": "EDEFB32BXTE150619",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFB32B7TE150190",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFB32B1TE150606",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFB32B9TE150630",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFB32B2TE153210",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFB32B7TE153235",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFB32B7TE153204",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFB32B4TE153242",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFB32B4TE153337",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFB32B1TE153246",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t8-ultra-7-mest-4wd-temno-zelenyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T8",
+      "trim": "Ультра 7 мест 4WD",
+      "drive": "4WD",
+      "color": "тёмно-зелёный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1WEh-OfB0rFxxS2bZC5pyV1Dzi11nEBUV",
+        "name": "T8 Ultra 4WD зеленый Сидоров 12.09",
+        "url": "https://drive.google.com/drive/folders/1WEh-OfB0rFxxS2bZC5pyV1Dzi11nEBUV"
+      },
+      "cars": [
+        {
+          "vin": "EDXGD34B1TE148793",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-aktiv-4wd-sine-zelenyy-check-set",
+      "queue": 1,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Актив 4WD",
+      "drive": "4WD",
+      "color": "сине-зелёный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1jN_DAydCvUL2ISPFBISs77kxIAY_n8Ma",
+        "name": "T7 4x4 Active сине-зеленый Коропец",
+        "url": "https://drive.google.com/drive/folders/1jN_DAydCvUL2ISPFBISs77kxIAY_n8Ma"
+      },
+      "cars": [
+        {
+          "vin": "EDEFD32BXTE151506",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-aktiv-4wd-seryy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Актив 4WD",
+      "drive": "4WD",
+      "color": "серый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1MDBVd34nbtHJ2KO92KgRRzQZdimC6uLU",
+        "name": "T7 Active 4x4 светло-серый Хорош 21.01",
+        "url": "https://drive.google.com/drive/folders/1MDBVd34nbtHJ2KO92KgRRzQZdimC6uLU"
+      },
+      "cars": [
+        {
+          "vin": "EDEFD32B5TE151560",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-praym-4wd-krasnyy-check-set",
+      "queue": 1,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Прайм 4WD",
+      "drive": "4WD",
+      "color": "красный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1ltg4XOQJWKlVv1yCMtFD0ycJtOextdQ1",
+        "name": "T7 Prime 4x4 красный",
+        "url": "https://drive.google.com/drive/folders/1ltg4XOQJWKlVv1yCMtFD0ycJtOextdQ1"
+      },
+      "cars": [
+        {
+          "vin": "EDEFD32B7TE151964",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFD32B8TE152007",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-praym-krasnyy-shoot",
+      "queue": 1,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Прайм",
+      "drive": "2WD",
+      "color": "красный",
+      "stage": "shoot",
+      "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены.",
+      "photo_folder": null,
+      "cars": [
+        {
+          "vin": "EDEFB32B2TE153174",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFB32B9TE153172",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-praym-4wd-svetlo-seryy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Прайм 4WD",
+      "drive": "4WD",
+      "color": "светло-серый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1KXFDLKRtzlFRHZJmA--ahW9Mhoz-s69P",
+        "name": "T7 Prime 4x4 светло-серый черный салон",
+        "url": "https://drive.google.com/drive/folders/1KXFDLKRtzlFRHZJmA--ahW9Mhoz-s69P"
+      },
+      "cars": [
+        {
+          "vin": "EDEFD32B4TE154904",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t9-ultra-4wd-svetlo-seryy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T9",
+      "trim": "Ультра 4WD",
+      "drive": "4WD",
+      "color": "светло-серый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1tFPhpHVQe2iznRVGeVqmA5NbX-LLfOJN",
+        "name": "Т9 Серая Ультра ",
+        "url": "https://drive.google.com/drive/folders/1tFPhpHVQe2iznRVGeVqmA5NbX-LLfOJN"
+      },
+      "cars": [
+        {
+          "vin": "EDEHD24B4TE125919",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t8-ultra-7-mest-4wd-belyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T8",
+      "trim": "Ультра 7 мест 4WD",
+      "drive": "4WD",
+      "color": "белый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1dq3gk2ZQ16T6PY39zXc8xekM2T_15JgP",
+        "name": "T8 Ultra 4WD белый Спицын 20.12.25",
+        "url": "https://drive.google.com/drive/folders/1dq3gk2ZQ16T6PY39zXc8xekM2T_15JgP"
+      },
+      "cars": [
+        {
+          "vin": "EDXGD34B3TE150433",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDXGD34B8TE150394",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-a8-2-0t-8at-ultra-seryy-shoot",
+      "queue": 1,
+      "brand": "TENET",
+      "model": "A8",
+      "trim": "2.0T 8AT Ultra",
+      "drive": "2WD",
+      "color": "серый",
+      "stage": "shoot",
+      "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены.",
+      "photo_folder": null,
+      "cars": [
+        {
+          "vin": "EDXDC24B2TG053356",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l6-ultra-4wd-oranzhevyy-shoot",
+      "queue": 1,
+      "brand": "TENET PLUS",
+      "model": "L6",
+      "trim": "Ультра 4WD",
+      "drive": "4WD",
+      "color": "оранжевый",
+      "stage": "shoot",
+      "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены. Комплект другой комплектации не подходит.",
+      "photo_folder": null,
+      "cars": [
+        {
+          "vin": "EDEMD31B4TE147914",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l4-elegant-belyy-check-set",
+      "queue": 2,
+      "brand": "TENET PLUS",
+      "model": "L4",
+      "trim": "Элегант",
+      "drive": "2WD",
+      "color": "белый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1UaAFGeWUfMyU8sDHbZKJ0JhFUNhBfiVP",
+        "name": "L4 Elegant белый",
+        "url": "https://drive.google.com/drive/folders/1UaAFGeWUfMyU8sDHbZKJ0JhFUNhBfiVP"
+      },
+      "cars": [
+        {
+          "vin": "EFEDB21B0T3002547",
+          "state": "в пути"
+        },
+        {
+          "vin": "EFEDB21B1T3002041",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EFEDB21B0T3001236",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EFEDB21B1T3000094",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l4-stayl-chernyy-check-set",
+      "queue": 2,
+      "brand": "TENET PLUS",
+      "model": "L4",
+      "trim": "Стайл",
+      "drive": "2WD",
+      "color": "чёрный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1fyMGzGEdIS7rn3U2tJrpzBL2WmsePJzu",
+        "name": "L4 Style черный",
+        "url": "https://drive.google.com/drive/folders/1fyMGzGEdIS7rn3U2tJrpzBL2WmsePJzu"
+      },
+      "cars": [
+        {
+          "vin": "EFEDB21B1T3003786",
+          "state": "в пути"
+        },
+        {
+          "vin": "EFEDB21B1T3002735",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EFEDB21B3T3003949",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EFEDB21B4T3003944",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l4-stayl-seryy-check-set",
+      "queue": 2,
+      "brand": "TENET PLUS",
+      "model": "L4",
+      "trim": "Стайл",
+      "drive": "2WD",
+      "color": "серый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1fmkDHhol951VgAvdDLCNfERJb6pe3e00",
+        "name": "L4 Style серый",
+        "url": "https://drive.google.com/drive/folders/1fmkDHhol951VgAvdDLCNfERJb6pe3e00"
+      },
+      "cars": [
+        {
+          "vin": "EFEDB21B3T3002798",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EFEDB21B0T3001351",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EFEDB21B5T3000583",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EFEDB21B3T3002803",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l4-stayl-belyy-check-set",
+      "queue": 2,
+      "brand": "TENET PLUS",
+      "model": "L4",
+      "trim": "Стайл",
+      "drive": "2WD",
+      "color": "белый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1RTooBr3MAZxQ_82kg2cmvtbOxkM75DXU",
+        "name": "L4 Style белый",
+        "url": "https://drive.google.com/drive/folders/1RTooBr3MAZxQ_82kg2cmvtbOxkM75DXU"
+      },
+      "cars": [
+        {
+          "vin": "EFEDB21B0T3003665",
+          "state": "в пути"
+        },
+        {
+          "vin": "EFEDB21B2T3000637",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EFEDB21B1T3001911",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EFEDB21B1T3003996",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EFEDB21BXT3003706",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l4-stayl-krasnyy-check-set",
+      "queue": 2,
+      "brand": "TENET PLUS",
+      "model": "L4",
+      "trim": "Стайл",
+      "drive": "2WD",
+      "color": "красный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1tGvridy2aRAeqGdutYKvza3RW_uwuWbg",
+        "name": "L4 Style красная",
+        "url": "https://drive.google.com/drive/folders/1tGvridy2aRAeqGdutYKvza3RW_uwuWbg"
+      },
+      "cars": [
+        {
+          "vin": "EFEDB21B1T3000922",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EFEDB21B1T3003416",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l4-elegant-krasnyy-check-set",
+      "queue": 2,
+      "brand": "TENET PLUS",
+      "model": "L4",
+      "trim": "Элегант",
+      "drive": "2WD",
+      "color": "красный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1H3oBWr_YdgAZ8cHAxUQQ16LsXiCTRCUP",
+        "name": "L4 Elegant красный",
+        "url": "https://drive.google.com/drive/folders/1H3oBWr_YdgAZ8cHAxUQQ16LsXiCTRCUP"
+      },
+      "cars": [
+        {
+          "vin": "EFEDB21B0T3004119",
+          "state": "в пути"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l6-ultra-belyy-check-set",
+      "queue": 2,
+      "brand": "TENET PLUS",
+      "model": "L6",
+      "trim": "Ультра",
+      "drive": "2WD",
+      "color": "белый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1xtmgzfqZsQYrsWJG9uoI7QaBfee1Z-ZX",
+        "name": "L6 Ultra белый",
+        "url": "https://drive.google.com/drive/folders/1xtmgzfqZsQYrsWJG9uoI7QaBfee1Z-ZX"
+      },
+      "cars": [
+        {
+          "vin": "EDEMB31B0TE150315",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEMB31B0TE150346",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l6-ultra-chernyy-check-set",
+      "queue": 2,
+      "brand": "TENET PLUS",
+      "model": "L6",
+      "trim": "Ультра",
+      "drive": "2WD",
+      "color": "чёрный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1V3G7Z7T8gk_eFoZJUuaaDcmmyGSMj6Se",
+        "name": "L6 ultra черный",
+        "url": "https://drive.google.com/drive/folders/1V3G7Z7T8gk_eFoZJUuaaDcmmyGSMj6Se"
+      },
+      "cars": [
+        {
+          "vin": "EDEMB31B2TE145519",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l6-ultra-serebristyy-check-set",
+      "queue": 2,
+      "brand": "TENET PLUS",
+      "model": "L6",
+      "trim": "Ультра",
+      "drive": "2WD",
+      "color": "серебристый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1fhhj4gTq79fFNZQjT8z8q7zPldoee4rF",
+        "name": "L6 Ultra серебро",
+        "url": "https://drive.google.com/drive/folders/1fhhj4gTq79fFNZQjT8z8q7zPldoee4rF"
+      },
+      "cars": [
+        {
+          "vin": "EDEMB31B1TE146578",
+          "state": "в пути"
+        },
+        {
+          "vin": "EDEMB31B0TE149732",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l6-elegant-chernyy-check-set",
+      "queue": 2,
+      "brand": "TENET PLUS",
+      "model": "L6",
+      "trim": "Элегант",
+      "drive": "2WD",
+      "color": "чёрный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1mSmqWS6wJj_9W8H3vVd4wyx-gj8-7Q61",
+        "name": "L6 Elegant черный",
+        "url": "https://drive.google.com/drive/folders/1mSmqWS6wJj_9W8H3vVd4wyx-gj8-7Q61"
+      },
+      "cars": [
+        {
+          "vin": "EDEMB31B1TE136973",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l6-elegant-serebristyy-check-set",
+      "queue": 2,
+      "brand": "TENET PLUS",
+      "model": "L6",
+      "trim": "Элегант",
+      "drive": "2WD",
+      "color": "серебристый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1zHhgh_VoxkevbHrf34bJEcOBYyTkH2Yj",
+        "name": "L6 Elegant серебро",
+        "url": "https://drive.google.com/drive/folders/1zHhgh_VoxkevbHrf34bJEcOBYyTkH2Yj"
+      },
+      "cars": [
+        {
+          "vin": "EDEMB31B1TE143843",
+          "state": "в пути"
+        },
+        {
+          "vin": "EDEMB31B2TE139641",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l4-elegant-seryy-check-set",
+      "queue": 2,
+      "brand": "TENET PLUS",
+      "model": "L4",
+      "trim": "Элегант",
+      "drive": "2WD",
+      "color": "серый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "15SlrjoKYphO3FYhFLppLJR4bYVgx2WVI",
+        "name": "L4 Elegant серый",
+        "url": "https://drive.google.com/drive/folders/15SlrjoKYphO3FYhFLppLJR4bYVgx2WVI"
+      },
+      "cars": [
+        {
+          "vin": "EFEDB21B1T3004257",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t9-praym-4wd-chernyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T9",
+      "trim": "Прайм 4WD",
+      "drive": "4WD",
+      "color": "чёрный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1ZJw-DC-vflqbOXZw-jsXDDXcf-ZgteF8",
+        "name": "T9 Prime 4WD черный Тальков 18.10",
+        "url": "https://drive.google.com/drive/folders/1ZJw-DC-vflqbOXZw-jsXDDXcf-ZgteF8"
+      },
+      "cars": [
+        {
+          "vin": "EDEHD24B0TE149179",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t9-praym-4wd-temno-zelenyy-shoot",
+      "queue": 1,
+      "brand": "TENET",
+      "model": "T9",
+      "trim": "Прайм 4WD",
+      "drive": "4WD",
+      "color": "тёмно-зелёный",
+      "stage": "shoot",
+      "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены. Фото другой комплектации/числа мест не подходят.",
+      "photo_folder": null,
+      "cars": [
+        {
+          "vin": "EDEHD24B5TE149257",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t4l-praym-4wd-belyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T4L",
+      "trim": "Прайм 4WD",
+      "drive": "4WD",
+      "color": "белый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой. Папка названа T4 (без L), сопоставлена по комплектации/приводу/цвету; у машины пока нет РРЦ.",
+      "photo_folder": {
+        "id": "1mDZfpahRSxC9Rh7O0PDJq9Riqsv4prtF",
+        "name": "T4 Prime 4x4 белый Спицын 11.01",
+        "url": "https://drive.google.com/drive/folders/1mDZfpahRSxC9Rh7O0PDJq9Riqsv4prtF"
+      },
+      "cars": [
+        {
+          "vin": "EDELD31B3TE143302",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t4l-aktiv-4wd-belyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T4L",
+      "trim": "Актив 4WD",
+      "drive": "4WD",
+      "color": "белый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой. Папка названа T4 (без L), сопоставлена по комплектации/приводу/цвету; у машины пока нет РРЦ.",
+      "photo_folder": {
+        "id": "1WmndxBr4lXACEDfzbf2PDrDA2-kqklal",
+        "name": "T4 Active 4x4 белый Селезнев 09.01",
+        "url": "https://drive.google.com/drive/folders/1WmndxBr4lXACEDfzbf2PDrDA2-kqklal"
+      },
+      "cars": [
+        {
+          "vin": "EDELD31B6TE155198",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDELD31B6TE155315",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t8-praym-5-mest-2wd-belyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T8",
+      "trim": "Прайм 5 мест 2WD",
+      "drive": "2WD",
+      "color": "белый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть (модель+комплектация+цвет совпадают); фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1ZpzA4nDB3R6OY0CqPWaC3zYbrbaDRgwD",
+        "name": "Т8 Prime 2WD Белая",
+        "url": "https://drive.google.com/drive/folders/1ZpzA4nDB3R6OY0CqPWaC3zYbrbaDRgwD"
+      },
+      "cars": [
+        {
+          "vin": "EDXGB32B1TE110196",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t8-aktiv-5-mest-2wd-svetlo-seryy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T8",
+      "trim": "Актив 5 мест 2WD",
+      "drive": "2WD",
+      "color": "светло-серый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть (модель+комплектация+цвет совпадают); фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1o5ovXwk_-IVUlHDgtmiKYuUmuKbk8JeY",
+        "name": "T8 Active 1.6 2WD светло-серый",
+        "url": "https://drive.google.com/drive/folders/1o5ovXwk_-IVUlHDgtmiKYuUmuKbk8JeY"
+      },
+      "cars": [
+        {
+          "vin": "EDXGB32B0TE089261",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t8-aktiv-5-mest-2wd-chernyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T8",
+      "trim": "Актив 5 мест 2WD",
+      "drive": "2WD",
+      "color": "чёрный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть (модель+комплектация+цвет совпадают); фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1x9fzHrsWABN2YaEdJA8gNY2G6sI095tb",
+        "name": "Т8 Active 2wd 5 мест Черная",
+        "url": "https://drive.google.com/drive/folders/1x9fzHrsWABN2YaEdJA8gNY2G6sI095tb"
+      },
+      "cars": [
+        {
+          "vin": "EDXGB32BXTE087470",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-aktiv-belyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Актив 2WD",
+      "drive": "2WD",
+      "color": "белый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть (модель+комплектация+цвет совпадают); фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1JK3kX2AOfEM86McDiF16vGQgQWc2AjFk",
+        "name": "T7 Active 2WD белый Селезнев 17.09",
+        "url": "https://drive.google.com/drive/folders/1JK3kX2AOfEM86McDiF16vGQgQWc2AjFk"
+      },
+      "cars": [
+        {
+          "vin": "EDEFB32B8TE105355",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-aktiv-svetlo-seryy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Актив 2WD",
+      "drive": "2WD",
+      "color": "светло-серый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть (модель+комплектация+цвет совпадают); фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1q3XXowcDFUp4Lt3XoBP8FDseOlwScGUL",
+        "name": "T7 Active 2WD светло-серый Лавров 13.09",
+        "url": "https://drive.google.com/drive/folders/1q3XXowcDFUp4Lt3XoBP8FDseOlwScGUL"
+      },
+      "cars": [
+        {
+          "vin": "EDEFB32B7TE114791",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEFB32B6TE114782",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t9-ultra-4wd-belyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T9",
+      "trim": "Ультра 4WD",
+      "drive": "4WD",
+      "color": "белый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть (модель+комплектация+цвет совпадают); фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "10yZtpEbWJAi_uCSi57pnbvdS4BPqJXwf",
+        "name": "t9_ultra_white_jpg",
+        "url": "https://drive.google.com/drive/folders/10yZtpEbWJAi_uCSi57pnbvdS4BPqJXwf"
+      },
+      "cars": [
+        {
+          "vin": "EDEHD24B9TE116391",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t9-ultra-7-mest-4wd-temno-zelenyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T9",
+      "trim": "Ультра 7 мест 4WD",
+      "drive": "4WD",
+      "color": "тёмно-зелёный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть (модель+комплектация+цвет совпадают); фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1V7couGUm4F-cDZ_IjzZpstUIq1DT1t3h",
+        "name": "T9 Ультра Зелёный 7 мест 30.10",
+        "url": "https://drive.google.com/drive/folders/1V7couGUm4F-cDZ_IjzZpstUIq1DT1t3h"
+      },
+      "cars": [
+        {
+          "vin": "EDEHD24B2TE128303",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l6-elegant-belyy-check-set",
+      "queue": 2,
+      "brand": "TENET PLUS",
+      "model": "L6",
+      "trim": "Элегант",
+      "drive": "2WD",
+      "color": "белый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть (модель+комплектация+цвет совпадают); фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1GskOUmg_NDuCvJoLIlyYEH8AZbTLo2-5",
+        "name": "L6 Elegant белый",
+        "url": "https://drive.google.com/drive/folders/1GskOUmg_NDuCvJoLIlyYEH8AZbTLo2-5"
+      },
+      "cars": [
+        {
+          "vin": "EDEMB31B0TE140576",
+          "state": "в пути"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l6-ultra-oranzhevyy-check-set",
+      "queue": 2,
+      "brand": "TENET PLUS",
+      "model": "L6",
+      "trim": "Ультра",
+      "drive": "2WD",
+      "color": "оранжевый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть (модель+комплектация+цвет совпадают); фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1kY3YugStCE0gMs5_o0p0o2yIRFimIqH5",
+        "name": "L6 Ultra оранжевый",
+        "url": "https://drive.google.com/drive/folders/1kY3YugStCE0gMs5_o0p0o2yIRFimIqH5"
+      },
+      "cars": [
+        {
+          "vin": "EDEMB31B0TE139542",
+          "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l6-ultra-4wd-chernyy-shoot",
+      "queue": 1,
+      "brand": "TENET PLUS",
+      "model": "L6",
+      "trim": "Ультра 4WD",
+      "drive": "4WD",
+      "color": "чёрный",
+      "stage": "shoot",
+      "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены. Папка «L6 ultra черный» без указания привода привязана к 2WD-группе; привод 4WD не подтверждён (как для оранжевого 4WD).",
+      "photo_folder": null,
+      "cars": [
+        {
+          "vin": "EDEMD31B0TE160353",
+          "state": "в пути"
+        },
+        {
+          "vin": "EDEMD31B1TE160359",
+          "state": "в пути"
+        },
+        {
+          "vin": "EDEMD31B1TE160328",
+          "state": "в пути"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l4-elegant-chernyy-check-set",
+      "queue": 2,
+      "brand": "TENET PLUS",
+      "model": "L4",
+      "trim": "Элегант",
+      "drive": "2WD",
+      "color": "чёрный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть (модель+комплектация+цвет совпадают); фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1E5poaSCOp_1QCBxknqHwLK5vR9ciOyQu",
+        "name": "L4 Elegant черный",
+        "url": "https://drive.google.com/drive/folders/1E5poaSCOp_1QCBxknqHwLK5vR9ciOyQu"
+      },
+      "cars": [
+        {
+          "vin": "EFEDB21B2T3001755",
+          "state": "в салоне"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "tenet-t8-praym-7-mest-4wd-chernyy-upload-error",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T8",
-   "trim": "Прайм 7 мест 4WD",
-   "drive": "4WD",
-   "color": "чёрный",
-   "stage": "upload_error",
-   "reason": "В отчёте Авито есть ошибка загрузки 1 фото (24.11 06:50: у EDXGD34B8TE095641 ошибка 1409, 1 фото из 15 не скачалось); пересъёмка не установлена. EDXGD34B5TE095631 выбыл из склада LS (продана в CME 23.11) — из группы убран.",
-   "photo_folder": {
-    "id": "1hLjeIeX-Jf6IO7ESIxwR8umGXmIQhsXf",
-    "name": "T8 Prime 4WD черный Сидоров 08.11.25",
-    "url": "https://drive.google.com/drive/folders/1hLjeIeX-Jf6IO7ESIxwR8umGXmIQhsXf"
-   },
-   "cars": [
-    {
-     "vin": "EDXGD34B8TE095641",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t4l-praym-belyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T4L",
-   "trim": "Прайм",
-   "drive": "2WD",
-   "color": "белый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1_xhkmWPrUbcrSbAf0mfnDpYpLqDoJf3d",
-    "name": "T4L Prime белый Лавров 25.06.26",
-    "url": "https://drive.google.com/drive/folders/1_xhkmWPrUbcrSbAf0mfnDpYpLqDoJf3d"
-   },
-   "cars": [
-    {
-     "vin": "EDELB31B6TE132249",
-     "state": "в пути"
-    },
-    {
-     "vin": "EDELB31B6TE137600",
-     "state": "в пути"
-    },
-    {
-     "vin": "EDELB31B7TE137640",
-     "state": "в пути"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t4l-aktiv-svetlo-seryy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T4L",
-   "trim": "Актив",
-   "drive": "2WD",
-   "color": "светло-серый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1HJP73kg74LubeWTFuLR1s9Hn3pf4G5LQ",
-    "name": "T4L Active 2WD серый Спицын",
-    "url": "https://drive.google.com/drive/folders/1HJP73kg74LubeWTFuLR1s9Hn3pf4G5LQ"
-   },
-   "cars": [
-    {
-     "vin": "EDELB31B0TE106553",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B7TE120188",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B5TE120142",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t4l-aktiv-chernyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T4L",
-   "trim": "Актив",
-   "drive": "2WD",
-   "color": "чёрный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1epZazkUJsI5OT1yXIN2iugGvc4lAJvsM",
-    "name": "T4L Active 2WD черный",
-    "url": "https://drive.google.com/drive/folders/1epZazkUJsI5OT1yXIN2iugGvc4lAJvsM"
-   },
-   "cars": [
-    {
-     "vin": "EDELB31B9TE116241",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B1TE118873",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B4TE118754",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B2TE119918",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B1TE121465",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B7TE121356",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B5TE121484",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B5TE121422",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B7TE153935",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B3TE153706",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B8TE153488",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t4l-aktiv-krasnyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T4L",
-   "trim": "Актив",
-   "drive": "2WD",
-   "color": "красный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1Wxb_7cGOD71Gqh-MKGRhsKIXQE0CZzFj",
-    "name": "T4L Active красный",
-    "url": "https://drive.google.com/drive/folders/1Wxb_7cGOD71Gqh-MKGRhsKIXQE0CZzFj"
-   },
-   "cars": [
-    {
-     "vin": "EDELB31B8TE119776",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B6TE120277",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B3TE119457",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B9TE119432",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B2TE131065",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t7-aktiv-seryy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T7",
-   "trim": "Актив",
-   "drive": "2WD",
-   "color": "серый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1HnDbimaqqA7TQ3cKTWWPJo0xrcvh2QKN",
-    "name": "T7 2WD серый Тальков",
-    "url": "https://drive.google.com/drive/folders/1HnDbimaqqA7TQ3cKTWWPJo0xrcvh2QKN"
-   },
-   "cars": [
-    {
-     "vin": "EDEFB32B7TE122342",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFB32B8TE122298",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t7-praym-chernyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T7",
-   "trim": "Прайм",
-   "drive": "2WD",
-   "color": "чёрный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1WRkCEOrgL_c2zeBNXpRw4nbzArMppies",
-    "name": "T7 Prime 2WD черный Спицын 10.10",
-    "url": "https://drive.google.com/drive/folders/1WRkCEOrgL_c2zeBNXpRw4nbzArMppies"
-   },
-   "cars": [
-    {
-     "vin": "EDEFB32BXTE150023",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t7-praym-4wd-seryy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T7",
-   "trim": "Прайм 4WD",
-   "drive": "4WD",
-   "color": "серый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1KXFDLKRtzlFRHZJmA--ahW9Mhoz-s69P",
-    "name": "T7 Prime 4x4 светло-серый черный салон",
-    "url": "https://drive.google.com/drive/folders/1KXFDLKRtzlFRHZJmA--ahW9Mhoz-s69P"
-   },
-   "cars": [
-    {
-     "vin": "EDEFD32B9TE151948",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFD32B6TE152796",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t8-ultra-7-mest-4wd-svetlo-seryy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T8",
-   "trim": "Ультра 7 мест 4WD",
-   "drive": "4WD",
-   "color": "светло-серый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1Zv5X2A1hTeG54D_lWsOT3gy5hLNPpFVo",
-    "name": "T8 Ultra 4WD светло-серый Елчин 22.01.26",
-    "url": "https://drive.google.com/drive/folders/1Zv5X2A1hTeG54D_lWsOT3gy5hLNPpFVo"
-   },
-   "cars": [
-    {
-     "vin": "EDXGD34B4TE148741",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t7-praym-4wd-belyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T7",
-   "trim": "Прайм 4WD",
-   "drive": "4WD",
-   "color": "белый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1t5Hpuj0oFS4ho9Uu2s3wqcIsaPnzla4a",
-    "name": "T7 Prime 4x4 белый Хорош 04.12",
-    "url": "https://drive.google.com/drive/folders/1t5Hpuj0oFS4ho9Uu2s3wqcIsaPnzla4a"
-   },
-   "cars": [
-    {
-     "vin": "EDEFD32B3TE149449",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFD32B5TE149839",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFD32B4TE152246",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFD32B2TE152262",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFD32B7TE152046",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFD32B4TE152196",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFD32B3TE152237",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t4l-praym-krasnyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T4L",
-   "trim": "Прайм",
-   "drive": "2WD",
-   "color": "красный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1CDhXWWVG6wOP7iCN51Sgf5t0UY0wIZ0s",
-    "name": "Т4L Prime красный",
-    "url": "https://drive.google.com/drive/folders/1CDhXWWVG6wOP7iCN51Sgf5t0UY0wIZ0s"
-   },
-   "cars": [
-    {
-     "vin": "EDELB31B4TE121993",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t8-ultra-7-mest-4wd-chernyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T8",
-   "trim": "Ультра 7 мест 4WD",
-   "drive": "4WD",
-   "color": "чёрный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1dpKhKk4wvtk7-FaOd2emw0Nf_mcG768g",
-    "name": "T8 Ultra 4WD черный Сидоров 08.09.25",
-    "url": "https://drive.google.com/drive/folders/1dpKhKk4wvtk7-FaOd2emw0Nf_mcG768g"
-   },
-   "cars": [
-    {
-     "vin": "EDXGD34BXTE038762",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDXGD34B1TE052257",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-a8-2-0t-8at-ultra-chernyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "A8",
-   "trim": "2.0T 8AT Ultra",
-   "drive": "2WD",
-   "color": "чёрный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1N3UjEMa4nSWdoZN9Ia4DDLOgx1vSRkBx",
-    "name": "Ультра/ черная ",
-    "url": "https://drive.google.com/drive/folders/1N3UjEMa4nSWdoZN9Ia4DDLOgx1vSRkBx"
-   },
-   "cars": [
-    {
-     "vin": "EDXDC24B5TG041704",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t7-praym-4wd-sine-zelenyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T7",
-   "trim": "Прайм 4WD",
-   "drive": "4WD",
-   "color": "сине-зелёный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1ZxaEjjaW4vUVL1P7Z-q2CZYh_qyeuiqP",
-    "name": "Т7 прайм 4вд сине-зеленая Сидоров",
-    "url": "https://drive.google.com/drive/folders/1ZxaEjjaW4vUVL1P7Z-q2CZYh_qyeuiqP"
-   },
-   "cars": [
-    {
-     "vin": "EDEFD32B4TE136144",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t4l-praym-chernyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T4L",
-   "trim": "Прайм",
-   "drive": "2WD",
-   "color": "чёрный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1twUvqGl3UvIjb2EdcduWdreMSHtu8Xt4",
-    "name": "T4L Prime 2WD черный Сидоров",
-    "url": "https://drive.google.com/drive/folders/1twUvqGl3UvIjb2EdcduWdreMSHtu8Xt4"
-   },
-   "cars": [
-    {
-     "vin": "EDELB31B9TE125473",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t9-ultra-4wd-temno-zelenyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T9",
-   "trim": "Ультра 4WD",
-   "drive": "4WD",
-   "color": "тёмно-зелёный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть (новая, создана 24.11, владелец vadim.sidorov163; содержимое не открывалось, число мест в названии не указано); фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать новой съёмкой.",
-   "photo_folder": {
-    "id": "1duaoIIPhsGoAWOpPqycqZdNuRKrvA24o",
-    "name": "Т9 ультра темно-зеленый",
-    "url": "https://drive.google.com/drive/folders/1duaoIIPhsGoAWOpPqycqZdNuRKrvA24o"
-   },
-   "cars": [
-    {
-     "vin": "EDEHD24B8TE106287",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEHD24BXTE106209",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t8-praym-7-mest-4wd-svetlo-seryy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T8",
-   "trim": "Прайм 7 мест 4WD",
-   "drive": "4WD",
-   "color": "светло-серый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1qZT9n6r-kr3HxnLViyw11OYFYKOrwmeh",
-    "name": "T8 Prime 4WD светло-серый Ахмадуллин 19.06.26",
-    "url": "https://drive.google.com/drive/folders/1qZT9n6r-kr3HxnLViyw11OYFYKOrwmeh"
-   },
-   "cars": [
-    {
-     "vin": "EDXGD34B5TE130653",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDXGD34B2TE158247",
-     "state": "в пути"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t4l-aktiv-belyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T4L",
-   "trim": "Актив",
-   "drive": "2WD",
-   "color": "белый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1SD0IKz-f4a2uw_zrHlg0K_jNwAvaSYRm",
-    "name": "T4L Active 2WD белый",
-    "url": "https://drive.google.com/drive/folders/1SD0IKz-f4a2uw_zrHlg0K_jNwAvaSYRm"
-   },
-   "cars": [
-    {
-     "vin": "EDELB31B7TE153577",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B4TE153603",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B4TE153682",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B0TE154098",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELB31B1TE154515",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t7-praym-belyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T7",
-   "trim": "Прайм",
-   "drive": "2WD",
-   "color": "белый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "16f093nZeWRMZ7nspbgIEBbz68ffo935q",
-    "name": "T7 Prime 2WD белый Сидоров 13.09",
-    "url": "https://drive.google.com/drive/folders/16f093nZeWRMZ7nspbgIEBbz68ffo935q"
-   },
-   "cars": [
-    {
-     "vin": "EDEFB32B2TE136567",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFB32B2TE136648",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t7-aktiv-4wd-belyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T7",
-   "trim": "Актив 4WD",
-   "drive": "4WD",
-   "color": "белый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1dj2yF5c7zhH2opULxKbaF4z1uPVc9t9J",
-    "name": "T7 Active 4x4 белый Селезнев 14.11",
-    "url": "https://drive.google.com/drive/folders/1dj2yF5c7zhH2opULxKbaF4z1uPVc9t9J"
-   },
-   "cars": [
-    {
-     "vin": "EDEFD32B5TE138047",
-     "state": "в пути"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t7-aktiv-4wd-chernyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T7",
-   "trim": "Актив 4WD",
-   "drive": "4WD",
-   "color": "чёрный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1l56U9GhZDsKuWJjdNe-yblkbZ7PsrSeo",
-    "name": "T7 Active 4x4 черный Селезнев 05.12",
-    "url": "https://drive.google.com/drive/folders/1l56U9GhZDsKuWJjdNe-yblkbZ7PsrSeo"
-   },
-   "cars": [
-    {
-     "vin": "EDEFD32B9TE138147",
-     "state": "в пути"
-    },
-    {
-     "vin": "EDEFD32B7TE149017",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t9-praym-4wd-belyy-shoot",
-   "queue": 1,
-   "brand": "TENET",
-   "model": "T9",
-   "trim": "Прайм 4WD",
-   "drive": "4WD",
-   "color": "белый",
-   "stage": "shoot",
-   "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены. Фото другой комплектации/числа мест не подходят.",
-   "photo_folder": null,
-   "cars": [
-    {
-     "vin": "EDEHD24B7TE098862",
-     "state": "в пути"
-    },
-    {
-     "vin": "EDEHD24B9TE149150",
-     "state": "в пути"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t9-ultra-4wd-chernyy-shoot",
-   "queue": 1,
-   "brand": "TENET",
-   "model": "T9",
-   "trim": "Ультра 4WD",
-   "drive": "4WD",
-   "color": "чёрный",
-   "stage": "shoot",
-   "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены. Фото другой комплектации/числа мест не подходят.",
-   "photo_folder": null,
-   "cars": [
-    {
-     "vin": "EDEHD24B0TE125271",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t7-praym-sine-zelenyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T7",
-   "trim": "Прайм",
-   "drive": "2WD",
-   "color": "сине-зелёный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1xRbgxUXWTd3RUk2lsYeSB2zH3qeEAUrs",
-    "name": "T7 Prime 2WD сине-зеленый Спицын 10.02.26",
-    "url": "https://drive.google.com/drive/folders/1xRbgxUXWTd3RUk2lsYeSB2zH3qeEAUrs"
-   },
-   "cars": [
-    {
-     "vin": "EDEFB32BXTE150619",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFB32B7TE150190",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFB32B1TE150606",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFB32B9TE150630",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFB32B2TE153210",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFB32B7TE153235",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFB32B7TE153204",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFB32B4TE153242",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFB32B4TE153337",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFB32B1TE153246",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t8-ultra-7-mest-4wd-temno-zelenyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T8",
-   "trim": "Ультра 7 мест 4WD",
-   "drive": "4WD",
-   "color": "тёмно-зелёный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1WEh-OfB0rFxxS2bZC5pyV1Dzi11nEBUV",
-    "name": "T8 Ultra 4WD зеленый Сидоров 12.09",
-    "url": "https://drive.google.com/drive/folders/1WEh-OfB0rFxxS2bZC5pyV1Dzi11nEBUV"
-   },
-   "cars": [
-    {
-     "vin": "EDXGD34B1TE148793",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t7-aktiv-4wd-sine-zelenyy-check-set",
-   "queue": 1,
-   "brand": "TENET",
-   "model": "T7",
-   "trim": "Актив 4WD",
-   "drive": "4WD",
-   "color": "сине-зелёный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1jN_DAydCvUL2ISPFBISs77kxIAY_n8Ma",
-    "name": "T7 4x4 Active сине-зеленый Коропец",
-    "url": "https://drive.google.com/drive/folders/1jN_DAydCvUL2ISPFBISs77kxIAY_n8Ma"
-   },
-   "cars": [
-    {
-     "vin": "EDEFD32BXTE151506",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t7-aktiv-4wd-seryy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T7",
-   "trim": "Актив 4WD",
-   "drive": "4WD",
-   "color": "серый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1MDBVd34nbtHJ2KO92KgRRzQZdimC6uLU",
-    "name": "T7 Active 4x4 светло-серый Хорош 21.01",
-    "url": "https://drive.google.com/drive/folders/1MDBVd34nbtHJ2KO92KgRRzQZdimC6uLU"
-   },
-   "cars": [
-    {
-     "vin": "EDEFD32B5TE151560",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t7-praym-4wd-krasnyy-check-set",
-   "queue": 1,
-   "brand": "TENET",
-   "model": "T7",
-   "trim": "Прайм 4WD",
-   "drive": "4WD",
-   "color": "красный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1ltg4XOQJWKlVv1yCMtFD0ycJtOextdQ1",
-    "name": "T7 Prime 4x4 красный",
-    "url": "https://drive.google.com/drive/folders/1ltg4XOQJWKlVv1yCMtFD0ycJtOextdQ1"
-   },
-   "cars": [
-    {
-     "vin": "EDEFD32B7TE151964",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFD32B8TE152007",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t7-praym-krasnyy-shoot",
-   "queue": 1,
-   "brand": "TENET",
-   "model": "T7",
-   "trim": "Прайм",
-   "drive": "2WD",
-   "color": "красный",
-   "stage": "shoot",
-   "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены.",
-   "photo_folder": null,
-   "cars": [
-    {
-     "vin": "EDEFB32B2TE153174",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFB32B9TE153172",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t7-praym-4wd-svetlo-seryy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T7",
-   "trim": "Прайм 4WD",
-   "drive": "4WD",
-   "color": "светло-серый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1KXFDLKRtzlFRHZJmA--ahW9Mhoz-s69P",
-    "name": "T7 Prime 4x4 светло-серый черный салон",
-    "url": "https://drive.google.com/drive/folders/1KXFDLKRtzlFRHZJmA--ahW9Mhoz-s69P"
-   },
-   "cars": [
-    {
-     "vin": "EDEFD32B0TE152678",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEFD32B4TE154904",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t9-ultra-4wd-svetlo-seryy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T9",
-   "trim": "Ультра 4WD",
-   "drive": "4WD",
-   "color": "светло-серый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1tFPhpHVQe2iznRVGeVqmA5NbX-LLfOJN",
-    "name": "Т9 Серая Ультра ",
-    "url": "https://drive.google.com/drive/folders/1tFPhpHVQe2iznRVGeVqmA5NbX-LLfOJN"
-   },
-   "cars": [
-    {
-     "vin": "EDEHD24B4TE125919",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t8-ultra-7-mest-4wd-belyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T8",
-   "trim": "Ультра 7 мест 4WD",
-   "drive": "4WD",
-   "color": "белый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1dq3gk2ZQ16T6PY39zXc8xekM2T_15JgP",
-    "name": "T8 Ultra 4WD белый Спицын 20.12.25",
-    "url": "https://drive.google.com/drive/folders/1dq3gk2ZQ16T6PY39zXc8xekM2T_15JgP"
-   },
-   "cars": [
-    {
-     "vin": "EDXGD34B3TE150433",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDXGD34B8TE150394",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-a8-2-0t-8at-ultra-seryy-shoot",
-   "queue": 1,
-   "brand": "TENET",
-   "model": "A8",
-   "trim": "2.0T 8AT Ultra",
-   "drive": "2WD",
-   "color": "серый",
-   "stage": "shoot",
-   "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены.",
-   "photo_folder": null,
-   "cars": [
-    {
-     "vin": "EDXDC24B2TG053356",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-plus-l6-ultra-4wd-oranzhevyy-shoot",
-   "queue": 1,
-   "brand": "TENET PLUS",
-   "model": "L6",
-   "trim": "Ультра 4WD",
-   "drive": "4WD",
-   "color": "оранжевый",
-   "stage": "shoot",
-   "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены. Комплект другой комплектации не подходит.",
-   "photo_folder": null,
-   "cars": [
-    {
-     "vin": "EDEMD31B4TE147914",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-plus-l4-elegant-belyy-check-set",
-   "queue": 2,
-   "brand": "TENET PLUS",
-   "model": "L4",
-   "trim": "Элегант",
-   "drive": "2WD",
-   "color": "белый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1UaAFGeWUfMyU8sDHbZKJ0JhFUNhBfiVP",
-    "name": "L4 Elegant белый",
-    "url": "https://drive.google.com/drive/folders/1UaAFGeWUfMyU8sDHbZKJ0JhFUNhBfiVP"
-   },
-   "cars": [
-    {
-     "vin": "EFEDB21B0T3002547",
-     "state": "в пути"
-    },
-    {
-     "vin": "EFEDB21B1T3002041",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-plus-l4-stayl-chernyy-check-set",
-   "queue": 2,
-   "brand": "TENET PLUS",
-   "model": "L4",
-   "trim": "Стайл",
-   "drive": "2WD",
-   "color": "чёрный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1fyMGzGEdIS7rn3U2tJrpzBL2WmsePJzu",
-    "name": "L4 Style черный",
-    "url": "https://drive.google.com/drive/folders/1fyMGzGEdIS7rn3U2tJrpzBL2WmsePJzu"
-   },
-   "cars": [
-    {
-     "vin": "EFEDB21B1T3002735",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EFEDB21B1T3003786",
-     "state": "в пути"
-    },
-    {
-     "vin": "EFEDB21B3T3003949",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EFEDB21B4T3003944",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-plus-l4-stayl-seryy-check-set",
-   "queue": 2,
-   "brand": "TENET PLUS",
-   "model": "L4",
-   "trim": "Стайл",
-   "drive": "2WD",
-   "color": "серый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1fmkDHhol951VgAvdDLCNfERJb6pe3e00",
-    "name": "L4 Style серый",
-    "url": "https://drive.google.com/drive/folders/1fmkDHhol951VgAvdDLCNfERJb6pe3e00"
-   },
-   "cars": [
-    {
-     "vin": "EFEDB21B3T3002803",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EFEDB21B3T3002798",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EFEDB21B5T3000583",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-plus-l4-stayl-belyy-check-set",
-   "queue": 2,
-   "brand": "TENET PLUS",
-   "model": "L4",
-   "trim": "Стайл",
-   "drive": "2WD",
-   "color": "белый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1RTooBr3MAZxQ_82kg2cmvtbOxkM75DXU",
-    "name": "L4 Style белый",
-    "url": "https://drive.google.com/drive/folders/1RTooBr3MAZxQ_82kg2cmvtbOxkM75DXU"
-   },
-   "cars": [
-    {
-     "vin": "EFEDB21B0T3003665",
-     "state": "в пути"
-    },
-    {
-     "vin": "EFEDB21BXT3003706",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EFEDB21B1T3001911",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EFEDB21B1T3003996",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-plus-l4-stayl-krasnyy-check-set",
-   "queue": 2,
-   "brand": "TENET PLUS",
-   "model": "L4",
-   "trim": "Стайл",
-   "drive": "2WD",
-   "color": "красный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1tGvridy2aRAeqGdutYKvza3RW_uwuWbg",
-    "name": "L4 Style красная",
-    "url": "https://drive.google.com/drive/folders/1tGvridy2aRAeqGdutYKvza3RW_uwuWbg"
-   },
-   "cars": [
-    {
-     "vin": "EFEDB21B1T3003416",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-plus-l4-elegant-krasnyy-check-set",
-   "queue": 2,
-   "brand": "TENET PLUS",
-   "model": "L4",
-   "trim": "Элегант",
-   "drive": "2WD",
-   "color": "красный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1H3oBWr_YdgAZ8cHAxUQQ16LsXiCTRCUP",
-    "name": "L4 Elegant красный",
-    "url": "https://drive.google.com/drive/folders/1H3oBWr_YdgAZ8cHAxUQQ16LsXiCTRCUP"
-   },
-   "cars": [
-    {
-     "vin": "EFEDB21B0T3004119",
-     "state": "в пути"
-    }
-   ]
-  },
-  {
-   "id": "tenet-plus-l6-ultra-belyy-check-set",
-   "queue": 2,
-   "brand": "TENET PLUS",
-   "model": "L6",
-   "trim": "Ультра",
-   "drive": "2WD",
-   "color": "белый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1xtmgzfqZsQYrsWJG9uoI7QaBfee1Z-ZX",
-    "name": "L6 Ultra белый",
-    "url": "https://drive.google.com/drive/folders/1xtmgzfqZsQYrsWJG9uoI7QaBfee1Z-ZX"
-   },
-   "cars": [
-    {
-     "vin": "EDEMB31B0TE150315",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEMB31B0TE150346",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-plus-l6-ultra-chernyy-check-set",
-   "queue": 2,
-   "brand": "TENET PLUS",
-   "model": "L6",
-   "trim": "Ультра",
-   "drive": "2WD",
-   "color": "чёрный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1V3G7Z7T8gk_eFoZJUuaaDcmmyGSMj6Se",
-    "name": "L6 ultra черный",
-    "url": "https://drive.google.com/drive/folders/1V3G7Z7T8gk_eFoZJUuaaDcmmyGSMj6Se"
-   },
-   "cars": [
-    {
-     "vin": "EDEMB31B2TE145519",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDEMB31B3TE144489",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-plus-l6-ultra-serebristyy-check-set",
-   "queue": 2,
-   "brand": "TENET PLUS",
-   "model": "L6",
-   "trim": "Ультра",
-   "drive": "2WD",
-   "color": "серебристый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1fhhj4gTq79fFNZQjT8z8q7zPldoee4rF",
-    "name": "L6 Ultra серебро",
-    "url": "https://drive.google.com/drive/folders/1fhhj4gTq79fFNZQjT8z8q7zPldoee4rF"
-   },
-   "cars": [
-    {
-     "vin": "EDEMB31B0TE149732",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-plus-l6-elegant-chernyy-check-set",
-   "queue": 2,
-   "brand": "TENET PLUS",
-   "model": "L6",
-   "trim": "Элегант",
-   "drive": "2WD",
-   "color": "чёрный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1mSmqWS6wJj_9W8H3vVd4wyx-gj8-7Q61",
-    "name": "L6 Elegant черный",
-    "url": "https://drive.google.com/drive/folders/1mSmqWS6wJj_9W8H3vVd4wyx-gj8-7Q61"
-   },
-   "cars": [
-    {
-     "vin": "EDEMB31B1TE136973",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-plus-l6-elegant-serebristyy-check-set",
-   "queue": 2,
-   "brand": "TENET PLUS",
-   "model": "L6",
-   "trim": "Элегант",
-   "drive": "2WD",
-   "color": "серебристый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1zHhgh_VoxkevbHrf34bJEcOBYyTkH2Yj",
-    "name": "L6 Elegant серебро",
-    "url": "https://drive.google.com/drive/folders/1zHhgh_VoxkevbHrf34bJEcOBYyTkH2Yj"
-   },
-   "cars": [
-    {
-     "vin": "EDEMB31B2TE139641",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-plus-l4-elegant-seryy-check-set",
-   "queue": 2,
-   "brand": "TENET PLUS",
-   "model": "L4",
-   "trim": "Элегант",
-   "drive": "2WD",
-   "color": "серый",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "15SlrjoKYphO3FYhFLppLJR4bYVgx2WVI",
-    "name": "L4 Elegant серый",
-    "url": "https://drive.google.com/drive/folders/15SlrjoKYphO3FYhFLppLJR4bYVgx2WVI"
-   },
-   "cars": [
-    {
-     "vin": "EFEDB21B1T3004257",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t9-praym-4wd-chernyy-check-set",
-   "queue": 2,
-   "brand": "TENET",
-   "model": "T9",
-   "trim": "Прайм 4WD",
-   "drive": "4WD",
-   "color": "чёрный",
-   "stage": "check_set",
-   "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-   "photo_folder": {
-    "id": "1ZJw-DC-vflqbOXZw-jsXDDXcf-ZgteF8",
-    "name": "T9 Prime 4WD черный Тальков 18.10",
-    "url": "https://drive.google.com/drive/folders/1ZJw-DC-vflqbOXZw-jsXDDXcf-ZgteF8"
-   },
-   "cars": [
-    {
-     "vin": "EDEHD24B0TE149179",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t9-praym-4wd-temno-zelenyy-shoot",
-   "queue": 1,
-   "brand": "TENET",
-   "model": "T9",
-   "trim": "Прайм 4WD",
-   "drive": "4WD",
-   "color": "тёмно-зелёный",
-   "stage": "shoot",
-   "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены. Фото другой комплектации/числа мест не подходят.",
-   "photo_folder": null,
-   "cars": [
-    {
-     "vin": "EDEHD24B5TE149257",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t4l-praym-4wd-belyy-shoot",
-   "queue": 1,
-   "brand": "TENET",
-   "model": "T4L",
-   "trim": "Прайм 4WD",
-   "drive": "4WD",
-   "color": "белый",
-   "stage": "shoot",
-   "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены. Папки T4 4x4 — это старый T4, для T4L 4WD не подходят; T4L 4WD новый, папок для него нет.",
-   "photo_folder": null,
-   "cars": [
-    {
-     "vin": "EDELD31B3TE143302",
-     "state": "в салоне"
-    }
-   ]
-  },
-  {
-   "id": "tenet-t4l-aktiv-4wd-belyy-shoot",
-   "queue": 1,
-   "brand": "TENET",
-   "model": "T4L",
-   "trim": "Актив 4WD",
-   "drive": "4WD",
-   "color": "белый",
-   "stage": "shoot",
-   "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены. Папки T4 4x4 — это старый T4, для T4L 4WD не подходят; T4L 4WD новый, папок для него нет.",
-   "photo_folder": null,
-   "cars": [
-    {
-     "vin": "EDELD31B6TE155198",
-     "state": "в салоне"
-    },
-    {
-     "vin": "EDELD31B6TE155315",
-     "state": "в салоне"
-    }
-   ]
-  }
- ]
+  ]
 }
