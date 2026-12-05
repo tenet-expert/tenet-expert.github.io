@@ -915,6 +915,31 @@ def pin_hide_yield_and_subtitle(text):
     return text
 
 
+def pin_bank_rates(text):
+    """05.12.2026: ставки банков TENET ФИНАНС по ИП 3059/И от 03.12.2026 (с 04.12.2026).
+    Канон ещё несёт ИП 2641/И (комментарий в начале KM_BANK_RATES), синк возвращал бы
+    старые ставки. Пока канон на 2641/И, берём блок KM_BANK_RATES из terms-calc-data.js
+    этого репозитория. Как только канон обновится (комментарий уже не 2641/И), пин молчит."""
+    try:
+        local = Path("terms-calc-data.js").read_text(encoding="utf-8")
+    except Exception as e:
+        print("terms sync: bank rates pin skipped:", e)
+        return text
+    ls = span(local, "KM_BANK_RATES")
+    ts = span(text, "KM_BANK_RATES")
+    if not ls or not ts:
+        return text
+    lb = local[ls[0]:ls[1]]
+    cur = text[ts[0]:ts[1]]
+    if "ИП 3059/И" not in lb or cur == lb:
+        return text
+    if "ИП 2641/И" not in cur[:200]:
+        print("terms sync: canon KM_BANK_RATES already newer than 2641/И -> pin skipped")
+        return text
+    print("terms sync: pin KM_BANK_RATES ИП 3059/И")
+    return text[:ts[0]] + lb + text[ts[1]:]
+
+
 def ensure_local(text):
     text = ensure_km_mgr(text)
     text = drop_sold_tests(text)
@@ -956,6 +981,7 @@ def ensure_local(text):
         print("terms sync: l6 pin skipped:", e)
     text = ensure_pango_rates(text)
     text = pin_bank_dms(text)
+    text = pin_bank_rates(text)
     try:
         import patch_km_fix
         if hasattr(patch_km_fix, "pin_t4l_4wd"):
