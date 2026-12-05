@@ -5354,6 +5354,7 @@ async function pingTelegram(body){
       {id:"sovcom", name:"Совкомбанк", fee:30000},
       {id:"alfa", name:"Альфа", fee:30000},
       {id:"tbank", name:"Т-Банк", fee:30000},
+      {id:"vtb", name:"ВТБ", fee:30000},
       {id:"otp", name:"ОТП", fee:30000}
     ];
     const KM_BANK_MONTHS = {
@@ -5361,7 +5362,8 @@ async function pingTelegram(body){
       sovcom:[12,24,36,48,60,72,84],
       alfa:[12,24,36,48,60,72,84,96],
       otp:[12,24,36,48,60,72,84,96],
-      tbank:[12,24,36,48,60,72,84,96]
+      tbank:[12,24,36,48,60,72,84,96],
+      vtb:[12,24,36,48,60,72,84]
     };
     const KM_BANK_RATES = {/*ИП 3059/И от 03.12.2026 TENET ФИНАНС (с 04.12.2026; предыдущее ИП 2641/И от 30.10.2026); a8 = CHERY Tiggo 9/Arrizo 8 без изменений; null = «-» в ИП (нет такого срока)*/
       sber:{
@@ -5865,6 +5867,7 @@ async function pingTelegram(body){
       }
       const band=kmDownBand(downPct);
       if(group==="tiggo7"){/*chery-t7l*/
+        if(bankId==="vtb") return {rate:0, term:n, band, capped:false, na:true};/*ВТБ для Chery не показываем: как было до ИП 3059/И*/
         const ct=(typeof KM_BANK_RATES_TIGGO7!=="undefined" && KM_BANK_RATES_TIGGO7[bankId])||null;
         const cr=ct&&ct[band];
         if(!cr) return {rate:0, term:n, band, capped:false, na:true};

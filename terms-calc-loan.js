@@ -16,6 +16,7 @@
       }
       const band=kmDownBand(downPct);
       if(group==="tiggo7"){/*chery-t7l*/
+        if(bankId==="vtb") return {rate:0, term:n, band, capped:false, na:true};/*ВТБ для Chery не показываем: как было до ИП 3059/И*/
         const ct=(typeof KM_BANK_RATES_TIGGO7!=="undefined" && KM_BANK_RATES_TIGGO7[bankId])||null;
         const cr=ct&&ct[band];
         if(!cr) return {rate:0, term:n, band, capped:false, na:true};
@@ -23,8 +24,9 @@
         if(cRate==null){ for(let i=idx;i>=0;i--){ if(cr[i]!=null){ cRate=cr[i]; cTerm=terms[i]; break; } } }
         return {rate:Number(cRate)||0, term:cTerm, band, capped:cTerm!==n};
       }
-      if(bankId==="otp" && !(KM_BANK_RATES.otp||{})[group]) return {rate:0, term:n, band, capped:false, na:true};/*ОТП: только группы из ИП 3059/И*/
+      if((bankId==="otp"||bankId==="vtb") && !(KM_BANK_RATES[bankId]||{})[group]) return {rate:0, term:n, band, capped:false, na:true};/*ОТП и ВТБ: только группы из ИП 3059/И (не Chery, не T+)*/
       const table=(KM_BANK_RATES[bankId]||{})[group]||(KM_BANK_RATES[bankId]||{}).t4l_t7||{};
+      if(bankId==="vtb" && !table[band]) return {rate:0, term:n, band, capped:false, na:true};/*ВТБ: строки ПВ 0–9,99% нет в ИП*/
       const row=table[band]||table[10]||table[20]||[];
       let rate=row[idx];
       let term=terms[idx];

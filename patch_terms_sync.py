@@ -582,7 +582,7 @@ def pin_a8_ultra_spec(text):
 def pin_bank_dms(text):
     """02.12.2026: ДМС банка в ₽. Все банки 30 000, включая Совкомбанк. Поле KM_BANKS.fee,
     чтобы синк канона не стёр его. KM_BANK_FEE — запас для ВТБ и банков без fee."""
-    fees = (("sber", 30000), ("sovcom", 30000), ("alfa", 30000), ("tbank", 30000), ("otp", 30000))
+    fees = (("sber", 30000), ("sovcom", 30000), ("alfa", 30000), ("tbank", 30000), ("vtb", 30000), ("otp", 30000))
     sp = span(text, "KM_BANKS")
     if sp:
         block = text[sp[0]:sp[1]]
@@ -938,44 +938,60 @@ def _brace_block(text, head):
 
 
 def pin_otp_bank(text):
-    """05.12.2026: ОТП БАНК («TENET Директ», ИП 3059/И) — 5-й банк калькулятора, ДМС 30 000, 12–96 мес.
-    Канон его не знает: синк перезаписывает KM_BANKS / KM_BANK_MONTHS / KM_BANK_RATES.
-    Пин возвращает ОТП в каждый блок, если его нет; таблицы берёт из terms-calc-data.js
-    этого репозитория. Работает и когда канон обновлён по другим банкам."""
+    """05.12.2026: ВТБ и ОТП БАНК (ИП 3059/И) — банки калькулятора, ДМС 30 000.
+    ВТБ: 12–84 мес, ставок ПВ 0–9,99% в ИП нет (kmBankRate возвращает «нет ставки»).
+    ОТП («TENET Директ»): 12–96 мес. Порядок: Сбер, Совкомбанк, Альфа, Т-Банк, ВТБ, ОТП.
+    Канон ОТП не знает, а ВТБ в KM_BANKS не держит: синк перезаписывает KM_BANKS /
+    KM_BANK_MONTHS / KM_BANK_RATES. Пин возвращает недостающее; таблицы берёт из
+    terms-calc-data.js этого репозитория. Работает и когда канон обновлён по другим банкам."""
     changed = False
     sp = span(text, "KM_BANKS")
-    if sp and '{id:"otp"' not in text[sp[0]:sp[1]]:
+    if sp:
         blk = text[sp[0]:sp[1]]
-        nb = re.sub(r"\n(\s*)\];$", r',\n\1  {id:"otp", name:"ОТП", fee:30000}\n\1];', blk, count=1)
+        nb = blk
+        if '{id:"vtb"' not in nb:
+            if '{id:"otp"' in nb:
+                nb = re.sub(r'(\n\s*)(\{id:"otp")', r'\1{id:"vtb", name:"ВТБ", fee:30000},\1\2', nb, count=1)
+            else:
+                nb = re.sub(r"\n(\s*)\];$", r',\n\1  {id:"vtb", name:"ВТБ", fee:30000}\n\1];', nb, count=1)
+        if '{id:"otp"' not in nb:
+            nb = re.sub(r"\n(\s*)\];$", r',\n\1  {id:"otp", name:"ОТП", fee:30000}\n\1];', nb, count=1)
         if nb != blk:
             text = text[:sp[0]] + nb + text[sp[1]:]
             changed = True
     sp = span(text, "KM_BANK_MONTHS")
-    if sp and "otp:[" not in text[sp[0]:sp[1]]:
+    if sp:
         blk = text[sp[0]:sp[1]]
-        nb = re.sub(r"(\n\s*)(tbank:\[)", r"\1otp:[12,24,36,48,60,72,84,96],\1\2", blk, count=1)
+        nb = blk
+        if "otp:[" not in nb:
+            nb = re.sub(r"(\n\s*)(tbank:\[)", r"\1otp:[12,24,36,48,60,72,84,96],\1\2", nb, count=1)
+        if "vtb:[" not in nb:
+            nb = re.sub(r"(\n\s*)(tbank:\[[^\]]*\])", r"\1\2,\1vtb:[12,24,36,48,60,72,84]", nb, count=1)
         if nb != blk:
             text = text[:sp[0]] + nb + text[sp[1]:]
             changed = True
     sp = span(text, "KM_BANK_RATES")
-    if sp and "\n      otp:{" not in text[sp[0]:sp[1]]:
-        try:
-            local = Path("terms-calc-data.js").read_text(encoding="utf-8")
-        except Exception as e:
-            print("terms sync: otp pin skipped:", e)
-            return text
-        ls = span(local, "KM_BANK_RATES")
-        lb = _brace_block(local[ls[0]:ls[1]], "      otp:{") if ls else None
-        if lb:
-            block = local[ls[0]:ls[1]][lb[0]:lb[1]]
-            blk = text[sp[0]:sp[1]]
-            m = re.search(r"\n      tbank:\{\n", blk)
-            if m:
-                nb = blk[:m.start() + 1] + block + blk[m.start() + 1:]
-                text = text[:sp[0]] + nb + text[sp[1]:]
-                changed = True
+    if sp:
+        need = [b for b in ("vtb", "otp") if "\n      %s:{" % b not in text[sp[0]:sp[1]]]
+        if need:
+            try:
+                local = Path("terms-calc-data.js").read_text(encoding="utf-8")
+            except Exception as e:
+                print("terms sync: vtb/otp pin skipped:", e)
+                return text
+            ls = span(local, "KM_BANK_RATES")
+            lrates = local[ls[0]:ls[1]] if ls else ""
+            for bank in need:
+                lb = _brace_block(lrates, "      %s:{" % bank)
+                sp = span(text, "KM_BANK_RATES")
+                blk = text[sp[0]:sp[1]]
+                m = re.search(r"\n      tbank:\{\n", blk)
+                if lb and m:
+                    nb = blk[:m.start() + 1] + lrates[lb[0]:lb[1]] + blk[m.start() + 1:]
+                    text = text[:sp[0]] + nb + text[sp[1]:]
+                    changed = True
     if changed:
-        print("terms sync: pin ОТП (KM_BANKS / KM_BANK_MONTHS / KM_BANK_RATES)")
+        print("terms sync: pin ВТБ / ОТП (KM_BANKS / KM_BANK_MONTHS / KM_BANK_RATES)")
     return text
 
 
