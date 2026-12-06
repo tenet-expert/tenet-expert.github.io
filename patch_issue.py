@@ -172,3 +172,11 @@ if __name__ == "__main__":
             runpy.run_path("patch_vydacha.py", run_name="__main__")
     except BaseException as e:
         print("vydacha: skipped:", e)
+    # «Что нового» / «Воронка менеджера» / «Мой бонус» (patch_opsboard.py + opsboard.js; данные — changes.json, ops-config.json, ops-appraisals.json).
+    try:
+        import runpy
+        from pathlib import Path as _P
+        if _P("patch_opsboard.py").exists():
+            runpy.run_path("patch_opsboard.py", run_name="__main__")
+    except BaseException as e:
+        print("opsboard: skipped:", e)

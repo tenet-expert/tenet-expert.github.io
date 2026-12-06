@@ -135,5 +135,21 @@ def main():
         print("manual VINs not in stock (ignored):", missing)
 
 
+def build_changes_hook():
+    """«Что нового за день»: после сборки stock.json обновляем changes.json и кладём его в индекс git.
+    Только в GitHub Actions (rebuild-stock.yml делает `git add stock.json`, а токен бота не может править
+    workflow-файлы — поэтому changes.json добавляется в индекс отсюда). Любой сбой игнорируется."""
+    import os, subprocess, sys
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    try:
+        here = Path(__file__).resolve().parent
+        subprocess.run([sys.executable, str(here / "build_changes.py")], check=True)
+        subprocess.run(["git", "add", "changes.json"], check=False)
+    except Exception as e:  # never break stock rebuild
+        print("build_changes skipped:", e)
+
+
 if __name__ == "__main__":
     main()
+    build_changes_hook()

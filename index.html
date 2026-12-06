@@ -2154,6 +2154,575 @@ function vdPrintOpen(src, d){
 }
 window.vydacha = vydacha;
 </script>
+  <script>
+/* Ops · «Что нового», «Воронка менеджера», «Мой бонус». Отдельные view news / funnel / bonus. Пороги и планы — в ops-config.json */
+var OPS_DEF = {
+  news: { staleHours: 8, windowDays: 7 },
+  funnel: { idleDays: 3, idleMaxDays: 30, idleMinStage: 3, minBase: 5, weakRatio: 0.85 },
+  bonus: {
+    managersVisible: false, metric: "issue", personalPlan: 11, personalPlanOverride: {}, teamPlan: 70,
+    tiers: [
+      { from: 0, label: "до 50% плана" },
+      { from: 50, label: "50–70,99% плана" },
+      { from: 71, label: "71–99,99% плана" },
+      { from: 100, label: "план выполнен (100%+)" }
+    ]
+  },
+  sheets: {
+    "2026-09": "1PvC2EbyeIIewE2PFPKYOI7dxZAEbGAAiwy6jtxLM5kg",
+    "2026-10": "1QJ0Wng-oItBWPDw03PKZ-hTAteaYOvUQVOm-6pautVc",
+    "2026-11": "1_QVDFtxqjB57DvB7EvoppUKX5Y9Ak9-4aKFac97ftTY",
+    "2026-12": "1RfAmjmO9yQxIgUuFqYHmZaCz4soj6JZJ7L1-UiOmDJY"
+  }
+};
+var OPS_CFG = JSON.parse(JSON.stringify(OPS_DEF));
+var OPS = { period: "cur", team: "all", who: "", newsRange: 1, months: {}, loading: {}, news: null, newsLoading: false, apr: null, cfgDone: false };
+var OPS_MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+var OPS_STAGE = { td: 4, meet: 3, visit: 3, call: 2, web: 1, none: 0 };
+var OPS_STAGE_NAME = ["—", "Интернет", "Звонок", "Визит", "Тест-драйв"];
+
+function opsEsc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(m){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]; }); }
+function opsNorm(s){ return String(s || "").trim().replace(/\s+/g, " ").replace(/ё/g, "е").replace(/Ё/g, "е").toLowerCase(); }
+function opsP2(n){ return n < 10 ? "0" + n : String(n); }
+function opsDeep(dst, src){
+  Object.keys(src || {}).forEach(function(k){
+    var v = src[k];
+    if (v && typeof v === "object" && !Array.isArray(v) && dst[k] && typeof dst[k] === "object" && !Array.isArray(dst[k])) opsDeep(dst[k], v);
+    else if (k !== "comment") dst[k] = v;
+  });
+}
+function opsLoadCfg(){
+  fetch("ops-config.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    if (j && typeof j === "object") opsDeep(OPS_CFG, j);
+    OPS.cfgDone = true;
+    try { if (typeof view !== "undefined" && (view === "hub" || view === "funnel" || view === "bonus" || view === "news")) render(); } catch (e) {}
+  }).catch(function(){ OPS.cfgDone = true; });
+}
+/* Бета-разделы этапа 1 видят только Леонтьев и Спицын — проверка по фамилии вошедшего (не isRop(): туда входит код РОП).
+   Это скрытие только в интерфейсе: репозиторий и сайт публичные, чувствительных данных в них нет. */
+function canSeeBeta(){
+  try {
+    if (!state || !state.authed || !state.surname) return false;
+    var blob = opsNorm((state.surname || "") + " " + (state.display || ""));
+    return blob.indexOf("леонтьев") >= 0 || blob.indexOf("спицын") >= 0;
+  } catch (e) { return false; }
+}
+function opsBonusVisible(){ return canSeeBeta(); }
+function opsNoAccess(title, sub){
+  return "<div class=\"ops\">" + opsHead(title, sub) + "<div class=\"card ops-card\"><p>Раздел пока недоступен.</p></div></div>";
+}
+function opsMe(){
+  try {
+    var s = (state.display || state.surname || "");
+    return opsNorm(String(s).split(/\s+/)[0]);
+  } catch (e) { return ""; }
+}
+function opsRoster(){
+  var a = [];
+  try { a = (typeof BOARD_TEAM_TENET !== "undefined" ? BOARD_TEAM_TENET : []).concat(typeof BOARD_TEAM_PLUS !== "undefined" ? BOARD_TEAM_PLUS : []); } catch (e) {}
+  return a;
+}
+function opsTeamNames(team){
+  try {
+    if (team === "tenet" && typeof BOARD_TEAM_TENET !== "undefined") return BOARD_TEAM_TENET;
+    if (team === "plus" && typeof BOARD_TEAM_PLUS !== "undefined") return BOARD_TEAM_PLUS;
+  } catch (e) {}
+  return opsRoster();
+}
+
+/* ---------- время (Самара UTC+4) ---------- */
+function opsSam(ms){ return new Date(ms + 4 * 3600000); }
+function opsFmtSam(ms, withDate){
+  var d = opsSam(ms);
+  return (withDate === false ? "" : opsP2(d.getUTCDate()) + "." + opsP2(d.getUTCMonth() + 1) + " ") + opsP2(d.getUTCHours()) + ":" + opsP2(d.getUTCMinutes());
+}
+function opsParseMsk(s){
+  var m = /^(\d{2})\.(\d{2})\.(\d{4})\s+(\d{1,2}):(\d{2})/.exec(String(s || ""));
+  if (!m) return 0;
+  return Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4] - 3, +m[5]);
+}
+function opsAgo(ms){
+  var m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+  if (m < 2) return "только что";
+  if (m < 60) return m + " мин назад";
+  var h = Math.floor(m / 60);
+  if (h < 48) return h + " ч " + (m % 60 ? (m % 60) + " мин " : "") + "назад";
+  return Math.floor(h / 24) + " дн. назад";
+}
+
+/* ---------- CSS ---------- */
+function opsSvg(sym, a, b){
+  var s = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='" + a + "'/><stop offset='1' stop-color='" + b + "'/></linearGradient></defs><rect width='160' height='100' fill='url(#g)'/><text x='80' y='64' text-anchor='middle' font-family='Arial' font-weight='800' font-size='46' fill='%23ffffff' fill-opacity='.9'>" + sym + "</text></svg>";
+  return "url(\"data:image/svg+xml;utf8," + s.replace(/#/g, "%23") + "\")";
+}
+function opsEnsureCss(){
+  if (document.getElementById("opsCss")) return;
+  var css = [
+    ".hub-card[data-go=\"news\"]::before{background-image:" + opsSvg("NEW", "#1f2937", "#c81e2b") + ";background-size:cover}",
+    ".hub-card[data-go=\"funnel\"]::before{background-image:" + opsSvg("▼", "#1c1a17", "#8a6d3b") + ";background-size:cover}",
+    ".hub-card[data-go=\"bonus\"]::before{background-image:" + opsSvg("★", "#3b3a36", "#c8a24a") + ";background-size:cover}",
+    ".ops{max-width:980px;margin:0 auto}",
+    ".ops-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}",
+    ".ops-note{margin:6px 0;color:var(--muted);font-size:13px}",
+    ".ops-card{margin-top:12px}",
+    ".ops-card h2{margin:0 0 8px;font-size:17px}",
+    ".ops-badge{display:block;margin-top:4px;font-size:11px;font-weight:700;color:#1f7a4d}",
+    ".ops-badge.warn{color:#b45309}",
+    ".ops-fresh{display:inline-block;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;background:#e8f6ee;color:#1f7a4d}",
+    ".ops-fresh.warn{background:#fff3dc;color:#b45309}",
+    ".ops-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}",
+    ".ops-tile{border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--surface)}",
+    ".ops-tile span{display:block;font-size:12px;color:var(--muted);font-weight:600}",
+    ".ops-tile b{font-size:24px}",
+    ".ops-ev{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #f1e8da}",
+    ".ops-ev:first-of-type{border-top:0}",
+    ".ops-dot{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;background:#8a8678}",
+    ".ops-dot.new{background:#1f7a4d}.ops-dot.gone{background:#6b7280}.ops-dot.res{background:#c81e2b}.ops-dot.unres{background:#b45309}.ops-dot.price{background:#2563eb}",
+    ".ops-ev b{display:block;font-size:14px}",
+    ".ops-ev small{color:var(--muted);font-size:12px}",
+    ".ops-day{margin:14px 0 2px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}",
+    ".ops-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}",
+    ".ops-table{border-collapse:collapse;width:100%;font-size:13px;min-width:760px}",
+    ".ops-table th,.ops-table td{padding:7px 8px;border-bottom:1px solid #f1e8da;text-align:right;white-space:nowrap}",
+    ".ops-table th:first-child,.ops-table td:first-child{text-align:left}",
+    ".ops-table th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}",
+    ".ops-table tr.ops-row{cursor:pointer}",
+    ".ops-table tr.ops-row.on td{background:#fbf3df}",
+    ".ops-table tr.ops-tot td{font-weight:800;background:#f7f2e6}",
+    ".ops-bad{background:#fdecee;color:#9f1239;font-weight:800}",
+    ".ops-good{background:#e8f6ee;color:#166534;font-weight:700}",
+    ".ops-weak{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fdecee;color:#9f1239;font-weight:700;font-size:14px}",
+    ".ops-weak.ok{background:#e8f6ee;color:#166534}",
+    ".ops-conv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}",
+    ".ops-conv div{border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted)}",
+    ".ops-conv div b{display:block;font-size:20px;color:var(--fg)}",
+    ".ops-conv div.ops-bad b{color:#9f1239}.ops-conv div.ops-good b{color:#166534}",
+    ".ops-idle td{text-align:left!important;white-space:normal!important}",
+    ".ops-idle{min-width:460px!important}",
+    ".ops-prog{height:10px;border-radius:99px;background:#eee7d8;overflow:hidden;margin:8px 0}",
+    ".ops-prog i{display:block;height:100%;background:#c8a24a}",
+    ".ops-hide{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#fff3dc;color:#8a4b08;font-size:13px;font-weight:700}",
+    ".ops-tiers{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}",
+    ".ops-tier{border:1px solid var(--border);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;color:var(--muted)}",
+    ".ops-tier.on{background:#1c1a17;color:#fff;border-color:#1c1a17}"
+  ].join("\n");
+  var st = document.createElement("style");
+  st.id = "opsCss";
+  st.textContent = css;
+  document.head.appendChild(st);
+}
+opsEnsureCss();
+
+/* ---------- общий каркас ---------- */
+function opsHead(title, sub){
+  return (typeof banner === "function" ? banner(title, sub, "TENET") : "<h1>" + opsEsc(title) + "</h1>");
+}
+function opsChip(attr, val, label, on){
+  return "<button type=\"button\" class=\"chip" + (on ? " on" : "") + "\" data-ops-" + attr + "=\"" + opsEsc(val) + "\">" + opsEsc(label) + "</button>";
+}
+function opsAuthGuard(){
+  try { if (needAuth() && typeof login === "function") return login(); } catch (e) {}
+  return null;
+}
+
+/* ========== 1. ЧТО НОВОГО ========== */
+function opsLoadNews(force){
+  if (OPS.news && !force && Date.now() - OPS.news.at < 120000) return Promise.resolve(OPS.news);
+  if (OPS.newsLoading) return OPS.newsLoading;
+  var t = Date.now();
+  var get = function(u){ return fetch(u + "?t=" + t, { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); };
+  OPS.newsLoading = Promise.all([get("changes.json"), get("stock.json")]).then(function(a){
+    var ch = a[0], st = a[1];
+    var updStr = (st && st.updated) || (ch && ch.stock_updated) || "";
+    OPS.news = { at: Date.now(), events: (ch && ch.events) || [], hasFile: !!ch, updStr: updStr, updMs: opsParseMsk(updStr), carsN: st && st.cars ? st.cars.length : 0 };
+    OPS.newsLoading = false;
+    return OPS.news;
+  });
+  return OPS.newsLoading;
+}
+function opsFresh(n){
+  if (!n || !n.updMs) return { cls: "warn", text: "Время обновления склада неизвестно" };
+  var age = (Date.now() - n.updMs) / 3600000;
+  var h = opsSam(Date.now()).getUTCHours();
+  var stale = age > OPS_CFG.news.staleHours && h >= 8 && h < 21;
+  return { cls: stale ? "warn" : "", text: "Склад обновлён " + opsFmtSam(n.updMs) + " (Самара) · " + opsAgo(n.updMs) + (stale ? " — данные могли устареть" : "") };
+}
+var OPS_EV = {
+  new_in: ["new", "+", "Новые"], new_way: ["new", "→", "Новые"], arrived: ["new", "✓", "Новые"],
+  gone: ["gone", "–", "Ушли"], reserved: ["res", "Б", "Бронь"], unreserved: ["unres", "↺", "Бронь снята"], price: ["price", "₽", "Цена"]
+};
+function opsViewNews(){
+  var g = opsAuthGuard(); if (g) return g;
+  if (!canSeeBeta()) return opsNoAccess("Что нового за день", "TENET · Склад");
+  opsEnsureCss();
+  if (!OPS.news) { opsLoadNews().then(function(){ if (view === "news") render(); }); }
+  var n = OPS.news;
+  var body;
+  if (!n) body = "<p class=\"ops-note\">Загружаю изменения склада…</p>";
+  else {
+    var fr = opsFresh(n);
+    var range = OPS.newsRange;
+    var from = Date.now() - range * 86400000;
+    var evs = n.events.filter(function(e){ var t = Date.parse(e.ts); return t && t >= from; });
+    var cnt = { "Новые": 0, "Ушли": 0, "Бронь": 0, "Бронь снята": 0, "Цена": 0 };
+    evs.forEach(function(e){ var m = OPS_EV[e.type]; if (m) cnt[m[2]]++; });
+    var tiles = Object.keys(cnt).map(function(k){ return "<div class=\"ops-tile\"><span>" + k + "</span><b>" + cnt[k] + "</b></div>"; }).join("");
+    var list = "", lastDay = "";
+    evs.forEach(function(e){
+      var t = Date.parse(e.ts), d = opsSam(t);
+      var day = opsP2(d.getUTCDate()) + "." + opsP2(d.getUTCMonth() + 1);
+      var today = opsSam(Date.now()), yest = opsSam(Date.now() - 86400000);
+      var label = day === opsP2(today.getUTCDate()) + "." + opsP2(today.getUTCMonth() + 1) ? "Сегодня, " + day : (day === opsP2(yest.getUTCDate()) + "." + opsP2(yest.getUTCMonth() + 1) ? "Вчера, " + day : day);
+      if (label !== lastDay) { list += "<div class=\"ops-day\">" + opsEsc(label) + "</div>"; lastDay = label; }
+      var m = OPS_EV[e.type] || ["", "•", ""];
+      var extra = [e.color, e.vin ? "VIN …" + String(e.vin).slice(-6) : ""].filter(Boolean).join(" · ");
+      list += "<div class=\"ops-ev\"><span class=\"ops-dot " + m[0] + "\">" + m[1] + "</span><div><b>" + opsEsc(e.text) + "</b><small>" + opsEsc(extra) + " · данные " + opsFmtSam(t, false) + " (Самара)</small></div></div>";
+    });
+    if (!list) list = "<p class=\"ops-note\">" + (n.hasFile ? "За выбранный период изменений склада нет." : "Файл changes.json пока не опубликован — появится после ближайшего обновления склада.") + "</p>";
+    body = "<div class=\"ops-bar\"><span class=\"ops-fresh " + fr.cls + "\">" + opsEsc(fr.text) + "</span></div>" +
+      "<div class=\"ops-bar\">" + [[1, "Сутки"], [3, "3 дня"], [OPS_CFG.news.windowDays, "Неделя"]].map(function(x){ return opsChip("range", x[0], x[1], range === x[0]); }).join("") + "</div>" +
+      "<div class=\"ops-tiles\">" + tiles + "</div>" +
+      "<div class=\"card ops-card\"><h2>Что изменилось на складе</h2>" + list +
+      "<p class=\"ops-note\">Сравниваются соседние версии склада; время — Самара. Всего авто на складе: " + n.carsN + ".</p>" +
+      "<button type=\"button\" class=\"btn ivory\" data-go=\"stock\">Открыть склад</button></div>";
+  }
+  return "<div class=\"ops\">" + opsHead("Что нового за день", "TENET · Склад") + body + "</div>";
+}
+/* бейдж свежести данных на карточке кабинета */
+function opsDecorateHub(){
+  var c = canSeeBeta() ? document.querySelector(".hub-card[data-go=\"news\"] .txt") : null;
+  if (!c || c.querySelector(".ops-badge")) return;
+  var mark = document.createElement("span");
+  mark.className = "ops-badge";
+  mark.textContent = "…";
+  c.appendChild(mark);
+  opsLoadNews().then(function(n){
+    var fr = opsFresh(n);
+    var day = (n.events || []).filter(function(e){ return Date.parse(e.ts) >= Date.now() - 86400000; }).length;
+    mark.className = "ops-badge" + (fr.cls ? " " + fr.cls : "");
+    mark.textContent = (n.updMs ? "обновлено " + opsFmtSam(n.updMs) + " · " : "") + "за сутки: " + day;
+  });
+}
+function opsWatchHub(){
+  var app = document.getElementById("app");
+  if (!app || app.__opsObs || typeof MutationObserver === "undefined") return;
+  app.__opsObs = new MutationObserver(function(){ opsDecorateHub(); });
+  app.__opsObs.observe(app, { childList: true, subtree: false });
+  opsDecorateHub();
+}
+
+/* ========== 2. ВОРОНКА МЕНЕДЖЕРА ========== */
+function opsMonthKey(d){ return d.getFullYear() + "-" + opsP2(d.getMonth() + 1); }
+function opsPeriodKey(){
+  var n = new Date();
+  if (OPS.period === "prev") n = new Date(n.getFullYear(), n.getMonth() - 1, 1);
+  return opsMonthKey(n);
+}
+function opsPeriodTitle(key){ return OPS_MONTHS[+key.slice(5) - 1] + " " + key.slice(0, 4); }
+function opsTabs(key){
+  var y = +key.slice(0, 4), m = +key.slice(5), now = new Date();
+  var last = new Date(y, m, 0).getDate();
+  if (y > now.getFullYear() || (y === now.getFullYear() && m > now.getMonth() + 1)) last = 0;
+  else if (y === now.getFullYear() && m === now.getMonth() + 1) last = now.getDate();
+  var out = [];
+  for (var d = 1; d <= last; d++) out.push(opsP2(d) + "." + opsP2(m));
+  return out;
+}
+function opsFetch(fileId, sheet){
+  return new Promise(function(resolve){
+    var cb = "opsCb_" + String(fileId).slice(0, 5).replace(/\W/g, "_") + "_" + sheet.replace(/\W/g, "_");
+    var s = document.createElement("script");
+    var timer = setTimeout(function(){ cleanup(); resolve(null); }, 15000);
+    function cleanup(){ clearTimeout(timer); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
+    window[cb] = function(res){ cleanup(); resolve(res || null); };
+    s.onerror = function(){ cleanup(); resolve(null); };
+    s.src = "https://docs.google.com/spreadsheets/d/" + fileId + "/gviz/tq?tqx=out:json;responseHandler:" + cb + "&sheet=" + encodeURIComponent(sheet) + "&t=" + Date.now();
+    document.head.appendChild(s);
+  });
+}
+function opsCleanName(s){
+  /* в имени клиента иногда набран телефон — никогда не показываем цифры */
+  var x = String(s || "").replace(/(№\s*)?тел\.?:?/gi, " ").replace(/\+?\d[\d\s()\-.]{3,}\d/g, " ").replace(/\d+/g, " ").replace(/[,;:]+\s*$/g, "").replace(/\s+/g, " ").trim();
+  return x || "Без имени";
+}
+function opsHash(s){ var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+function opsCell(c, i){ var x = (c && c[i]) || {}; if (x.f != null && x.f !== "") return String(x.f); return x.v == null ? "" : String(x.v); }
+function opsFlag(c, i){ var x = (c && c[i]) || {}; return (x.v === 1 || x.v === "1") ? 1 : 0; }
+function opsRows(res, tab, year){
+  var rows = ((res || {}).table || {}).rows || [], out = [], seen = {};
+  var pref = tab + "." + year;
+  rows.forEach(function(row){
+    var c = row && row.c || [];
+    var when = opsCell(c, 0);
+    if (when.indexOf(pref) !== 0) return; // чужой лист (gviz подставляет первый лист, если вкладки нет)
+    var who = String(opsCell(c, 3)).trim().split(/\s+/)[0];
+    if (!who) return;
+    var ph = String(opsCell(c, 2)).replace(/\D/g, "").slice(-10);
+    var client = String(opsCell(c, 1)).trim();
+    var r = {
+      d: when.slice(0, 10), t: when.slice(11, 16), who: who, client: client, pk: ph.length >= 7 ? opsHash(ph) : "",
+      model: String(opsCell(c, 4)).trim(),
+      visit: opsFlag(c, 5), call: opsFlag(c, 6), web: opsFlag(c, 7), meet: opsFlag(c, 8), service: opsFlag(c, 9),
+      td: opsFlag(c, 10), contract: opsFlag(c, 11), issue: opsFlag(c, 12), note: String(opsCell(c, 13)).trim()
+    };
+    var k = when + "|" + r.pk + "|" + client + "|" + who;
+    if (seen[k]) return; seen[k] = 1;
+    out.push(r);
+  });
+  return out;
+}
+function opsLoadMonth(key){
+  var cur = key === opsMonthKey(new Date());
+  var m = OPS.months[key];
+  if (m && (!cur || Date.now() - m.at < 180000)) return Promise.resolve(m);
+  if (OPS.loading[key]) return OPS.loading[key];
+  var id = (OPS_CFG.sheets || {})[key];
+  if (!id) { OPS.months[key] = { at: Date.now(), rows: [], missing: true }; return Promise.resolve(OPS.months[key]); }
+  if (!cur) {
+    try {
+      var c = JSON.parse(localStorage.getItem("tenet-ops-m1-" + key) || "null");
+      if (c && Date.now() - c.at < 86400000 && c.rows) { OPS.months[key] = c; return Promise.resolve(c); }
+    } catch (e) {}
+  }
+  var tabs = opsTabs(key), year = key.slice(0, 4), all = [], okN = 0;
+  OPS.loading[key] = (function step(i){
+    if (i >= tabs.length) return Promise.resolve();
+    return Promise.all(tabs.slice(i, i + 6).map(function(tb){
+      return opsFetch(id, tb).then(function(res){ if (res) okN++; return opsRows(res, tb, year); });
+    })).then(function(parts){ parts.forEach(function(p){ all = all.concat(p); }); return step(i + 6); });
+  })(0).then(function(){
+    var rec = { at: Date.now(), rows: all, fail: tabs.length > 0 && okN === 0 };
+    OPS.months[key] = rec; delete OPS.loading[key];
+    if (!cur && !rec.fail) { try { localStorage.setItem("tenet-ops-m1-" + key, JSON.stringify(rec)); } catch (e) {} }
+    return rec;
+  });
+  return OPS.loading[key];
+}
+function opsLoadApr(){
+  if (OPS.apr !== null) return;
+  OPS.apr = false;
+  fetch("ops-appraisals.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    OPS.apr = j || { months: {} };
+    if (view === "funnel") render();
+  }).catch(function(){ OPS.apr = { months: {} }; });
+}
+function opsAgg(rows){
+  var by = {};
+  rows.forEach(function(r){
+    var k = opsNorm(r.who);
+    var p = by[k] || (by[k] = { name: r.who, key: k, traffic: 0, vis: 0, td: 0, contract: 0, issue: 0 });
+    if (r.visit || r.call || r.web) p.traffic++;
+    p.vis += r.visit + r.meet; p.td += r.td; p.contract += r.contract; p.issue += r.issue;
+  });
+  return by;
+}
+function opsZero(name){ return { name: name, key: opsNorm(name), traffic: 0, vis: 0, td: 0, contract: 0, issue: 0 }; }
+var OPS_LINKS = [["Трафик → Визит", "traffic", "vis", "Т→В"], ["Визит → ТД", "vis", "td", "В→ТД"], ["ТД → Контракт", "td", "contract", "ТД→К"], ["Контракт → Выдача", "contract", "issue", "К→Выд"]];
+function opsConv(p, l){ return p[l[1]] ? p[l[2]] / p[l[1]] : null; }
+function opsPct(v){ if (v == null) return "–"; var x = Math.round(v * 100); return x + "%"; }
+function opsWeak(p, dept){
+  var best = null;
+  OPS_LINKS.forEach(function(l){
+    if (p[l[1]] < OPS_CFG.funnel.minBase) return;
+    var a = opsConv(p, l), b = opsConv(dept, l);
+    if (a == null || !b) return;
+    var r = a / b;
+    if (r < OPS_CFG.funnel.weakRatio && (!best || r < best.r)) best = { r: r, l: l, a: a, b: b };
+  });
+  return best;
+}
+function opsCls(p, dept, l){
+  if (p[l[1]] < OPS_CFG.funnel.minBase) return "";
+  var a = opsConv(p, l), b = opsConv(dept, l);
+  if (a == null || !b) return "";
+  var r = a / b;
+  return r < OPS_CFG.funnel.weakRatio ? "ops-bad" : (r >= 1.15 ? "ops-good" : "");
+}
+/* клиенты «Без движения»: по всем загруженным месяцам, без номеров телефонов */
+function opsIdle(){
+  var rows = [], now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  Object.keys(OPS.months).forEach(function(k){ rows = rows.concat((OPS.months[k] || {}).rows || []); });
+  var by = {};
+  rows.forEach(function(r){
+    var id = r.pk || opsNorm(r.client);
+    if (!id) return;
+    var k = opsNorm(r.who) + "|" + id;
+    var g = by[k] || (by[k] = { who: r.who, wk: opsNorm(r.who), client: r.client, model: "", last: 0, stage: 0, contract: 0, allService: true, note: "" });
+    var m = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(r.d);
+    var ts = m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : 0;
+    if (ts >= g.last) { g.last = ts; if (r.model) g.model = r.model; if (r.note) g.note = r.note; if (r.client) g.client = r.client; }
+    if (r.contract || r.issue) g.contract = 1;
+    if (!r.service) g.allService = false;
+    var st = r.td ? 4 : (r.visit || r.meet ? 3 : (r.call ? 2 : (r.web ? 1 : 0)));
+    if (st > g.stage) g.stage = st;
+  });
+  var out = [];
+  Object.keys(by).forEach(function(k){
+    var g = by[k];
+    if (g.contract || g.allService || !g.last || g.stage < (OPS_CFG.funnel.idleMinStage || 0)) return;
+    var days = Math.round((t0 - g.last) / 86400000);
+    if (days < OPS_CFG.funnel.idleDays || days > OPS_CFG.funnel.idleMaxDays) return;
+    g.days = days; out.push(g);
+  });
+  out.sort(function(a, b){ return b.stage - a.stage || a.days - b.days; });
+  return out;
+}
+function opsIdleTable(list, limit){
+  if (!list.length) return "<p class=\"ops-note\">Клиентов без движения (" + OPS_CFG.funnel.idleDays + "+ дн.) нет.</p>";
+  var rows = list.slice(0, limit).map(function(g){
+    return "<tr><td>" + opsEsc(opsCleanName(g.client)) + "</td><td>" + opsEsc(g.model || "–") + "</td><td>" + OPS_STAGE_NAME[g.stage] + "</td><td>" + g.days + " дн.</td><td>" + opsEsc(g.note || "") + "</td></tr>";
+  }).join("");
+  return "<div class=\"ops-wrap\"><table class=\"ops-table ops-idle\"><thead><tr><th>Клиент</th><th>Интерес</th><th>Дошёл до</th><th>Без движения</th><th>Источник</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+    (list.length > limit ? "<p class=\"ops-note\">И ещё " + (list.length - limit) + " клиентов.</p>" : "");
+}
+function opsDetail(p, dept, key, idle, apr){
+  var a = apr && apr.months && apr.months[key] ? apr.months[key][p.name] : null;
+  var tiles = [["Трафик", p.traffic], ["Визит", p.vis], ["ТД", p.td], ["Оценка", a == null ? "–" : a], ["Контракт", p.contract], ["Выдача", p.issue]]
+    .map(function(x){ return "<div class=\"ops-tile\"><span>" + x[0] + "</span><b>" + x[1] + "</b></div>"; }).join("");
+  var conv = OPS_LINKS.map(function(l){
+    return "<div class=\"" + opsCls(p, dept, l) + "\">" + l[0] + "<b>" + opsPct(opsConv(p, l)) + "</b>отдел: " + opsPct(opsConv(dept, l)) + "</div>";
+  }).join("");
+  var w = opsWeak(p, dept);
+  var weak = w ? "<p class=\"ops-weak\">Слабое звено: " + w.l[0] + " — " + opsPct(w.a) + " против " + opsPct(w.b) + " по отделу.</p>"
+    : "<p class=\"ops-weak ok\">" + (p.traffic < OPS_CFG.funnel.minBase ? "Данных пока мало для вывода о слабом звене." : "Ниже отдела ни одно звено не проседает.") + "</p>";
+  var mine = idle.filter(function(g){ return g.wk === p.key; });
+  return "<section class=\"card ops-card\"><h2>" + opsEsc(p.name) + " · " + opsPeriodTitle(key) + "</h2><div class=\"ops-tiles\">" + tiles + "</div><div class=\"ops-conv\">" + conv + "</div>" + weak + "</section>" +
+    "<section class=\"card ops-card\"><h2>Без движения: " + mine.length + "</h2><p class=\"ops-note\">Клиенты без контракта (дошли минимум до «" + OPS_STAGE_NAME[OPS_CFG.funnel.idleMinStage || 0] + "»), по которым " + OPS_CFG.funnel.idleDays + "+ дн. нет новых действий (глубина — " + OPS_CFG.funnel.idleMaxDays + " дн.). Номера телефонов не показываются.</p>" + opsIdleTable(mine, 40) + "</section>";
+}
+function opsViewFunnel(){
+  var g = opsAuthGuard(); if (g) return g;
+  if (!canSeeBeta()) return opsNoAccess("Воронка менеджера", "TENET · Продажи");
+  opsEnsureCss();
+  opsLoadApr();
+  var key = opsPeriodKey(), curKey = opsMonthKey(new Date());
+  var prevD = new Date(); prevD.setDate(1); prevD.setMonth(prevD.getMonth() - 1);
+  var prevKey = opsMonthKey(prevD);
+  var need = [key]; if (need.indexOf(curKey) < 0) need.push(curKey); if (need.indexOf(prevKey) < 0) need.push(prevKey);
+  var pending = need.filter(function(k){ var m = OPS.months[k]; return !m || (k === curKey && Date.now() - m.at >= 180000); });
+  if (pending.length) {
+    Promise.all(need.map(opsLoadMonth)).then(function(){ if (view === "funnel") render(); });
+  }
+  var head = opsHead("Воронка менеджера", "TENET · Продажи");
+  var bar = "<div class=\"ops-bar\">" + opsChip("period", "cur", "Этот месяц · " + OPS_MONTHS[+curKey.slice(5) - 1], OPS.period === "cur") + opsChip("period", "prev", "Прошлый · " + OPS_MONTHS[+prevKey.slice(5) - 1], OPS.period === "prev") + "</div>";
+  var m = OPS.months[key];
+  if (!m) return "<div class=\"ops\">" + head + bar + "<p class=\"ops-note\">Загружаю таблицы трафика…</p></div>";
+  if (m.missing || m.fail) return "<div class=\"ops\">" + head + bar + "<div class=\"card ops-card\"><p>Не удалось получить таблицу трафика за " + opsPeriodTitle(key) + ". Проверьте интернет и повторите позже.</p></div></div>";
+  var by = opsAgg(m.rows), roster = opsRoster();
+  var deptNames = roster.map(opsNorm);
+  var dept = opsZero("Отдел");
+  Object.keys(by).forEach(function(k){ if (!deptNames.length || deptNames.indexOf(k) >= 0) ["traffic", "vis", "td", "contract", "issue"].forEach(function(f){ dept[f] += by[k][f]; }); });
+  var idle = opsIdle();
+  var apr = OPS.apr && OPS.apr.months ? OPS.apr : null;
+  var aprNote = apr ? "Оценки CM.Expert — снимок " + opsEsc(OPS.apr.updated || "") + "." : "";
+  var me = opsMe(), rop = canSeeBeta();
+  var body = "";
+  if (!rop) {
+    var mine = by[me] || (deptNames.indexOf(me) >= 0 ? opsZero(me) : null);
+    if (!mine) body = "<div class=\"card ops-card\"><p>За " + opsPeriodTitle(key) + " в таблицах трафика нет строк на вашу фамилию.</p></div>";
+    else {
+      if (!mine.name || mine.name === me) mine.name = (state.display || me).split(/\s+/)[0];
+      body = opsDetail(mine, dept, key, idle, apr);
+    }
+  } else {
+    var teamBar = "<div class=\"ops-bar\">" + opsChip("team", "all", "Весь отдел", OPS.team === "all") + opsChip("team", "tenet", "TENET", OPS.team === "tenet") + opsChip("team", "plus", "TENET+", OPS.team === "plus") + "</div>";
+    var names = opsTeamNames(OPS.team);
+    var head2 = "<tr><th>Менеджер</th><th>Трафик</th><th>Визит</th><th>ТД</th><th>Оценки</th><th>Контр.</th><th>Выдача</th>" + OPS_LINKS.map(function(l){ return "<th>" + l[3] + "</th>"; }).join("") + "<th>Без движ.</th><th>Слабое звено</th></tr>";
+    var trs = names.map(function(n){
+      var p = by[opsNorm(n)] || opsZero(n); p.name = n;
+      var a = apr && apr.months[key] ? apr.months[key][n] : null;
+      var w = opsWeak(p, dept);
+      var ic = idle.filter(function(x){ return x.wk === p.key; });
+      return "<tr class=\"ops-row" + (OPS.who === p.key ? " on" : "") + "\" data-ops-who=\"" + opsEsc(p.key) + "\"><td>" + opsEsc(n) + "</td><td>" + p.traffic + "</td><td>" + p.vis + "</td><td>" + p.td + "</td><td>" + (a == null ? "–" : a) + "</td><td>" + p.contract + "</td><td>" + p.issue + "</td>" +
+        OPS_LINKS.map(function(l){ return "<td class=\"" + opsCls(p, dept, l) + "\">" + opsPct(opsConv(p, l)) + "</td>"; }).join("") +
+        "<td>" + ic.length + "</td><td>" + (w ? opsEsc(w.l[3]) : "–") + "</td></tr>";
+    }).join("");
+    var tot = "<tr class=\"ops-tot\"><td>Отдел</td><td>" + dept.traffic + "</td><td>" + dept.vis + "</td><td>" + dept.td + "</td><td></td><td>" + dept.contract + "</td><td>" + dept.issue + "</td>" + OPS_LINKS.map(function(l){ return "<td>" + opsPct(opsConv(dept, l)) + "</td>"; }).join("") + "<td>" + idle.length + "</td><td></td></tr>";
+    body = "<section class=\"card ops-card\"><h2>Все менеджеры · " + opsPeriodTitle(key) + "</h2>" + teamBar +
+      "<div class=\"ops-wrap\"><table class=\"ops-table\"><thead>" + head2 + "</thead><tbody>" + trs + tot + "</tbody></table></div>" +
+      "<p class=\"ops-note\">Красным — звено ниже отдела (порог " + Math.round(OPS_CFG.funnel.weakRatio * 100) + "% от конверсии отдела, база от " + OPS_CFG.funnel.minBase + "). Нажмите на менеджера — откроется его воронка и список «Без движения». " + aprNote + "</p></section>";
+    var sel = OPS.who ? (by[OPS.who] || opsZero(OPS.who)) : null;
+    if (sel) { var nm = names.filter(function(n){ return opsNorm(n) === OPS.who; })[0]; if (nm) sel.name = nm; body += opsDetail(sel, dept, key, idle, apr); }
+  }
+  var loaded = "<p class=\"ops-note\">Источник: Google-таблица ежедневного трафика. Загружено " + opsFmtSam(m.at) + " (Самара). Конверсии считаются по суммам за период, как в Leaderboard." + (OPS.months[prevKey] ? "" : " Прошлый месяц догружается…") + "</p>";
+  return "<div class=\"ops\">" + head + bar + body + loaded + "</div>";
+}
+
+/* ========== 3. МОЙ БОНУС (ступени без сумм) ========== */
+function opsTierOf(pct){
+  var t = OPS_CFG.bonus.tiers, idx = 0;
+  for (var i = 0; i < t.length; i++) if (pct + 1e-9 >= t[i].from) idx = i;
+  return idx;
+}
+function opsNeed(plan, n, fromPct){
+  var k = Math.ceil(plan * fromPct / 100 - 1e-9);
+  return Math.max(0, k - n);
+}
+function opsBonusCard(name, n, plan){
+  var t = OPS_CFG.bonus.tiers, pct = plan ? n * 100 / plan : 0, idx = opsTierOf(pct);
+  var next = t[idx + 1];
+  var msg = next ? "До ступени «" + opsEsc(next.label) + "» нужно ещё <b>" + opsNeed(plan, n, next.from) + "</b> (всего " + Math.ceil(plan * next.from / 100 - 1e-9) + ")." : "Верхняя ступень по личному плану достигнута.";
+  var tiers = t.map(function(x, i){ return "<span class=\"ops-tier" + (i === idx ? " on" : "") + "\">" + opsEsc(x.label) + "</span>"; }).join("");
+  return "<div class=\"ops-tiles\"><div class=\"ops-tile\"><span>Выдачи</span><b>" + n + "</b></div><div class=\"ops-tile\"><span>Личный план</span><b>" + plan + "</b></div><div class=\"ops-tile\"><span>Выполнение</span><b>" + Math.round(pct) + "%</b></div></div>" +
+    "<div class=\"ops-prog\"><i style=\"width:" + Math.min(100, Math.round(pct)) + "%\"></i></div><div class=\"ops-tiers\">" + tiers + "</div><p>" + msg + "</p>";
+}
+function opsViewBonus(){
+  var g = opsAuthGuard(); if (g) return g;
+  if (!canSeeBeta()) return opsNoAccess("Мой бонус", "TENET · Ступени");
+  opsEnsureCss();
+  var head = opsHead("Мой бонус", "TENET · Ступени");
+  if (!opsBonusVisible()) return "<div class=\"ops\">" + head + "<div class=\"card ops-card\"><p>Раздел пока доступен только руководителю.</p></div></div>";
+  var key = opsMonthKey(new Date()), cur = key;
+  if (OPS.period === "prev") { var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); key = opsMonthKey(d); }
+  var m = OPS.months[key];
+  if (!m) { opsLoadMonth(key).then(function(){ if (view === "bonus") render(); }); }
+  var bar = "<div class=\"ops-bar\">" + opsChip("period", "cur", "Этот месяц", OPS.period === "cur") + opsChip("period", "prev", "Прошлый месяц", OPS.period === "prev") + "</div>";
+  var rop = canSeeBeta();
+  var warn = rop ? "<p class=\"ops-hide\">Раздел скрыт от менеджеров: ступени и планы ждут подтверждения. Видят только Леонтьев и Спицын (проверка canSeeBeta() в opsboard.js).</p>" : "";
+  if (!m) return "<div class=\"ops\">" + head + warn + bar + "<p class=\"ops-note\">Загружаю таблицы трафика…</p></div>";
+  if (m.missing || m.fail) return "<div class=\"ops\">" + head + warn + bar + "<div class=\"card ops-card\"><p>Не удалось получить таблицу трафика.</p></div></div>";
+  var metric = OPS_CFG.bonus.metric === "contract" ? "contract" : "issue";
+  var mName = metric === "contract" ? "контракты" : "выдачи";
+  var by = opsAgg(m.rows), roster = opsRoster();
+  var planOf = function(n){ var o = OPS_CFG.bonus.personalPlanOverride || {}; return +(o[n] != null ? o[n] : OPS_CFG.bonus.personalPlan) || 0; };
+  var teamN = 0; roster.forEach(function(n){ var p = by[opsNorm(n)]; if (p) teamN += p[metric]; });
+  var tp = OPS_CFG.bonus.teamPlan, tpct = tp ? Math.round(teamN * 100 / tp) : 0;
+  var team = "<section class=\"card ops-card\"><h2>План отдела · " + opsPeriodTitle(key) + "</h2><div class=\"ops-tiles\"><div class=\"ops-tile\"><span>" + mName + " отдела</span><b>" + teamN + " / " + tp + "</b></div><div class=\"ops-tile\"><span>Выполнение</span><b>" + tpct + "%</b></div><div class=\"ops-tile\"><span>До 100% плана</span><b>" + Math.max(0, tp - teamN) + "</b></div></div></section>";
+  var body;
+  if (!rop) {
+    var me = opsMe();
+    if (roster.map(opsNorm).indexOf(me) < 0) body = "<div class=\"card ops-card\"><p>Для вашей роли личный план не задан.</p></div>";
+    else {
+      var p = by[me] || opsZero(me);
+      body = "<section class=\"card ops-card\"><h2>Моя ступень</h2>" + opsBonusCard(me, p[metric], planOf((state.display || me).split(/\s+/)[0])) + "</section>";
+    }
+  } else {
+    var trs = roster.map(function(n){
+      var p = by[opsNorm(n)] || opsZero(n), plan = planOf(n), pct = plan ? p[metric] * 100 / plan : 0, idx = opsTierOf(pct), nx = OPS_CFG.bonus.tiers[idx + 1];
+      return "<tr><td>" + opsEsc(n) + "</td><td>" + p[metric] + "</td><td>" + plan + "</td><td>" + Math.round(pct) + "%</td><td>" + opsEsc(OPS_CFG.bonus.tiers[idx].label) + "</td><td>" + (nx ? opsNeed(plan, p[metric], nx.from) + " до «" + opsEsc(nx.label) + "»" : "максимум") + "</td></tr>";
+    }).join("");
+    body = "<section class=\"card ops-card\"><h2>Ступени менеджеров</h2><div class=\"ops-wrap\"><table class=\"ops-table\"><thead><tr><th>Менеджер</th><th>" + mName + "</th><th>План</th><th>%</th><th>Ступень</th><th>До следующей</th></tr></thead><tbody>" + trs + "</tbody></table></div></section>";
+  }
+  var foot = "<p class=\"ops-note\">Считаются " + mName + " из таблицы трафика. Суммы и проценты премии здесь не показываются — только ступени. Личный план по умолчанию " + OPS_CFG.bonus.personalPlan + ", план отдела " + tp + " (ops-config.json).</p>";
+  return "<div class=\"ops\">" + head + warn + bar + team + body + foot + "</div>";
+}
+
+/* ---------- обработчики ---------- */
+if (!window.__opsBound) {
+  window.__opsBound = true;
+  document.addEventListener("click", function(ev){
+    var t = ev.target && ev.target.closest ? ev.target.closest("[data-ops-period],[data-ops-team],[data-ops-who],[data-ops-range]") : null;
+    if (!t) return;
+    if (t.hasAttribute("data-ops-period")) OPS.period = t.getAttribute("data-ops-period");
+    else if (t.hasAttribute("data-ops-team")) { OPS.team = t.getAttribute("data-ops-team"); OPS.who = ""; }
+    else if (t.hasAttribute("data-ops-who")) { var w = t.getAttribute("data-ops-who"); OPS.who = OPS.who === w ? "" : w; }
+    else if (t.hasAttribute("data-ops-range")) OPS.newsRange = +t.getAttribute("data-ops-range") || 1;
+    if (typeof render === "function") render();
+  });
+}
+window.opsViewNews = opsViewNews; window.opsViewFunnel = opsViewFunnel; window.opsViewBonus = opsViewBonus;
+opsLoadCfg();
+opsWatchHub();
+</script>
   <nav class="bot" id="navBot"></nav>
   <script>
 /* График выдач · читает общий Google-график, чужие ячейки не переписывает */
@@ -4095,7 +4664,7 @@ async function pingTelegram(body){
       else if(attest) items=[["hub","Кабинет"],["home","Аттестация"],["rate","Рейтинг"],["study","Справочник"],["quiz","Тест"]];
       else {
         items=[["hub","Кабинет"],["home","Аттестация"]];
-        const extra={terms:"Условия",calc:"Калькулятор",stock:"Склад",docs:"Документы",epts:"ЭПТС",duty:"Чек-лист",vydacha:"Чек-лист выдачи",gibdd:"ГИБДД",offer:"КП",tune:"Тюнинг",senior:"Старший",board:"Рейтинг",boardrep:"Отчёт",sched:"График",issue:"Выдачи"};
+        const extra={terms:"Условия",calc:"Калькулятор",stock:"Склад",docs:"Документы",epts:"ЭПТС",duty:"Чек-лист",vydacha:"Чек-лист выдачи",gibdd:"ГИБДД",offer:"КП",tune:"Тюнинг",senior:"Старший",board:"Рейтинг",boardrep:"Отчёт",sched:"График",issue:"Выдачи",news:"Что нового",funnel:"Воронка",bonus:"Мой бонус"};
         if(extra[active] && (active!=="issue" || (typeof isRop==="function" && isRop()))) items.push([active, extra[active]]);
       }
       if(active!=="login"){
@@ -4811,6 +5380,7 @@ async function pingTelegram(body){
         if(!MODELS[model]) model="t4l";
         nav(view==="play"?"quiz":view);
         const map={login,hub,board,boardrep,home,study,quiz:brief,play,rate,hist:rate,review,terms,calc,stock,docs,epts,duty,gibdd,offer,tune,senior,sched,issue};
+        if(typeof opsViewNews==="function") map.news=opsViewNews; if(typeof opsViewFunnel==="function") map.funnel=opsViewFunnel; if(typeof opsViewBonus==="function") map.bonus=opsViewBonus;
         if(typeof vydacha==="function") map.vydacha=vydacha;
         const fn=map[view]||hub;
         const root=document.getElementById("app");
@@ -5067,6 +5637,11 @@ async function pingTelegram(body){
         ["sched","Гр","График сотрудников","Октябрь: смены, дежурства, собрание"],
         ["calc","%","Калькулятор","Платёж и калькулятор КМ от 10.09"],
         ["board","L","Leaderboard","Трафик, контракты и выдача отдела"],
+        ...(typeof canSeeBeta==="function"&&canSeeBeta()?[
+          ["news","Н","Что нового","Склад за сутки: пришло, ушло, бронь, цены"],
+          ["funnel","В","Воронка менеджера","Конверсии, слабое звено и клиенты без движения"],
+          ["bonus","Б","Мой бонус","Ступени: сколько осталось до следующей"]
+        ]:[]),
         ["terms","₽","Торговые условия","МПТ, спец инвойс, приоритет"],
         ["stock","S","Склад","В наличии и в пути — T4L, T7, T8"],
         ["offer","КП","Коммерческое предложение","Новый а/м, сервис и лизинг"],

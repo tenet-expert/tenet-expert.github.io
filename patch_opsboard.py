@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""«Что нового за день» (view news), «Воронка менеджера» (funnel), «Мой бонус» (bonus).
+
+Идемпотентно. Запускается из конца patch_issue.py (pages.yml этим токеном не правится).
+Код — opsboard.js, вшивается отдельным <script> ПЕРЕД <nav class="bot"> (как patch_vydacha.py).
+Данные рядом с index.html: changes.json (scripts/build_changes.py), ops-config.json, ops-appraisals.json —
+читаются в рантайме; здесь они копируются в _site.
+"""
+from pathlib import Path
+import re
+import shutil
+
+ROOT = Path(__file__).resolve().parent
+MARK = "/* Ops · «Что нового»"
+NAV_ANCHOR = '<nav class="bot" id="navBot"></nav>'
+DATA = ("changes.json", "ops-config.json", "ops-appraisals.json")
+CARDS = (
+    '...(typeof canSeeBeta==="function"&&canSeeBeta()?[\n'
+    '{i}  ["news","Н","Что нового","Склад за сутки: пришло, ушло, бронь, цены"],\n'
+    '{i}  ["funnel","В","Воронка менеджера","Конверсии, слабое звено и клиенты без движения"],\n'
+    '{i}  ["bonus","Б","Мой бонус","Ступени: сколько осталось до следующей"]\n'
+    '{i}]:[]),'
+)
+EXTRA = 'news:"Что нового",funnel:"Воронка",bonus:"Мой бонус"'
+HOOK = ('if(typeof opsViewNews==="function") map.news=opsViewNews;'
+        ' if(typeof opsViewFunnel==="function") map.funnel=opsViewFunnel;'
+        ' if(typeof opsViewBonus==="function") map.bonus=opsViewBonus;')
+
+
+def patch(html: str, js: str) -> str:
+    at = html.find(MARK)
+    if at >= 0:
+        end = html.find("</script>", at)
+        if end > at:
+            html = html[:at] + js.strip() + "\n" + html[end:]
+    elif NAV_ANCHOR in html:
+        html = html.replace(NAV_ANCHOR, "<script>\n" + js.strip() + "\n</script>\n  " + NAV_ANCHOR, 1)
+    elif "</body>" in html:
+        html = html.replace("</body>", "<script>\n" + js.strip() + "\n</script>\n</body>", 1)
+    if EXTRA not in html:
+        html = re.sub(r'(const extra=\{[^}]*?)(\})', lambda m: m.group(1) + "," + EXTRA + m.group(2), html, count=1)
+    if HOOK not in html:
+        html = re.sub(r'(const map=\{login,[^}]*\};)', lambda m: m.group(1) + "\n        " + HOOK, html, count=1)
+    if 'canSeeBeta()?[' not in html:
+        html = re.sub(
+            r'(\n(\s*)\["board","L","Leaderboard","[^"]*"\],)',
+            lambda m: m.group(1) + "\n" + m.group(2) + CARDS.replace("{i}", m.group(2)),
+            html, count=1,
+        )
+    return html
+
+
+def main():
+    js = (ROOT / "opsboard.js").read_text(encoding="utf-8")
+    for p in (Path("_site/index.html"), Path("index.html")):
+        if not p.exists() or p.stat().st_size < 50000:
+            continue
+        raw = p.read_text(encoding="utf-8")
+        nxt = patch(raw, js)
+        ok = all(s in nxt for s in (MARK, EXTRA, "map.news=opsViewNews", 'canSeeBeta()?[', '["news","Н"', '["funnel","В"'))
+        if nxt != raw:
+            p.write_text(nxt, encoding="utf-8")
+        print("opsboard:", p, "ok" if ok else "INCOMPLETE", p.stat().st_size)
+    site = Path("_site")
+    if site.is_dir():
+        for n in DATA:
+            if (ROOT / n).exists():
+                shutil.copyfile(ROOT / n, site / n)
+                print("opsboard: copied", n)
+
+
+if __name__ == "__main__":
+    main()
