@@ -305,6 +305,24 @@ PAIRS += [
 ]
 
 
+
+# Drive 06.12.2026 (сверка 07.12): T9 R20 +Tracmax 16 000/64 000 ×1;
+# T4L / L6 Ikon «ожидается» остаток 0; шиномонтаж R17–R19 8100
+PAIRS += [
+    ('["T9 R20",[["Fortune 245/50R20 105T Polaro Ice TL, 230 (шип)",15500,62000,"2"]]]',
+     '["T9 R20",[["Fortune 245/50R20 105T Polaro Ice TL, 230 (шип)",15500,62000,"2"],["Автошина 245/50 R20 105T XL Tracmax X-Privilo S500 TL (шип.)",16000,64000,"1"]]]'),
+    ('["Автошина 225/60 R18 Ikon 104T XL Character Ice 7 SUV TL /шипованная/",null,null,"0"]',
+     '["Автошина 225/60 R18 Ikon 104T XL Character Ice 7 SUV TL /шипованная/","ожидается",null,"0"]'),
+    ('mount:[["R16",6600],["R17, R18, R19",7950],["R20",9850]]',
+     'mount:[["R16",6600],["R17, R18, R19",8100],["R20",9850]]'),
+]
+
+# Страховка: пара от 27.10 срезает префикс «Автошина» у Ikon T4L на каждом деплое.
+PAIRS += [
+    ('["225/60 R18 Ikon 104T XL Character Ice 7 SUV TL /шипованная/","ожидается",null,"0"]',
+     '["Автошина 225/60 R18 Ikon 104T XL Character Ice 7 SUV TL /шипованная/","ожидается",null,"0"]'),
+]
+
 def patch(path: Path) -> bool:
     if not path.exists():
         return False
