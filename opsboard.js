@@ -3,7 +3,7 @@ var OPS_DEF = {
   news: { staleHours: 8, windowDays: 7 },
   funnel: { idleDays: 3, idleMaxDays: 30, idleMinStage: 3, minBase: 5, weakRatio: 0.85 },
   bonus: {
-    managersVisible: false, metric: "issue", personalPlan: 11, personalPlanOverride: {}, teamPlan: 70,
+    managersVisible: false, metric: "issue", personalPlanOverride: {},
     tiers: [
       { from: 0, label: "до 50% плана" },
       { from: 50, label: "50–70,99% плана" },
@@ -520,15 +520,24 @@ function opsViewBonus(){
   if (!m) { opsLoadMonth(key).then(function(){ if (view === "bonus") render(); }); }
   var bar = "<div class=\"ops-bar\">" + opsChip("period", "cur", "Этот месяц", OPS.period === "cur") + opsChip("period", "prev", "Прошлый месяц", OPS.period === "prev") + "</div>";
   var rop = canSeeBeta();
-  var warn = rop ? "<p class=\"ops-hide\">Раздел скрыт от менеджеров: ступени и планы ждут подтверждения. Видят только Леонтьев и Спицын (проверка canSeeBeta() в opsboard.js).</p>" : "";
+  var warn = rop ? "<p class=\"ops-hide\">Раздел пока виден только вам (Леонтьев, Спицын).</p>" : "";
   if (!m) return "<div class=\"ops\">" + head + warn + bar + "<p class=\"ops-note\">Загружаю таблицы трафика…</p></div>";
   if (m.missing || m.fail) return "<div class=\"ops\">" + head + warn + bar + "<div class=\"card ops-card\"><p>Не удалось получить таблицу трафика.</p></div></div>";
   var metric = OPS_CFG.bonus.metric === "contract" ? "contract" : "issue";
   var mName = metric === "contract" ? "контракты" : "выдачи";
   var by = opsAgg(m.rows), roster = opsRoster();
-  var planOf = function(n){ var o = OPS_CFG.bonus.personalPlanOverride || {}; return +(o[n] != null ? o[n] : OPS_CFG.bonus.personalPlan) || 0; };
+  var planOf = function(n){
+    var o = OPS_CFG.bonus.personalPlanOverride || {};
+    if (n && o[n] != null && o[n] !== "") return +o[n] || 0;
+    try { if (typeof BOARD_PLAN === "number") return BOARD_PLAN; } catch (e) {}
+    return +(OPS_CFG.bonus.personalPlan) || 10;
+  };
+  var teamPlanOf = function(){
+    try { if (typeof BOARD_PLAN_TEAM === "number") return BOARD_PLAN_TEAM; } catch (e) {}
+    return +(OPS_CFG.bonus.teamPlan) || 70;
+  };
   var teamN = 0; roster.forEach(function(n){ var p = by[opsNorm(n)]; if (p) teamN += p[metric]; });
-  var tp = OPS_CFG.bonus.teamPlan, tpct = tp ? Math.round(teamN * 100 / tp) : 0;
+  var tp = teamPlanOf(), tpct = tp ? Math.round(teamN * 100 / tp) : 0;
   var team = "<section class=\"card ops-card\"><h2>План отдела · " + opsPeriodTitle(key) + "</h2><div class=\"ops-tiles\"><div class=\"ops-tile\"><span>" + mName + " отдела</span><b>" + teamN + " / " + tp + "</b></div><div class=\"ops-tile\"><span>Выполнение</span><b>" + tpct + "%</b></div><div class=\"ops-tile\"><span>До 100% плана</span><b>" + Math.max(0, tp - teamN) + "</b></div></div></section>";
   var body;
   if (!rop) {
@@ -545,7 +554,7 @@ function opsViewBonus(){
     }).join("");
     body = "<section class=\"card ops-card\"><h2>Ступени менеджеров</h2><div class=\"ops-wrap\"><table class=\"ops-table\"><thead><tr><th>Менеджер</th><th>" + mName + "</th><th>План</th><th>%</th><th>Ступень</th><th>До следующей</th></tr></thead><tbody>" + trs + "</tbody></table></div></section>";
   }
-  var foot = "<p class=\"ops-note\">Считаются " + mName + " из таблицы трафика. Суммы и проценты премии здесь не показываются — только ступени. Личный план по умолчанию " + OPS_CFG.bonus.personalPlan + ", план отдела " + tp + " (ops-config.json).</p>";
+  var foot = "<p class=\"ops-note\">Считаются " + mName + " из таблицы трафика. Суммы и ставки премии не показываются — только ступени. Личный план " + planOf() + " и план отдела " + tp + " — те же, что BOARD_PLAN и BOARD_PLAN_TEAM в Leaderboard.</p>";
   return "<div class=\"ops\">" + head + warn + bar + team + body + foot + "</div>";
 }
 
