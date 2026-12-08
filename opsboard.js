@@ -104,6 +104,31 @@ function opsEnsureCss(){
     ".hub-card[data-go=\"news\"]::before{background-image:" + opsSvg("NEW", "#1f2937", "#c81e2b") + ";background-size:cover}",
     ".hub-card[data-go=\"funnel\"]::before{background-image:" + opsSvg("▼", "#1c1a17", "#8a6d3b") + ";background-size:cover}",
     ".hub-card[data-go=\"bonus\"]::before{background-image:" + opsSvg("★", "#3b3a36", "#c8a24a") + ";background-size:cover}",
+    ".ops-prev{border:1px solid var(--border);border-left:4px solid #c81e2b;border-radius:14px;background:var(--surface);padding:10px 14px 8px;margin:0 0 14px;box-shadow:var(--shadow)}",
+    ".ops-prev-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:2px}",
+    ".ops-prev-head b{font-size:15px}",
+    ".ops-prev-tag{background:#c81e2b;color:#fff;font:800 11px/1 Inter,Arial,sans-serif;letter-spacing:.08em;padding:5px 8px;border-radius:6px}",
+    ".ops-prev-sub{font-size:12px;color:var(--muted)}",
+    ".ops-prev .ops-fresh{padding:4px 10px;font-size:12px}",
+    ".ops-prev .ops-ev{padding:7px 0}",
+    ".ops-prev .ops-dot{width:24px;height:24px;font-size:12px}",
+    ".ops-prev-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:1px solid #f1e8da;margin-top:2px}",
+    ".ops-prev-more,.ops-prev-stock{border:0;background:transparent;color:#1c1a17;font:700 13px/1 Inter,Arial,sans-serif;padding:8px 4px;cursor:pointer}",
+    ".ops-prev-stock{color:var(--muted)}",
+    "body.ops-rail-on .wrap{padding-left:72px}",
+    "#opsRail{position:fixed;left:0;top:0;bottom:0;width:56px;z-index:60;background:#1c1a17;color:#fff;display:flex;flex-direction:column;transition:width .22s ease;box-shadow:2px 0 14px rgba(0,0,0,.12);overflow:hidden}",
+    "#opsRail[hidden]{display:none}",
+    "body.ops-rail-open #opsRail{width:20vw;min-width:200px}",
+    "#opsRailBd{display:none}",
+    ".ops-rail-toggle,.ops-rail-item{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:#fff;padding:8px 9px;cursor:pointer;text-align:left;font:600 14px/1.2 Inter,Arial,sans-serif;white-space:nowrap}",
+    ".ops-rail-toggle{padding:12px 9px;border-bottom:1px solid rgba(255,255,255,.12)}",
+    ".ops-rail-ico{flex:0 0 38px;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.1);font-weight:800;font-size:14px}",
+    ".ops-rail-item.on .ops-rail-ico{background:#c81e2b}",
+    ".ops-rail-item:hover{background:rgba(255,255,255,.06)}",
+    ".ops-rail-label{opacity:0;transition:opacity .15s ease;overflow:hidden;text-overflow:ellipsis}",
+    "body.ops-rail-open .ops-rail-label{opacity:1}",
+    ".ops-rail-list{overflow-y:auto;overflow-x:hidden;flex:1;padding:4px 0 12px}",
+    "@media(max-width:720px){body.ops-rail-on .wrap{padding-left:56px;padding-right:8px}body.ops-rail-open #opsRail{width:80vw;min-width:0}body.ops-rail-open #opsRailBd{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:55}}",
     ".ops{max-width:980px;margin:0 auto}",
     ".ops-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}",
     ".ops-note{margin:6px 0;color:var(--muted);font-size:13px}",
@@ -195,63 +220,155 @@ var OPS_EV = {
   gone: ["gone", "–", "Ушли"], reserved: ["res", "Б", "Бронь"], unreserved: ["unres", "↺", "Бронь снята"], price: ["price", "₽", "Цена"]
 };
 function opsViewNews(){
-  var g = opsAuthGuard(); if (g) return g;
-  if (!canSeeBeta()) return opsNoAccess("Что нового за день", "TENET · Склад");
-  opsEnsureCss();
-  if (!OPS.news) { opsLoadNews().then(function(){ if (view === "news") render(); }); }
-  var n = OPS.news;
-  var body;
-  if (!n) body = "<p class=\"ops-note\">Загружаю изменения склада…</p>";
-  else {
-    var fr = opsFresh(n);
-    var range = OPS.newsRange;
-    var from = Date.now() - range * 86400000;
-    var evs = n.events.filter(function(e){ var t = Date.parse(e.ts); return t && t >= from; });
-    var cnt = { "Новые": 0, "Ушли": 0, "Бронь": 0, "Бронь снята": 0, "Цена": 0 };
-    evs.forEach(function(e){ var m = OPS_EV[e.type]; if (m) cnt[m[2]]++; });
-    var tiles = Object.keys(cnt).map(function(k){ return "<div class=\"ops-tile\"><span>" + k + "</span><b>" + cnt[k] + "</b></div>"; }).join("");
-    var list = "", lastDay = "";
-    evs.forEach(function(e){
-      var t = Date.parse(e.ts), d = opsSam(t);
-      var day = opsP2(d.getUTCDate()) + "." + opsP2(d.getUTCMonth() + 1);
-      var today = opsSam(Date.now()), yest = opsSam(Date.now() - 86400000);
-      var label = day === opsP2(today.getUTCDate()) + "." + opsP2(today.getUTCMonth() + 1) ? "Сегодня, " + day : (day === opsP2(yest.getUTCDate()) + "." + opsP2(yest.getUTCMonth() + 1) ? "Вчера, " + day : day);
-      if (label !== lastDay) { list += "<div class=\"ops-day\">" + opsEsc(label) + "</div>"; lastDay = label; }
-      var m = OPS_EV[e.type] || ["", "•", ""];
-      var extra = [e.color, e.vin ? "VIN …" + String(e.vin).slice(-6) : ""].filter(Boolean).join(" · ");
-      list += "<div class=\"ops-ev\"><span class=\"ops-dot " + m[0] + "\">" + m[1] + "</span><div><b>" + opsEsc(e.text) + "</b><small>" + opsEsc(extra) + " · данные " + opsFmtSam(t, false) + " (Самара)</small></div></div>";
-    });
-    if (!list) list = "<p class=\"ops-note\">" + (n.hasFile ? "За выбранный период изменений склада нет." : "Файл changes.json пока не опубликован — появится после ближайшего обновления склада.") + "</p>";
-    body = "<div class=\"ops-bar\"><span class=\"ops-fresh " + fr.cls + "\">" + opsEsc(fr.text) + "</span></div>" +
-      "<div class=\"ops-bar\">" + [[1, "Сутки"], [3, "3 дня"], [OPS_CFG.news.windowDays, "Неделя"]].map(function(x){ return opsChip("range", x[0], x[1], range === x[0]); }).join("") + "</div>" +
-      "<div class=\"ops-tiles\">" + tiles + "</div>" +
-      "<div class=\"card ops-card\"><h2>Что изменилось на складе</h2>" + list +
-      "<p class=\"ops-note\">Сравниваются соседние версии склада; время — Самара. Всего авто на складе: " + n.carsN + ".</p>" +
-      "<button type=\"button\" class=\"btn ivory\" data-go=\"stock\">Открыть склад</button></div>";
-  }
-  return "<div class=\"ops\">" + opsHead("Что нового за день", "TENET · Склад") + body + "</div>";
+  /* Раздел «Что нового» больше не отдельная страница: NEWS показывается превью сверху кабинета. */
+  if (typeof hub === "function") return hub();
+  return "";
 }
-/* бейдж свежести данных на карточке кабинета */
-function opsDecorateHub(){
-  var c = canSeeBeta() ? document.querySelector(".hub-card[data-go=\"news\"] .txt") : null;
-  if (!c || c.querySelector(".ops-badge")) return;
-  var mark = document.createElement("span");
-  mark.className = "ops-badge";
-  mark.textContent = "…";
-  c.appendChild(mark);
-  opsLoadNews().then(function(n){
-    var fr = opsFresh(n);
-    var day = (n.events || []).filter(function(e){ return Date.parse(e.ts) >= Date.now() - 86400000; }).length;
-    mark.className = "ops-badge" + (fr.cls ? " " + fr.cls : "");
-    mark.textContent = (n.updMs ? "обновлено " + opsFmtSam(n.updMs) + " · " : "") + "за сутки: " + day;
+/* ========== NEWS-превью сверху главной (вместо отдельного раздела) ========== */
+var OPS_PREV_N = 4;      /* сколько событий видно сразу */
+var OPS_PREV_MORE = 30;  /* сколько всего показываем после «Показать ещё» */
+var OPS_UI = { prevOpen: false, railOpen: false };
+function opsCurView(){ try { return view; } catch (e) { return ""; } }
+function opsEvHtml(e){
+  var t = Date.parse(e.ts);
+  var m = OPS_EV[e.type] || ["", "•", ""];
+  var extra = [e.color, e.vin ? "VIN …" + String(e.vin).slice(-6) : ""].filter(Boolean).join(" · ");
+  return "<div class=\"ops-ev\"><span class=\"ops-dot " + m[0] + "\">" + m[1] + "</span><div><b>" + opsEsc(e.text) + "</b><small>" + opsEsc(extra) + (t ? " · данные " + opsFmtSam(t, false) + " (Самара)" : "") + "</small></div></div>";
+}
+function opsDayLabel(t){
+  var d = opsSam(t), day = opsP2(d.getUTCDate()) + "." + opsP2(d.getUTCMonth() + 1);
+  var today = opsSam(Date.now()), yest = opsSam(Date.now() - 86400000);
+  var td = opsP2(today.getUTCDate()) + "." + opsP2(today.getUTCMonth() + 1), yd = opsP2(yest.getUTCDate()) + "." + opsP2(yest.getUTCMonth() + 1);
+  return day === td ? "Сегодня, " + day : (day === yd ? "Вчера, " + day : day);
+}
+function opsPreviewHtml(){
+  var n = OPS.news;
+  var head = "<div class=\"ops-prev-head\"><span class=\"ops-prev-tag\">NEWS</span><b>Что нового</b>";
+  if (!n) return "<section class=\"ops-prev\" id=\"opsPrev\">" + head + "</div><p class=\"ops-note\">Загружаю изменения склада…</p></section>";
+  var fr = opsFresh(n);
+  var all = (n.events || []).filter(function(e){ return Date.parse(e.ts); });
+  var week = all.filter(function(e){ return Date.parse(e.ts) >= Date.now() - OPS_CFG.news.windowDays * 86400000; });
+  var shown = OPS_UI.prevOpen ? week.slice(0, OPS_PREV_MORE) : all.slice(0, OPS_PREV_N);
+  var list = "", lastDay = "";
+  shown.forEach(function(e){
+    if (OPS_UI.prevOpen) {
+      var l = opsDayLabel(Date.parse(e.ts));
+      if (l !== lastDay) { list += "<div class=\"ops-day\">" + opsEsc(l) + "</div>"; lastDay = l; }
+    }
+    list += opsEvHtml(e);
   });
+  if (!list) list = "<p class=\"ops-note\">" + (n.hasFile ? "Изменений склада пока нет." : "Файл changes.json пока не опубликован.") + "</p>";
+  var more = "";
+  if (!OPS_UI.prevOpen && week.length > OPS_PREV_N) more = "<button type=\"button\" class=\"ops-prev-more\" data-ops-prev=\"1\">Показать ещё " + (Math.min(week.length, OPS_PREV_MORE) - OPS_PREV_N) + " ▾</button>";
+  else if (OPS_UI.prevOpen) more = "<button type=\"button\" class=\"ops-prev-more\" data-ops-prev=\"0\">Свернуть ▴</button>";
+  var rangeNote = !OPS_UI.prevOpen && shown.length && Date.parse(shown[shown.length - 1].ts) < Date.now() - 86400000 ? "<span class=\"ops-prev-sub\">последние события</span>" : "";
+  return "<section class=\"ops-prev\" id=\"opsPrev\">" + head + "<span class=\"ops-fresh " + fr.cls + "\">" + opsEsc(fr.text) + "</span>" + rangeNote + "</div>" +
+    "<div class=\"ops-prev-list\">" + list + "</div><div class=\"ops-prev-foot\">" + more + "<button type=\"button\" class=\"ops-prev-stock\" data-go=\"stock\">Склад →</button></div></section>";
+}
+function opsPaintPreview(){
+  var el = document.getElementById("opsPrev");
+  if (!el) return;
+  var tmp = document.createElement("div");
+  tmp.innerHTML = opsPreviewHtml();
+  el.parentNode.replaceChild(tmp.firstChild, el);
+}
+function opsSyncHub(){
+  var app = document.getElementById("app");
+  if (!app) return;
+  var grid = app.querySelector(".hub-grid");
+  var old = document.getElementById("opsPrev");
+  var show = !!grid && opsCurView() === "hub" && canSeeBeta();
+  if (!show) { if (old) old.parentNode.removeChild(old); return; }
+  if (!old) {
+    var tmp = document.createElement("div");
+    tmp.innerHTML = opsPreviewHtml();
+    app.insertBefore(tmp.firstChild, app.firstChild);
+    if (!OPS.news) opsLoadNews().then(function(){ opsPaintPreview(); });
+  }
 }
 function opsWatchHub(){
   var app = document.getElementById("app");
   if (!app || app.__opsObs || typeof MutationObserver === "undefined") return;
-  app.__opsObs = new MutationObserver(function(){ opsDecorateHub(); });
+  app.__opsObs = new MutationObserver(function(){ opsSyncHub(); opsRailSync(); });
   app.__opsObs.observe(app, { childList: true, subtree: false });
-  opsDecorateHub();
+  opsSyncHub();
+}
+
+/* ========== ЛЕВОЕ МЕНЮ: узкая полоса, по нажатию — 1/5 страницы ========== */
+var OPS_RAIL = [
+  ["hub", "⌂", "Кабинет"],
+  ["sched", "Гр", "График сотрудников"],
+  ["calc", "%", "Калькулятор"],
+  ["board", "L", "Leaderboard"],
+  ["funnel", "В", "Воронка менеджера", "beta"],
+  ["bonus", "Б", "Мой бонус", "beta"],
+  ["terms", "₽", "Торговые условия"],
+  ["stock", "S", "Склад"],
+  ["offer", "КП", "Коммерческое предложение"],
+  ["epts", "Э", "Заказ ЭПТС"],
+  ["duty", "Ч", "Чек-лист дежурного"],
+  ["vydacha", "ЧВ", "Чек-лист выдачи"],
+  ["tune", "Т", "Тюнинг и резина"],
+  ["docs", "D", "Документы"],
+  ["gibdd", "Г", "Проверки ГИБДД"],
+  ["home", "A", "Аттестация"],
+  ["senior", "СМ", "СМОП", "senior"],
+  ["issue", "В", "График выдач", "rop"]
+];
+var OPS_RAIL_AO = ["hub", "calc", "stock", "terms"];
+function opsRailItems(){
+  var ao = false, senior = false, rop = false, beta = false;
+  try { ao = isAo(); } catch (e) {}
+  try { senior = canSenior(); } catch (e) {}
+  try { rop = typeof isRop === "function" && isRop(); } catch (e) {}
+  try { beta = canSeeBeta(); } catch (e) {}
+  return OPS_RAIL.filter(function(it){
+    if (ao) return OPS_RAIL_AO.indexOf(it[0]) >= 0;
+    if (it[3] === "beta") return beta;
+    if (it[3] === "senior") return senior;
+    if (it[3] === "rop") return rop;
+    return true;
+  });
+}
+function opsRailHtml(){
+  var cur = opsCurView();
+  var items = opsRailItems().map(function(it){
+    return "<button type=\"button\" class=\"ops-rail-item" + (it[0] === cur ? " on" : "") + "\" data-go=\"" + it[0] + "\" title=\"" + opsEsc(it[2]) + "\" aria-label=\"" + opsEsc(it[2]) + "\">" +
+      "<span class=\"ops-rail-ico\">" + opsEsc(it[1]) + "</span><span class=\"ops-rail-label\">" + opsEsc(it[2]) + "</span></button>";
+  }).join("");
+  return "<button type=\"button\" class=\"ops-rail-toggle\" data-ops-rail=\"toggle\" aria-label=\"Меню\" aria-expanded=\"" + (OPS_UI.railOpen ? "true" : "false") + "\"><span class=\"ops-rail-ico\">" + (OPS_UI.railOpen ? "✕" : "☰") + "</span><span class=\"ops-rail-label\">Меню</span></button>" +
+    "<div class=\"ops-rail-list\">" + items + "</div>";
+}
+function opsRailSig(){ return opsRailItems().map(function(i){ return i[0]; }).join(",") + "|" + opsCurView() + "|" + (OPS_UI.railOpen ? 1 : 0); }
+function opsRailSync(){
+  var v = opsCurView();
+  var logged = false;
+  try { logged = !!(state && state.authed && state.surname); } catch (e) {}
+  var hide = !logged || v === "login" || v === "play" || v === "";
+  var rail = document.getElementById("opsRail");
+  if (hide) {
+    if (rail) rail.hidden = true;
+    document.body.classList.remove("ops-rail-on", "ops-rail-open");
+    return;
+  }
+  if (!rail) {
+    rail = document.createElement("aside");
+    rail.id = "opsRail";
+    rail.setAttribute("aria-label", "Меню разделов");
+    document.body.appendChild(rail);
+    var bd = document.createElement("div");
+    bd.id = "opsRailBd";
+    document.body.appendChild(bd);
+  }
+  rail.hidden = false;
+  document.body.classList.add("ops-rail-on");
+  document.body.classList.toggle("ops-rail-open", OPS_UI.railOpen);
+  var sig = opsRailSig();
+  if (rail.getAttribute("data-sig") !== sig) { rail.innerHTML = opsRailHtml(); rail.setAttribute("data-sig", sig); }
+}
+function opsRailSet(open){
+  OPS_UI.railOpen = !!open;
+  opsRailSync();
 }
 
 /* ========== 2. ВОРОНКА МЕНЕДЖЕРА ========== */
@@ -570,6 +687,30 @@ if (!window.__opsBound) {
     else if (t.hasAttribute("data-ops-range")) OPS.newsRange = +t.getAttribute("data-ops-range") || 1;
     if (typeof render === "function") render();
   });
+}
+if (!window.__opsUiBound) {
+  window.__opsUiBound = true;
+  document.addEventListener("click", function(ev){
+    var el = ev.target && ev.target.closest ? ev.target.closest("[data-ops-prev],[data-ops-rail]") : null;
+    if (!el) {
+      var ps = ev.target && ev.target.closest ? ev.target.closest("#opsPrev [data-go]") : null;
+      if (ps) { try { if (typeof goSection === "function") goSection(ps.getAttribute("data-go")); } catch (e) {} return; }
+    }
+    if (el && el.hasAttribute("data-ops-prev")) { OPS_UI.prevOpen = el.getAttribute("data-ops-prev") === "1"; opsPaintPreview(); return; }
+    if (el && el.hasAttribute("data-ops-rail")) { opsRailSet(!OPS_UI.railOpen); return; }
+    if (!OPS_UI.railOpen) return;
+    var rail = document.getElementById("opsRail");
+    var go = ev.target && ev.target.closest ? ev.target.closest("#opsRail [data-go]") : null;
+    if (go) {
+      /* кнопки меню создаются позже bind(), поэтому переход делаем сами */
+      try { if (typeof goSection === "function") goSection(go.getAttribute("data-go")); } catch (e) {}
+      opsRailSet(false);
+      return;
+    }
+    if (rail && rail.contains(ev.target)) return;
+    opsRailSet(false);
+  });
+  document.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && OPS_UI.railOpen) opsRailSet(false); });
 }
 window.opsViewNews = opsViewNews; window.opsViewFunnel = opsViewFunnel; window.opsViewBonus = opsViewBonus;
 opsLoadCfg();

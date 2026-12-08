@@ -16,7 +16,6 @@ NAV_ANCHOR = '<nav class="bot" id="navBot"></nav>'
 DATA = ("changes.json", "ops-config.json", "ops-appraisals.json")
 CARDS = (
     '...(typeof canSeeBeta==="function"&&canSeeBeta()?[\n'
-    '{i}  ["news","Н","Что нового","Склад за сутки: пришло, ушло, бронь, цены"],\n'
     '{i}  ["funnel","В","Воронка менеджера","Конверсии, слабое звено и клиенты без движения"],\n'
     '{i}  ["bonus","Б","Мой бонус","Ступени: сколько осталось до следующей"]\n'
     '{i}]:[]),'
@@ -47,6 +46,8 @@ def patch(html: str, js: str) -> str:
             lambda m: m.group(1) + "\n" + m.group(2) + CARDS.replace("{i}", m.group(2)),
             html, count=1,
         )
+    # NEWS больше не карточка-раздел: превью сверху кабинета (opsboard.js)
+    html = re.sub(r'\n[ \t]*\["news","Н","Что нового","[^"]*"\],', "", html)
     return html
 
 
@@ -57,7 +58,7 @@ def main():
             continue
         raw = p.read_text(encoding="utf-8")
         nxt = patch(raw, js)
-        ok = all(s in nxt for s in (MARK, EXTRA, "map.news=opsViewNews", 'canSeeBeta()?[', '["news","Н"', '["funnel","В"'))
+        ok = all(s in nxt for s in (MARK, EXTRA, "map.news=opsViewNews", 'canSeeBeta()?[', '["funnel","В"'))
         if nxt != raw:
             p.write_text(nxt, encoding="utf-8")
         print("opsboard:", p, "ok" if ok else "INCOMPLETE", p.stat().st_size)
