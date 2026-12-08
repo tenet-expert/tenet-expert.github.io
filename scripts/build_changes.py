@@ -102,6 +102,36 @@ TERMS_RE = __import__("re").compile(r"^(РРЦ|ТУ\b|Торгов|Прайс|п
 SPEC_RE = __import__("re").compile(r"спец|выбор|без границ|корп|мпт", __import__("re").I)
 
 
+# ---- NEWS для менеджеров: внутренние вещи (сборы, доходность, маржа, КВ, закуп, пины, техника сайта) не показываем ----
+import re as _re
+INTERNAL_RE = _re.compile(
+    r"сбор|доходност|маржа|маржин|премия банка|премии банка|\bкв\b|закуп|входная цена|дилерск\w* цен|субсид|"
+    r"\bпин\b|пина|пины|пин-|код[аы]?\b|парол|"
+    r"\bфикс\b|\bfix\b|patch|патч|layout|вёрстк|верстк|workflow|\bbot\b|\bбот\b|\bci\b|pages|тест p\d|\bdeploy",
+    _re.I)
+# Ручные формулировки для менеджеров по теме коммита (подстрока темы → текст; None = скрыть).
+MANAGER_TEXT = [
+    ("в тесте p6px", "РРЦ L6 Ультра 2WD: 3 060 000 — обновлена в калькуляторе, КП и на складе"),
+    ("КМ 0/50 и сбор", None),
+    ("порядок T4L", None),
+    ("цвет изменений в спец-таблицах", "Цены T4L 4WD, T7 и T9 обновлены"),
+    ("скрыть доходность и бонусы", "Спецпредложение и «Выбор» T+ L4/L6 обновлены"),
+    ("комиссия банков", None),
+    ("пин «Выбора»", None),
+]
+
+
+def manager_text(subj):
+    """Возвращает текст события для менеджеров или None, если событие внутреннее."""
+    s = subj.strip()
+    for key, val in MANAGER_TEXT:
+        if key.lower() in s.lower():
+            return val
+    if INTERNAL_RE.search(s):
+        return None
+    return s
+
+
 def commit_events(since):
     """Изменения торговых условий и цен — по темам коммитов (их пишем человеческим текстом).
     РРЦ/цены → cat=price; спеццены, «Выбор», «Без границ», МПТ → cat=spec."""
@@ -117,7 +147,9 @@ def commit_events(since):
         sha, ts, subj = parts
         if not TERMS_RE.search(subj):
             continue
-        text = subj.strip()
+        text = manager_text(subj)
+        if text is None:
+            continue
         if len(text) > 150:
             text = text[:147] + "…"
         spec = bool(SPEC_RE.search(subj)) and not subj.lower().startswith("ррц")
@@ -155,6 +187,7 @@ def main():
         events.extend(diff(a, b, ts))
     events.extend(commit_events(since))
     # последние события сверху; внутри одного ts — по типу
+    events = [e for e in events if not (e.get("type") == "terms" and manager_text(e.get("text", "")) is None)]
     events.sort(key=lambda e: (e["ts"], e["vin"]), reverse=True)
     cutoff = (datetime.now(timezone.utc) - timedelta(days=WINDOW_DAYS)).isoformat()
     events = [e for e in events if e["ts"] >= cutoff][:MAX_EVENTS]

@@ -173,6 +173,14 @@ function opsEnsureCss(){
     ".ops-keyline{margin:8px 0 0;font-size:12px;font-weight:700;border-radius:10px;padding:6px 10px;background:#fff3dc;color:#8a5a00}",
     ".ops-keyline.ok{background:#e8f6ee;color:#166534}",
     ".ops-mini .ops-mini-table th,.ops-mini .ops-mini-table td{padding:5px 4px;white-space:nowrap}",
+    ".ops-tm{margin:-2px 0 6px 30px;display:flex;flex-direction:column;gap:3px}",
+    ".ops-tm-empty{color:var(--muted);font-size:12px;padding:2px 0}",
+    ".ops-tm-row{display:grid;grid-template-columns:minmax(80px,1.2fr) repeat(4,minmax(0,1fr));gap:6px;align-items:center;font-size:12px;border-bottom:1px dashed #eee6d8;padding:3px 0}",
+    ".ops-tm-row span{color:#3e3a39;white-space:nowrap}",
+    ".ops-tm-name{font-weight:700}",
+    "@media(max-width:520px){.ops-tm{margin-left:8px}.ops-tm-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}.ops-tm-name{grid-column:1/-1}}",
+    ".ops-mini .ops-tm{margin-left:8px}.ops-mini .ops-tm-row{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr);gap:2px 8px}.ops-mini .ops-tm-row span{white-space:normal}",
+    ".ops-tm-row{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}.ops-tm-name{flex:0 0 110px}.ops-mini .ops-tm-row,.ops-mini .ops-tm-name{grid-template-columns:none;flex:0 0 auto}.ops-mini .ops-tm-name{flex-basis:100px}@media(max-width:520px){.ops-tm-name{flex-basis:100%}}",
     ".ops-home-hide{display:none!important}",
     ".ops-dash{display:flex;flex-direction:column;gap:12px;margin:0 0 14px}",
     ".ops-dash-top,.ops-dash-mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}",
@@ -320,6 +328,13 @@ function opsDayLabel(t){
   var td = opsP2(today.getUTCDate()) + "." + opsP2(today.getUTCMonth() + 1), yd = opsP2(yest.getUTCDate()) + "." + opsP2(yest.getUTCMonth() + 1);
   return day === td ? "Сегодня, " + day : (day === yd ? "Вчера, " + day : day);
 }
+/* NEWS для менеджеров: страховка на стороне сайта — скрываем внутренние события (сборы, доходность, маржа, КВ,
+   закуп, пины/коды, техника сайта), даже если они попали в changes.json. Основная фильтрация — в scripts/build_changes.py. */
+var OPS_NEWS_INTERNAL = /сбор|доходност|маржа|маржин|премия банка|премии банка|\bкв\b|закуп|входная цена|дилерск\w* цен|субсид|\bпин\b|пина\b|пины|пин-|код[аы]?\b|парол|\bфикс\b|\bfix\b|patch|патч|layout|вёрстк|верстк|workflow|\bbot\b|\bбот\b|\bci\b|pages|тест p\d|\bdeploy|порядок t4l/i;
+function opsNewsInternal(e){
+  if (!e || e.type !== "terms") return false;
+  return OPS_NEWS_INTERNAL.test(String(e.text || ""));
+}
 function opsPreviewHtml(){
   var n = OPS.news;
   var head = "<div class=\"ops-prev-head\"><span class=\"ops-prev-tag\">NEWS</span><b>Что нового</b>";
@@ -327,7 +342,7 @@ function opsPreviewHtml(){
   var fr = opsFresh(n);
   var f = OPS_UI.newsFilter;
   var from = Date.now() - OPS_CFG.news.windowDays * 86400000;
-  var week = (n.events || []).filter(function(e){ var ts = Date.parse(e.ts); return ts && ts >= from; });
+  var week = (n.events || []).filter(function(e){ var ts = Date.parse(e.ts); return ts && ts >= from && !opsNewsInternal(e); });
   var cnt = { all: week.length, stock: 0, price: 0, spec: 0 };
   week.forEach(function(e){ cnt[opsEvCat(e)]++; });
   var shown = week.filter(function(e){ return f === "all" || opsEvCat(e) === f; });
@@ -497,7 +512,7 @@ function opsKeyText(ki){
   return "Ключевая " + ki.model + ": " + ki.n + "/" + ki.plan + (ki.done ? " · план по ключевой выполнен — верхняя строка ставок" : " · план по ключевой не выполнен — нижняя строка ставок");
 }
 /* лестница: две строки ставок; действующая подсвечена по признаку high. idx = текущая ступень (-1 нет) */
-function opsLadder(plan, idx, high, showBoth){
+function opsLadder(plan, idx, high, showBoth, groups){
   var T = OPS_CFG.bonus.tiers;
   return "<div class=\"ops-ladder\">" + T.map(function(x, i){
     var lo = opsTierRate2(i, false), hi = opsTierRate2(i, true);
@@ -505,7 +520,30 @@ function opsLadder(plan, idx, high, showBoth){
     if (lo == null && hi == null) txt = "ставка не задана";
     else if (showBoth && lo != null && hi != null) txt = "<span class=\"" + (high ? "" : "cur") + "\">" + opsNum(lo) + "</span> / <span class=\"" + (high ? "cur" : "") + "\">" + opsNum(hi) + "</span> за авто";
     else txt = "ставка " + opsNum(high && hi != null ? hi : lo) + " за авто";
-    return "<div class=\"ops-rung" + (i === idx ? " on" : "") + (i < idx ? " done" : "") + "\"><span class=\"ops-rung-n\">" + (i + 1) + "</span><span class=\"ops-rung-l\">" + opsEsc(x.label) + "<small>" + opsTierRange(plan, i) + "</small></span><b>" + txt + "</b></div>";
+    return "<div class=\"ops-rung" + (i === idx ? " on" : "") + (i < idx ? " done" : "") + "\"><span class=\"ops-rung-n\">" + (i + 1) + "</span><span class=\"ops-rung-l\">" + opsEsc(x.label) + "<small>" + opsTierRange(plan, i) + "</small></span><b>" + txt + "</b></div>" + (groups ? opsTierMembersHtml(groups[i]) : "");
+  }).join("") + "</div>";
+}
+/* Менеджеры по ступеням: groups[i] = [{name, n, plan, key, keyPlan, sum, left, nxLabel}] — список под строкой ступени i. */
+function opsTierGroups(m, key, by, roster, metric, planOf){
+  var groups = OPS_CFG.bonus.tiers.map(function(){ return []; });
+  roster.forEach(function(nn){
+    var wk = opsNorm(nn);
+    var q = by[wk] || opsZero(nn), pl = planOf(nn), pc = pl ? q[metric] * 100 / pl : 0, ix = opsTierOf(pc);
+    var ki = opsKeyInfo(m, wk, key), high = !!(ki && ki.done), r = opsTierRate2(ix, high);
+    var nx = OPS_CFG.bonus.tiers[ix + 1];
+    groups[ix].push({ name: nn, n: q[metric], plan: pl, key: ki ? ki.n : null, keyPlan: ki ? ki.plan : null, keyModel: ki ? ki.model : "",
+      sum: r != null ? r * q[metric] : null, left: nx ? opsNeed(pl, q[metric], nx.from) : null });
+  });
+  groups.forEach(function(g){ g.sort(function(a, b){ return b.n - a.n || a.name.localeCompare(b.name, "ru"); }); });
+  return groups;
+}
+function opsTierMembersHtml(list){
+  if (!list || !list.length) return "<div class=\"ops-tm ops-tm-empty\">—</div>";
+  return "<div class=\"ops-tm\">" + list.map(function(x){
+    return "<div class=\"ops-tm-row\"><b class=\"ops-tm-name\">" + opsEsc(x.name) + "</b><span>выдачи " + x.n + "/" + x.plan + "</span>" +
+      (x.key != null ? "<span>" + opsEsc(x.keyModel) + " " + x.key + "/" + x.keyPlan + "</span>" : "") +
+      "<span>" + (x.sum != null ? "бонус " + opsNum(x.sum) : "") + "</span>" +
+      "<span>" + (x.left != null ? "до след. ступени " + x.left : "макс. ступень") + "</span></div>";
   }).join("") + "</div>";
 }
 function opsBonusPrevHtml(){
@@ -548,18 +586,11 @@ function opsBonusPrevHtml(){
         "<p class=\"ops-note\" style=\"margin:6px 0 0\">" + (nx ? "Ещё " + left + " выд. — и ступень «" + opsEsc(nx.label) + "»" + (cur != null && nr != null ? ": +" + opsNum(nr - cur) + " за каждую выдачу" : "") : "Верхняя ступень достигнута") + ". Ставка ступени применяется ко всем выдачам месяца.</p>";
     } else {
       var plan0 = planOf("");
+      var groups = opsTierGroups(m, key, by, roster, metric, planOf);
       var sumAll = 0;
-      var rows = roster.map(function(nn){
-        var wk = opsNorm(nn);
-        var q = by[wk] || opsZero(nn), pl = planOf(nn), pc = pl ? q[metric] * 100 / pl : 0, ix = opsTierOf(pc);
-        var ki = opsKeyInfo(m, wk, key), high = !!(ki && ki.done), r = opsTierRate2(ix, high);
-        var sum = r != null ? r * q[metric] : null;
-        if (sum != null) sumAll += sum;
-        return "<tr><td>" + opsEsc(nn) + "</td><td>" + q[metric] + " / " + pl + "</td><td>" + (ix + 1) + "</td><td>" + (ki ? ki.n + "/" + ki.plan : "—") + "</td><td>" + (r != null ? opsNum(r) : "—") + "</td><td>" + (sum != null ? opsNum(sum) : "—") + "</td></tr>";
-      }).join("");
+      groups.forEach(function(g){ g.forEach(function(x){ if (x.sum != null) sumAll += x.sum; }); });
       inner = intro + "<div class=\"ops-tiles\"><div class=\"ops-tile\"><span>Выдачи отдела</span><b>" + teamN + " / " + tp + "</b></div><div class=\"ops-tile\"><span>До плана отдела</span><b>" + Math.max(0, tp - teamN) + "</b></div></div>" +
-        opsLadder(plan0, -1, false, !!kc) +
-        "<div class=\"ops-wrap\"><table class=\"ops-table ops-mini-table\"><thead><tr><th>Менеджер</th><th>Выд. / план</th><th>Ступ.</th><th>" + (kc ? opsEsc(kc.model) : "Ключ.") + "</th><th>Ставка за авто</th><th>Бонус сейчас</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+        opsLadder(plan0, -1, false, !!kc, groups) +
         "<p class=\"ops-note\" style=\"margin:6px 0 0\">Бонус сейчас = выдачи × ставка текущей ступени (с учётом ключевой модели). Итого по отделу: <b>" + opsNum(sumAll) + "</b>.</p>";
     }
   }
@@ -1053,13 +1084,11 @@ function opsViewBonus(){
       body = "<section class=\"card ops-card\"><h2>Моя ступень</h2>" + opsBonusCard(me, p[metric], planOf((state.display || me).split(/\s+/)[0])) + "</section>";
     }
   } else {
-    var trs = roster.map(function(n){
-      var p = by[opsNorm(n)] || opsZero(n), plan = planOf(n), pct = plan ? p[metric] * 100 / plan : 0, idx = opsTierOf(pct), nx = OPS_CFG.bonus.tiers[idx + 1];
-      var ki = opsKeyInfo(m, opsNorm(n), key), high = !!(ki && ki.done), r = opsTierRate2(idx, high), nr = nx ? opsTierRate2(idx + 1, high) : null;
-      return "<tr><td>" + opsEsc(n) + "</td><td>" + p[metric] + "</td><td>" + plan + "</td><td>" + Math.round(pct) + "%</td><td>" + opsEsc(OPS_CFG.bonus.tiers[idx].label) + "</td><td>" + (ki ? ki.n + "/" + ki.plan : "—") + "</td><td>" + (r != null ? opsNum(r) : "—") + "</td><td>" + (r != null ? opsNum(r * p[metric]) : "—") + "</td><td>" + (nx ? opsNeed(plan, p[metric], nx.from) + " до «" + opsEsc(nx.label) + "»" + (r != null && nr != null ? " (+" + opsNum(nr - r) + " за авто)" : "") : "максимум") + "</td></tr>";
-    }).join("");
     var kc = opsKeyActive(key) ? opsKeyCfg() : null;
-    body = "<section class=\"card ops-card\"><h2>Ступени менеджеров · бонус к ЗП</h2><div class=\"ops-wrap\"><table class=\"ops-table\"><thead><tr><th>Менеджер</th><th>" + mName + "</th><th>План</th><th>%</th><th>Ступень</th><th>Ключевая " + (kc ? opsEsc(kc.model) : "") + "</th><th>Ставка за авто</th><th>Бонус сейчас</th><th>До следующей</th></tr></thead><tbody>" + trs + "</tbody></table></div>" + opsRatesTable(key) + "</section>";
+    var groups = opsTierGroups(m, key, by, roster, metric, planOf);
+    body = "<section class=\"card ops-card\"><h2>Ступени менеджеров · бонус к ЗП</h2>" + opsLadder(planOf(""), -1, false, !!kc, groups) +
+      (kc ? "<p class=\"ops-note\">Ключевая модель " + opsEsc(kc.model) + ": план " + kc.plan + " шт. за месяц на менеджера.</p>" : "") + "</section>";
+
   }
   var foot = "<p class=\"ops-note\">Считаются " + mName + " из таблицы трафика. Ставки за авто — как в распоряжении (август): две строки, в зависимости от выполнения плана по ключевой модели. Ставка ступени применяется ко всем выдачам месяца. Личный план " + planOf() + " и план отдела " + tp + " — те же, что BOARD_PLAN и BOARD_PLAN_TEAM в Leaderboard.</p>";
   return "<div class=\"ops\">" + head + warn + bar + team + body + foot + "</div>";
