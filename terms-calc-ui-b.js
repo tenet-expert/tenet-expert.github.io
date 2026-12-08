@@ -58,7 +58,8 @@
         return list.indexOf(months)>=0;
       }
       const kmOff={t4p:1,t7l:1,t9p:1,a8a:1,a8u:1};
-      if(typeof kmId!=="string" || !KM_MODELS.some(x=>x.id===kmId && !kmOff[x.id])){ kmId=(KM_MODELS.find(x=>!kmOff[x.id])||KM_MODELS[0]).id; kmVin=""; }
+      const kmTestPick=(typeof testSaleOf==="function" && typeof kmId==="string")?testSaleOf(kmId):null;/*test-sale-calc*/
+      if(!kmTestPick && (typeof kmId!=="string" || !KM_MODELS.some(x=>x.id===kmId && !kmOff[x.id]))){ kmId=(KM_MODELS.find(x=>!kmOff[x.id])||KM_MODELS[0]).id; kmVin=""; }
       if(typeof kmVin!=="string") kmVin="";
       function kmRopUser(){
         try{
@@ -90,6 +91,79 @@
         if(!hit) return model;
         const over=table.models[model.id];
         return over?Object.assign({}, model, over):model;
+      }
+      if(kmTestPick){/*test-sale-calc: тестовый авто — цена фикс, кредит PANGO*/
+        const ts=kmTestPick;
+        const freshT=(typeof kmShown==="undefined")||kmShown!==kmId;
+        kmShown=kmId;
+        const fix=Math.max(0, Number(ts.fix)||0);
+        const months=kmCreditTerm(kmVal("cMonths", 60));
+        const _d=kmDownRead(fix, freshT);
+        const downMode=_d.downMode==="sum"?"sum":"pct";
+        let downPct=_d.downPct, down=_d.down;
+        if(downMode==="pct"){ downPct=kmCreditPct(downPct); down=Math.round(fix*downPct/100); }
+        down=Math.max(0, Math.min(fix, down));
+        const bundle=typeof PANGO_BUNDLE==="number"?PANGO_BUNDLE:150000;
+        const rA=typeof PANGO_RATE_A==="number"?PANGO_RATE_A:18.4;
+        const rB=typeof PANGO_RATE_B==="number"?PANGO_RATE_B:15.4;
+        const nssR=typeof PANGO_NSS==="number"?PANGO_NSS:0.0089;
+        const yrs=months/12;
+        const base=Math.max(0, fix-down)+bundle;
+        const nss=Math.round(base*nssR*yrs);
+        const credB=base+nss;
+        const payA=calcPay(base+down, down, months, rA);
+        const payB=calcPay(credB+down, down, months, rB);
+        const overA=payA*months-base;
+        const overB=payB*months-credB;
+        const gain=Math.max(0,(Number(ts.rrc)||0)-fix);
+        return banner("Калькулятор","КМ и платёж · база "+TERMS_DATE,"TENET")+`
+        <p class="lead">Тестовый автомобиль: цена фикс, продажа только через PANGO. Скидки, трейд-ин и субсидия не применяются.</p>
+        <div class="km-stage km-pango">
+        <div class="km-chips">${kmChipGroups(ts.id)}</div>
+        <div class="km-layout">
+          <div class="card km-disc">
+            <p class="eyebrow">Тестовый авто · ${escape(ts.model)}</p>
+            <p class="calc-note" style="margin-top:6px">VIN <b>${escape(ts.vin)}</b> · ${ts.year} г. · пробег ${rub(ts.km)} км</p>
+            <div class="bank-row"><span>РРЦ</span><span class="pay">${rub(ts.rrc)} ₽</span></div>
+            ${gain?`<div class="bank-row"><span>Выгода (тестовый авто)</span><span class="pay">− ${rub(gain)} ₽</span></div>`:""}
+            <div class="bank-row pay-top"><span><b>Цена фикс</b></span><span class="pay">${rub(fix)} ₽</span></div>
+            ${ts.tune?`<p class="calc-note">Доп. оборудование на ${rub(ts.tune)} ₽ уже установлено.</p>`:""}
+          </div>
+          <div class="km-credit"><div class="card km-pv">
+            <p class="eyebrow">Первый взнос</p>
+            <div class="km-pv-row">
+              <div class="down-mode">
+                <button type="button" class="chip ${downMode==="sum"?"on":""}" data-down-mode="sum">Сумма, ₽</button>
+                <button type="button" class="chip ${downMode!=="sum"?"on":""}" data-down-mode="pct">Проценты</button>
+              </div>
+              ${downMode==="sum"
+                ?`<label class="field"><span>Первый взнос, ₽</span><input id="cDown" inputmode="numeric" value="${down}" /></label>`
+                :`<label class="field"><span>Первый взнос, %</span><input id="cDownPct" type="number" inputmode="numeric" min="1" max="99" step="1" value="${downPct}" /></label>`}
+              <label class="field"><span>Срок, мес.</span><select id="cMonths" class="km-term">${kmTermOptions(months)}</select></label>
+            </div>
+            <input type="hidden" id="cDownMode" value="${downMode}" />
+            <p class="calc-note">${rub(down)} ₽${downMode==="pct"?" · "+downPct+"% от цены фикс":""} · ПВ от цены фикс ${rub(fix)}</p>
+          </div><div class="km-pays">
+            <div class="pay-col pango km-pay">
+              <p class="eyebrow">Кредит · PANGO · тестовый авто</p>
+              <p class="eyebrow" style="margin-top:8px">18,4% без комиссий</p>
+              <div class="bank-row pay-top"><span><b>Платёж</b><br/><small>${rA}% · ${months} мес. · переплата ~${rub(Math.round(overA))}</small></span><span class="pay">${rub(Math.round(payA))} ₽</span></div>
+              <div class="bank-row"><span>Тело кредита</span><span class="pay">${rub(base)}</span></div>
+              <p class="eyebrow" style="margin-top:8px">15,4% · НСС в теле</p>
+              <div class="bank-row pay-top"><span><b>Платёж</b><br/><small>${rB}% · ${months} мес. · переплата ~${rub(Math.round(overB))}</small></span><span class="pay">${rub(Math.round(payB))} ₽</span></div>
+              <div class="bank-row"><span>Тело с НСС</span><span class="pay">${rub(credB)}</span></div>
+              <details class="calc-more">
+                <summary>Подробности расчёта</summary>
+                <p class="calc-note">Тестовый автомобиль по цене фикс. Каско + GAP + ДМС ${rub(bundle)} всегда в кредите.</p>
+                <div class="bank-row"><span>Цена фикс</span><span class="pay">${rub(fix)}</span></div>
+                <div class="bank-row"><span>Первый взнос</span><span class="pay">${rub(down)}</span></div>
+                <div class="bank-row"><span>Каско + GAP + ДМС</span><span class="pay">${rub(bundle)}</span></div>
+                <div class="bank-row"><span>НСС 0,89% × ${Math.abs(yrs-Math.round(yrs))<0.05?Math.round(yrs):yrs.toFixed(1)} г.</span><span class="pay">${rub(nss)}</span></div>
+              </details>
+            </div>
+          </div></div>
+        </div>
+        </div>`;
       }
       const m0=KM_MODELS.find(x=>x.id===kmId)||KM_MODELS[0];
       const m=kmMgrModel(m0);/*km-mgr*/

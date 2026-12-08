@@ -233,7 +233,6 @@
     }
 
     const TEST_SALE = [
-      {id:"tst8", short:"Tiggo 8 Pro Max", model:"CHERY Tiggo 8 Pro Max", vin:"LVTDD24B5RD409189", rrc:3885000, tune:212000, year:2024, km:3700, fix:2750000},
       {id:"tst4", short:"Tiggo 4", model:"CHERY Tiggo 4", vin:"LVVDB21B8RC106478", rrc:2395000, tune:164200, year:2024, km:4983, fix:2150000},
       {id:"tst9", short:"Tiggo 9", model:"CHERY Tiggo 9", vin:"LVTDD24B9RG094198", rrc:4640000, tune:220000, year:2024, km:3853, fix:3500000},
       {id:"tsa8", short:"Arrizo 8", model:"CHERY Arrizo 8", vin:"LVVDC21B2RD562966", rrc:3260000, tune:230000, year:2024, km:4970, fix:2300000}

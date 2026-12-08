@@ -545,7 +545,7 @@ function opsBonusPrevHtml(){
         "<div class=\"ops-prog\"><i style=\"width:" + Math.min(100, Math.round(pct)) + "%\"></i></div>" +
         (ki ? "<p class=\"ops-keyline" + (ki.done ? " ok" : "") + "\">" + opsEsc(opsKeyText(ki)) + "</p>" : "") +
         opsLadder(plan, idx, high, !!ki) + money +
-        "<p class=\"ops-note\" style=\"margin:6px 0 0\">" + (nx ? "Ещё " + left + " выд. — и ступень «" + opsEsc(nx.label) + "»" + (cur != null && nr != null ? ": +" + opsNum(nr - cur) + " за каждую выдачу" : "") : "Верхняя ступень достигнута") + ".</p>";
+        "<p class=\"ops-note\" style=\"margin:6px 0 0\">" + (nx ? "Ещё " + left + " выд. — и ступень «" + opsEsc(nx.label) + "»" + (cur != null && nr != null ? ": +" + opsNum(nr - cur) + " за каждую выдачу" : "") : "Верхняя ступень достигнута") + ". Ставка ступени применяется ко всем выдачам месяца.</p>";
     } else {
       var plan0 = planOf("");
       var sumAll = 0;
@@ -1061,7 +1061,7 @@ function opsViewBonus(){
     var kc = opsKeyActive(key) ? opsKeyCfg() : null;
     body = "<section class=\"card ops-card\"><h2>Ступени менеджеров · бонус к ЗП</h2><div class=\"ops-wrap\"><table class=\"ops-table\"><thead><tr><th>Менеджер</th><th>" + mName + "</th><th>План</th><th>%</th><th>Ступень</th><th>Ключевая " + (kc ? opsEsc(kc.model) : "") + "</th><th>Ставка за авто</th><th>Бонус сейчас</th><th>До следующей</th></tr></thead><tbody>" + trs + "</tbody></table></div>" + opsRatesTable(key) + "</section>";
   }
-  var foot = "<p class=\"ops-note\">Считаются " + mName + " из таблицы трафика. Ставки за авто — как в распоряжении (август): две строки, в зависимости от выполнения плана по ключевой модели. Личный план " + planOf() + " и план отдела " + tp + " — те же, что BOARD_PLAN и BOARD_PLAN_TEAM в Leaderboard.</p>";
+  var foot = "<p class=\"ops-note\">Считаются " + mName + " из таблицы трафика. Ставки за авто — как в распоряжении (август): две строки, в зависимости от выполнения плана по ключевой модели. Ставка ступени применяется ко всем выдачам месяца. Личный план " + planOf() + " и план отдела " + tp + " — те же, что BOARD_PLAN и BOARD_PLAN_TEAM в Leaderboard.</p>";
   return "<div class=\"ops\">" + head + warn + bar + team + body + foot + "</div>";
 }
 
