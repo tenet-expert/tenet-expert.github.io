@@ -552,11 +552,10 @@ function opsTierMembersHtml(list){
   var hasKey = list.some(function(x){ return x.key != null; });
   var km = hasKey ? opsEsc(list.filter(function(x){ return x.keyModel; })[0].keyModel) : "";
   return "<div class=\"ops-tm\"><table class=\"ops-grid\"><thead><tr><th>Менеджер</th><th>Выдачи</th>" + (hasKey ? "<th>" + km + "</th>" : "") +
-    "<th>Ставка за авто</th><th>Бонус итого</th><th>До след. ступени</th></tr></thead><tbody>" + list.map(function(x){
+    "<th>Ставка за авто</th><th>До след. ступени</th></tr></thead><tbody>" + list.map(function(x){
     return "<tr><td class=\"ops-grid-name\">" + opsEsc(x.name) + "</td><td>" + x.n + "/" + x.plan + "</td>" +
       (hasKey ? "<td>" + x.key + "/" + x.keyPlan + "</td>" : "") +
       "<td>" + (x.rate != null ? opsNum(x.rate) : "—") + "</td>" +
-      "<td><b>" + (x.sum != null ? opsNum(x.sum) : "—") + "</b></td>" +
       "<td>" + (x.left != null ? x.left : "макс.") + "</td></tr>";
   }).join("") + "</tbody></table></div>";
 }
@@ -590,7 +589,7 @@ function opsBonusPrevHtml(){
       var left = nx ? opsNeed(plan, n, nx.from) : 0;
       var money = "";
       if (cur != null) {
-        money = "<div class=\"ops-money\"><div><span>Сейчас, за авто</span><b>" + opsNum(cur) + "</b></div><div><span>Сейчас всего (" + n + " выд.)</span><b>" + opsNum(cur * n) + "</b></div>" +
+        money = "<div class=\"ops-money\"><div><span>Сейчас, за авто</span><b>" + opsNum(cur) + "</b></div>" +
           (nx && nr != null ? "<div><span>След. ступень, за авто</span><b>" + opsNum(nr) + "</b></div><div><span>Разница за авто</span><b class=\"up\">+" + opsNum(nr - cur) + "</b></div>" : "") + "</div>";
       }
       inner = intro + "<div class=\"ops-tiles\"><div class=\"ops-tile\"><span>Выдачи</span><b>" + n + " / " + plan + "</b></div><div class=\"ops-tile\"><span>Ступень</span><b>" + (idx + 1) + " из " + T.length + "</b></div><div class=\"ops-tile\"><span>До следующей</span><b>" + (nx ? left : "—") + "</b></div></div>" +
@@ -601,11 +600,9 @@ function opsBonusPrevHtml(){
     } else {
       var plan0 = planOf("");
       var groups = opsTierGroups(m, key, by, roster, metric, planOf);
-      var sumAll = 0;
-      groups.forEach(function(g){ g.forEach(function(x){ if (x.sum != null) sumAll += x.sum; }); });
       inner = intro + "<div class=\"ops-tiles\"><div class=\"ops-tile\"><span>Выдачи отдела</span><b>" + teamN + " / " + tp + "</b></div><div class=\"ops-tile\"><span>До плана отдела</span><b>" + Math.max(0, tp - teamN) + "</b></div></div>" +
-        opsLadder(plan0, -1, false, !!kc, groups) +
-        "<p class=\"ops-note\" style=\"margin:6px 0 0\">Бонус сейчас = выдачи × ставка текущей ступени (с учётом ключевой модели). Итого по отделу: <b>" + opsNum(sumAll) + "</b>.</p>";
+        opsLadder(plan0, -1, false, !!kc, groups);
+
     }
   }
   return "<section class=\"ops-panel ops-mini\" data-go=\"bonus\" role=\"button\" tabindex=\"0\">" + head + inner +
