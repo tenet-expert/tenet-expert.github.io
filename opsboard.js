@@ -202,6 +202,16 @@ function opsEnsureCss(){
     ".ops-tag-dark{background:#1c1a17!important}",
     ".ops-prio-body{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}",
     ".ops-prio-body .prio-list{margin:6px 0 4px}",
+    ".ts-badge{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:999px;background:#f3e3c3;color:#7a5410;font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap}",
+    ".prio-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 10px}",
+    ".prio-table{width:100%;border-collapse:collapse;table-layout:auto;font-size:13px;background:#fff;border:1px solid #e4dfd4}",
+    ".prio-table th,.prio-table td{border:1px solid #e4dfd4;padding:6px 7px;text-align:left;vertical-align:middle;line-height:1.3;overflow-wrap:normal;word-break:normal}",
+    ".prio-table th{background:#f7f1e6;color:#6b6257;font-weight:700;font-size:11px}",
+    ".prio-table td.prio-car b{font-weight:700}",
+    ".prio-table .prio-vin{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:11px;color:#6b6257;margin-top:1px}",
+    ".prio-table td.prio-num{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}",
+    ".prio-table tr.prio-gone td{color:#9a9a9a}",
+    "@media(max-width:520px){.prio-table{font-size:12px}.prio-table th,.prio-table td{padding:5px 5px}.prio-table .prio-vin{font-size:10px}}",
     ".ops-prio-body .prio-scales{margin-top:4px}",
     ".ops-mini{cursor:pointer;transition:box-shadow .15s,transform .15s}",
     ".ops-mini:hover{box-shadow:0 10px 26px rgba(17,17,20,.10)}",
@@ -211,7 +221,7 @@ function opsEnsureCss(){
     ".ops-conv.ops-conv-4{grid-template-columns:repeat(4,minmax(0,1fr))}",
     ".ops-mini-table{min-width:0!important;font-size:12px}",
     ".ops-rail-logout{margin-top:auto;border-top:1px solid #eee6d8;border-radius:0;padding-top:6px;padding-bottom:6px}",
-    "@media(max-width:860px){.ops-dash-top,.ops-dash-mid{grid-template-columns:minmax(0,1fr)}.ops-dash-top .ops-prev,.ops-dash-top .ops-prio{height:420px}.ops-tiles.ops-tiles-5{grid-template-columns:repeat(3,minmax(0,1fr))}.ops-conv.ops-conv-4{grid-template-columns:repeat(2,minmax(0,1fr))}}",
+    "@media(max-width:860px){.ops-dash-top,.ops-dash-mid{grid-template-columns:minmax(0,1fr)}.ops-dash-top .ops-prev{height:420px}.ops-dash-top .ops-prio{height:auto;max-height:none;overflow:visible}.ops-prio-body{overflow:visible}.ops-tiles.ops-tiles-5{grid-template-columns:repeat(3,minmax(0,1fr))}.ops-conv.ops-conv-4{grid-template-columns:repeat(2,minmax(0,1fr))}}",
     ".ops-asof{font-size:12px;font-weight:700;color:#1f7a4d;background:#e8f6ee;border-radius:999px;padding:3px 9px;white-space:nowrap}",
     ".ops-asof-big{display:inline-block;margin:10px 0 0;font-size:13px}",
     ".ops{max-width:980px;margin:0 auto}",
@@ -392,7 +402,7 @@ function opsPrioHtml(){
   try { body = (typeof prioList === "function") ? prioList() : ""; } catch (e) { body = ""; }
   var n = 0;
   try { n = (typeof TERMS_PRIO !== "undefined") ? TERMS_PRIO.length : 0; } catch (e) {}
-  return "<section class=\"ops-panel ops-prio\" id=\"opsPrio\"><div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-gold\">ПРИОРИТЕТ</span><b>Приоритетные авто</b>" + (n ? "<span class=\"ops-prev-sub\">" + n + " авто</span>" : "") + "</div>" +
+  return "<section class=\"ops-panel ops-prio\" id=\"opsPrio\"><div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-gold\">ПРИОРИТЕТ</span><b>Приоритеты · декабрь 2026</b>" + (n ? "<span class=\"ops-prev-sub\">" + n + " авто</span>" : "") + "</div>" +
     "<div class=\"ops-prio-body\">" + (body || "<p class=\"ops-note\">Список приоритетов недоступен.</p>") + "</div>" +
     "<div class=\"ops-prev-foot\"><span></span><button type=\"button\" class=\"ops-prev-stock\" data-go=\"terms\">Торговые условия →</button></div></section>";
 }

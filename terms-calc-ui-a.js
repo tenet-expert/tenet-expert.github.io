@@ -15,44 +15,32 @@
       }).join("");
     }
     function prioList(){
-      const goal=2, teamGoal=12;
-      const roster=["Ахмадуллин","Велиджанов","Демьянов","Лавров","Сидоров","Спицын","Тальков"];
-      const soldBy={};
-      roster.forEach(n=>{ soldBy[n]=0; });
-      TERMS_PRIO.forEach(r=>{
-        if(r.sold && r.seller) soldBy[r.seller]=(soldBy[r.seller]||0)+1;
+      /* Приоритеты · декабрь 2026 (pt360u): ровно 7 VIN из TERMS_PRIO, в порядке списка.
+         Модель / комплектация / цвет / РРЦ / статус — из текущего склада (STOCK). */
+      const stock=typeof STOCK!=="undefined"&&Array.isArray(STOCK)?STOCK:[];
+      const esc=s=>escape(String(s==null?"":s));
+      const rows=(typeof TERMS_PRIO!=="undefined"?TERMS_PRIO:[]).map(r=>{
+        const vin=String(r.vin||"").toUpperCase();
+        const car=stock.find(c=>c&&String(c.vin||"").toUpperCase()===vin)||null;
+        let status, gone=false;
+        if(!car){ status="нет в стоке"; gone=true; }
+        else{
+          const st=String(car.status||"").toLowerCase();
+          const note=String(car.note||"").trim();
+          if(car.sold||st==="sold"||st==="out"||st==="issued"){ status="Продан"; gone=true; }
+          else if(car.reserved||r.reserved){ status="Бронь"+(note?" · "+note:""); }
+          else if(note){ status=note; }
+          else status=st==="way"?"В пути":"В наличии";
+        }
+        const model=car?(car.name||String(car.model||"").toUpperCase()):(r.model||"");
+        const trim=car&&car.trim?car.trim:(r.trim||"");
+        const color=car&&car.color?car.color:(r.color||"");
+        const price=car&&Number(car.rrc)>0?rub(Number(car.rrc)):"—";
+        return {vin, model, trim, color, price, status, gone};
       });
-      const people=roster.map(name=>({name, n:soldBy[name]||0}));
-      people.sort((a,b)=>b.n-a.n || a.name.localeCompare(b.name,"ru"));
-      const team=Object.keys(soldBy).reduce((s,name)=>s+(soldBy[name]||0),0);
-      const pct=max=>Math.max(0, Math.min(100, Math.round(max)));
-      const teamLeft=Math.max(0, teamGoal-team);
-      const teamBar=`<div class="prio-scale team${team>=teamGoal?" won":""}">
-        <div class="row"><b>Команда</b><span>${team} из ${teamGoal}${team>=teamGoal?" · победа":" · ещё "+teamLeft}</span></div>
-        <div class="prio-track"><div class="prio-fill" style="width:${pct(team*100/teamGoal)}%"></div></div>
-      </div>`;
-      const peopleBars=`<div class="prio-people">`+people.map(p=>{
-        const left=Math.max(0, goal-p.n);
-        const won=p.n>=goal;
-        return `<div class="prio-scale${won?" won":""}">
-          <div class="row"><b>${escape(p.name)}</b><span>${won?"Личный план выполнен":p.n+" из "+goal+" · ещё "+left}</span></div>
-          <div class="prio-track"><div class="prio-fill" style="width:${pct(p.n*100/goal)}%"></div></div>
-        </div>`;
-      }).join("")+`</div>`;
-      const scales=`<div class="prio-scales">${teamBar}${peopleBars}</div>`;
-      return scales+`<ol class="prio-list">`+TERMS_PRIO.map((r,i)=>{
-        const extraSold=/^продан/i.test(String(r.extra||"").replace(/ё/g,"е"));
-        const sold=!!r.sold || extraSold;
-        const hold=!sold && !!r.reserved;
-        const n=r.seller?soldBy[r.seller]||0:0;
-        const mark=sold?(r.seller?`<span class="sold-mark">Продано · ${escape(r.seller)} <i>${n}</i></span>`:`<span class="sold-mark">Продано</span>`):(hold&&r.seller?`<span class="hold-mark">Бронь · ${escape(r.seller)}</span>`:"");
-        const extra=r.extra?` · ${escape(r.extra)}`:"";
-        return `<li class="prio-item${sold?" sold":hold?" hold":""}">
-          <div class="prio-top"><b>${i+1}. ${escape(r.model)} · ${escape(r.trim)}</b>${mark}</div>
-          <div class="prio-meta">${escape(r.vin)} · ${escape(r.color)} · ${escape(r.year)}${extra}</div>
-          <div class="prio-pay">${r.pay?rub(r.pay):"—"} / ${r.bonus?rub(r.bonus):"—"}</div>
-        </li>`;
-      }).join("")+`</ol>`;
+      return `<div class="prio-wrap"><table class="prio-table"><thead><tr><th>Авто · VIN</th><th>РРЦ</th><th>Статус / место</th></tr></thead><tbody>`+
+        rows.map((x,i)=>`<tr class="${x.gone?"prio-gone":""}"><td class="prio-car"><b>${esc(x.model)}${x.trim?" · "+esc(x.trim):""}</b>${x.color?` · ${esc(x.color)}`:""}<div class="prio-vin">${esc(x.vin)}</div></td><td class="prio-num">${x.price}</td><td class="prio-st">${esc(x.status)}</td></tr>`).join("")+
+        `</tbody></table></div>`;
     }
     function kmTrimFit(m, car){
       const t=(car.trim||"").toLowerCase();
@@ -140,8 +128,7 @@
         `<div class="terms-cards">`+TERMS_INV.map(r=>termCard(r.model+" · "+r.trim, escape(r.price), "")).join("")+`</div></section>`+
         `</div>`+
         (typeof stockTestHtml==="function"?stockTestHtml():"")+
-        `<h2>Приоритет · 26.11 · ${TERMS_PRIO.length} авто</h2>`+
-        `<p class="lead">Личный план — нет. Командный план — 13.</p>`+
+        `<h2>Приоритеты · декабрь 2026 · ${TERMS_PRIO.length} авто</h2>`+
         prioList()+
         `<p class="lead">Доплата за 4WD на T7 — 205 000 ₽. Мотор T7 везде 1.6T 150.</p>`+
         `<div class="who-line"><button class="btn ivory" data-go="calc">В калькулятор</button><button class="btn ghost" data-go="docs">Документы</button></div>`+
@@ -211,7 +198,7 @@
       const line=(g,tone)=>groups[g]&&groups[g].length?`<div class="km-line tone-${tone}"><p class="stock-h">${escape(g)}</p><div class="km-grid">${groups[g].map(x=>`<button type="button" class="chip ${x.id===active?"on":""}" data-km-id="${x.id}">${escape(x.name)}<small>${x.brand} · РРЦ ${rub(x.rrc)}</small></button>`).join("")}</div></div>`:"";
       const slot=(cls,html)=>html?`<div class="km-slot ${cls}">${html}</div>`:"";
       const tests=(typeof TEST_SALE!=="undefined"?TEST_SALE:[]);
-      const testSlot=tests.length?slot("s-test", `<div class="km-line tone-test"><p class="stock-h">Тесты в продаже · только PANGO</p><div class="km-grid">${tests.map(x=>`<button type="button" class="chip ${x.id===active?"on":""}" data-km-id="${x.id}">${escape(x.short)}<small>фикс ${rub(x.fix)}</small></button>`).join("")}</div></div>`):"";
+      const testSlot=tests.length?slot("s-test", `<div class="km-line tone-test"><p class="stock-h">Тесты в продаже · только PANGO</p><div class="km-grid">${tests.map(x=>`<button type="button" class="chip ${x.id===active?"on":""}" data-km-id="${x.id}">${escape(x.short)}<small>${x.priceTbd?"цена уточняется":"фикс "+rub(x.fix)}</small>${x.badge?`<small class="ts-badge">${escape(x.badge)}</small>`:""}</button>`).join("")}</div></div>`):"";
       return `<div class="km-board"><span class="km-brand tenet">TENET</span><span class="km-brand plus">TENET PLUS</span><span class="km-brand chery">CHERY</span>`
         +testSlot
         +slot("s-t4",`<div class="km-pair is-2">${line("T4","a")}${line("T4L","a")}</div>`)

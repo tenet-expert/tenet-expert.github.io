@@ -97,6 +97,7 @@
         const freshT=(typeof kmShown==="undefined")||kmShown!==kmId;
         kmShown=kmId;
         const fix=Math.max(0, Number(ts.fix)||0);
+        const tbd=!!ts.priceTbd || !(Number(ts.fix)>0);
         const months=kmCreditTerm(kmVal("cMonths", 60));
         const _d=kmDownRead(fix, freshT);
         const downMode=_d.downMode==="sum"?"sum":"pct";
@@ -123,13 +124,14 @@
         <div class="km-layout">
           <div class="card km-disc">
             <p class="eyebrow">Тестовый авто · ${escape(ts.model)}</p>
-            <p class="calc-note" style="margin-top:6px">VIN <b>${escape(ts.vin)}</b> · ${ts.year} г. · пробег ${rub(ts.km)} км</p>
-            <div class="bank-row"><span>РРЦ</span><span class="pay">${rub(ts.rrc)} ₽</span></div>
+            ${ts.badge?`<p style="margin:6px 0 0"><span class="ts-badge">${escape(ts.badge)}</span></p>`:""}
+            <p class="calc-note" style="margin-top:6px">VIN <b>${escape(ts.vin)}</b>${ts.trim?" · "+escape(ts.trim):""} · ${ts.year} г. · пробег ${rub(ts.km)} км${ts.color?" · "+escape(ts.color):""}${ts.salon?" · салон "+escape(String(ts.salon).toLowerCase()):""}</p>
+            ${tbd?`<div class="bank-row pay-top"><span><b>Цена</b></span><span class="pay">цена уточняется</span></div>`:`<div class="bank-row"><span>РРЦ</span><span class="pay">${rub(ts.rrc)} ₽</span></div>
             ${gain?`<div class="bank-row"><span>Выгода (тестовый авто)</span><span class="pay">− ${rub(gain)} ₽</span></div>`:""}
-            <div class="bank-row pay-top"><span><b>Цена фикс</b></span><span class="pay">${rub(fix)} ₽</span></div>
+            <div class="bank-row pay-top"><span><b>Цена фикс</b></span><span class="pay">${rub(fix)} ₽</span></div>`}
             ${ts.tune?`<p class="calc-note">Доп. оборудование на ${rub(ts.tune)} ₽ уже установлено.</p>`:""}
           </div>
-          <div class="km-credit"><div class="card km-pv">
+          <div class="km-credit">${tbd?`<div class="card km-pv"><p class="eyebrow">Кредит · PANGO · тестовый авто</p><p class="calc-note" style="margin-top:6px">Цена уточняется — расчёт кредита PANGO появится, когда будет известна цена.</p></div>`:`<div class="card km-pv">
             <p class="eyebrow">Первый взнос</p>
             <div class="km-pv-row">
               <div class="down-mode">
@@ -161,7 +163,7 @@
                 <div class="bank-row"><span>НСС 0,89% × ${Math.abs(yrs-Math.round(yrs))<0.05?Math.round(yrs):yrs.toFixed(1)} г.</span><span class="pay">${rub(nss)}</span></div>
               </details>
             </div>
-          </div></div>
+          </div></div>`}
         </div>
         </div>`;
       }

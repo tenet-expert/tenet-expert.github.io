@@ -235,7 +235,8 @@
     const TEST_SALE = [
       {id:"tst4", short:"Tiggo 4", model:"CHERY Tiggo 4", vin:"LVVDB21B8RC106478", rrc:2395000, tune:164200, year:2024, km:4983, fix:2150000},
       {id:"tst9", short:"Tiggo 9", model:"CHERY Tiggo 9", vin:"LVTDD24B9RG094198", rrc:4640000, tune:220000, year:2024, km:3853, fix:3500000},
-      {id:"tsa8", short:"Arrizo 8", model:"CHERY Arrizo 8", vin:"LVVDC21B2RD562966", rrc:3260000, tune:230000, year:2024, km:4970, fix:2300000}
+      {id:"tsa8", short:"Arrizo 8", model:"CHERY Arrizo 8", vin:"LVVDC21B2RD562966", rrc:3260000, tune:230000, year:2024, km:4970, fix:2300000},
+      {id:"tst7l", short:"Tiggo 7 L", model:"CHERY TIGGO 7 L", trim:"1.6T DCT Prime", vin:"EDEDB21B3SD714716", year:2025, color:"GX Светло-серый", salon:"Коричневый", km:40, badge:"сдана в трейд-ин", priceTbd:true},
     ];
     function testSaleOf(id){ return (typeof TEST_SALE!=="undefined" && TEST_SALE.find(x=>x.id===id)) || null; }
     function stockVinNorm(s){
@@ -246,13 +247,13 @@
       const cars=(typeof TEST_SALE!=="undefined"?TEST_SALE:[]).filter(c=>!q || stockVinNorm(c.vin).indexOf(q)>=0);
       if(!cars.length) return "";
       const rows=cars.map(c=>`<tr>
-        <td><b>${escape(c.model)}</b></td>
+        <td><b>${escape(c.model)}</b>${c.trim?`<br/><small>${escape(c.trim)}</small>`:""}${c.color?`<br/><small>${escape(c.color)}${c.salon?" · салон "+escape(String(c.salon).toLowerCase()):""}</small>`:""}${c.badge?`<br/><span class="ts-badge">${escape(c.badge)}</span>`:""}</td>
         <td>${escape(c.vin)}</td>
-        <td>${rub(c.rrc)} ₽</td>
-        <td>${rub(c.tune)} ₽</td>
+        <td>${c.priceTbd?"цена уточняется":rub(c.rrc)+" ₽"}</td>
+        <td>${c.priceTbd?"—":rub(c.tune)+" ₽"}</td>
         <td>${c.year}</td>
         <td>${rub(c.km)} км</td>
-        <td>${rub(c.fix)} ₽</td>
+        <td>${c.priceTbd?"цена уточняется":rub(c.fix)+" ₽"}</td>
         <td><button type="button" class="chip" data-km-id="${c.id}">Калькулятор</button></td>
       </tr>`).join("");
       return `<div class="card"><p class="eyebrow">Тесты в продаже</p><h3 style="margin:4px 0 8px">Цена фикс</h3><p class="tune-note">Как в таблице отдела. Продажа на Авито, только через PANGO. Скидки директа и флита не действуют, тюнинг уже в машине.</p><div class="tune-scroll"><table class="tune-table test-sale"><thead><tr><th>Модель</th><th>VIN</th><th>Цена розница</th><th>Сумма тюнинга</th><th>Год</th><th>Пробег</th><th>Цена фикс</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;

@@ -1260,8 +1260,38 @@ def pin_km_month_start(text):
     return text
 
 
+# 08.12.2026 (pt360u): «Приоритеты декабрь» — ровно 7 VIN от владельца.
+# Синк ТУ (канон sanchesefn) и пины pin_t7 / pin_t8_prio возвращают старый список 26.11,
+# поэтому в самом конце сборки список и PRIO_VINS заменяются на декабрьские.
+PRIO_DEC_2026 = [
+    ("T7", "EDEFB32B8TE105355", "Актив", "Белый"),
+    ("T7", "EDEFB32B6TE114782", "Актив", "Светло-серый"),
+    ("T7", "EDEFB32B7TE114791", "Актив", "Светло-серый"),
+    ("T8", "EDXGB32B0TE089261", "Актив 5 мест 2WD", "Светло-серый"),
+    ("T8", "EDXGB32B1TE110196", "Прайм 5 мест 2WD", "Белый"),
+    ("T8", "EDXGB32B8TE110275", "Прайм 5 мест 2WD", "Чёрный"),
+    ("T8", "EDXGD34B8TE095641", "Прайм 7 мест 4WD", "Чёрный"),
+]
+
+
+def pin_prio_dec_2026(text):
+    rows = ",\n".join(
+        '      {model:"%s",vin:"%s",trim:"%s",year:"2026",color:"%s",extra:"",pay:1000,kmTi:0,kmCash:50}' % r
+        for r in PRIO_DEC_2026
+    )
+    block = "    const TERMS_PRIO = [\n" + rows + "\n    ];"
+    sp = _span(text, "TERMS_PRIO")
+    if sp:
+        text = text[:sp[0]] + block + text[sp[1]:]
+    pv = "    const PRIO_VINS = new Set([" + ", ".join('"%s"' % r[1] for r in PRIO_DEC_2026) + "]);"
+    sp = _span(text, "PRIO_VINS")
+    if sp:
+        text = text[:sp[0]] + pv + text[sp[1]:]
+    return text
+
+
 def apply(text):
-    return pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text)))))))))
+    return pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))
 
 
 def main():
