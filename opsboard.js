@@ -120,7 +120,7 @@ function opsEnsureCss(){
     ".ops-prev-more,.ops-prev-stock{border:0;background:transparent;color:#1c1a17;font:700 13px/1 Inter,Arial,sans-serif;padding:8px 4px;cursor:pointer}",
     ".ops-prev-stock{color:var(--muted)}",
     "body.ops-rail-on .wrap{padding-left:96px;transition:padding-left .24s cubic-bezier(.2,.8,.2,1)}",
-    "@media(min-width:721px){body.ops-rail-on.ops-rail-open .wrap{padding-left:calc(max(20vw, 240px) + 28px)}}",
+    "@media(min-width:769px){body.ops-rail-on.ops-rail-open .wrap{padding-left:calc(max(20vw, 240px) + 28px)}}",
     "#opsRail{position:fixed;left:12px;top:12px;bottom:12px;width:68px;z-index:60;background:#fffcf7;color:#1c1a17;border:1px solid #e4dfd4;border-radius:18px;box-shadow:0 10px 30px rgba(17,17,20,.08);display:flex;flex-direction:column;transition:width .24s cubic-bezier(.2,.8,.2,1);overflow:visible}",
     "#opsRail[hidden]{display:none}",
     "body.ops-rail-open #opsRail{width:20vw;min-width:240px}",
@@ -138,7 +138,26 @@ function opsEnsureCss(){
     ".ops-rail-list::-webkit-scrollbar{width:0;height:0;display:none}",
     "#opsRailTip{position:fixed;z-index:80;background:#1c1a17;color:#fff;font:600 12px/1 Inter,Arial,sans-serif;padding:8px 10px;border-radius:8px;pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.18)}",
     "#opsRailTip.show{opacity:1}",
-    "@media(max-width:720px){body.ops-rail-on .wrap{padding-left:76px;padding-right:8px}#opsRail{left:6px;top:6px;bottom:6px;width:60px;border-radius:16px}body.ops-rail-open #opsRail{width:80vw;min-width:0}body.ops-rail-open #opsRailBd{display:block;position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:55}}",
+        "#opsTabBar{display:none}",
+    "@media(max-width:768px){" +
+      "body.ops-rail-on .wrap{padding-left:12px!important;padding-right:12px!important;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}" +
+      "#opsRail{left:0;right:0;top:auto;bottom:calc(56px + env(safe-area-inset-bottom,0px));width:100%;min-width:0;max-height:min(82vh,720px);border-radius:20px 20px 0 0;padding-bottom:0;transform:translateY(calc(100% + 56px + env(safe-area-inset-bottom,0px) + 12px));transition:transform .26s cubic-bezier(.2,.8,.2,1);z-index:70;box-shadow:0 -8px 30px rgba(17,17,20,.14)}" +
+      "body.ops-rail-open #opsRail{width:100%;min-width:0;transform:none}" +
+      "#opsRail::before{content:\"\";display:block;width:40px;height:4px;border-radius:2px;background:#ddd4c4;margin:8px auto 2px}" +
+      "body.ops-rail-on #opsRailBd{display:block;position:fixed;inset:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));background:rgba(20,18,16,.32);z-index:65;opacity:0;pointer-events:none;transition:opacity .22s}" +
+      "body.ops-rail-open #opsRailBd{opacity:1;pointer-events:auto}" +
+      "#opsRail .ops-rail-toggle{display:none}" +
+      "#opsRail .ops-rail-ico{flex-basis:34px;width:34px;height:34px;border-radius:10px;color:#5b554d}" +
+      "#opsRail .ops-rail-ico svg{width:19px;height:19px;stroke-width:1.5}" +
+      "#opsRail .ops-rail-label{opacity:1;transform:none;font-weight:500}" +
+      "#opsRail .ops-rail-cap{display:inline}" +
+      "#opsRail .ops-rail-item{font-weight:500;padding:3px 4px}" +
+      "body.ops-rail-on #opsTabBar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:72;height:calc(56px + env(safe-area-inset-bottom,0px));padding:4px 6px env(safe-area-inset-bottom,0px);background:rgba(255,252,247,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid #e9e1d3;box-shadow:0 -2px 12px rgba(17,17,20,.05)}" +
+      ".ops-tab{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:#7a736a;font:500 10.5px/1.1 Inter,Arial,sans-serif;padding:4px 2px;border-radius:12px;cursor:pointer}" +
+      ".ops-tab svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}" +
+      ".ops-tab.on{color:#c81e2b;font-weight:700}" +
+      "body.ops-rail-open #opsTabBar{z-index:72}" +
+    "}",
     ".ops-rail-grp{display:flex;align-items:center;gap:8px;height:22px;margin:4px 14px 0}",
     ".ops-rail-grp::after{content:\"\";flex:1;height:1px;background:#e4dfd4}",
     ".ops-rail-grp:first-child{margin-top:0}",
@@ -893,6 +912,28 @@ function opsRailHtml(){
     "<button type=\"button\" class=\"ops-rail-item ops-rail-logout\" data-ops-logout=\"1\" data-tip=\"Выйти\" aria-label=\"Выйти\"><span class=\"ops-rail-ico\">" + opsIcon("logout") + "</span><span class=\"ops-rail-label\">Выйти</span></button>";
 }
 function opsRailSig(){ return opsRailItems().map(function(i){ return i[0]; }).join(",") + "|" + opsCurView() + "|" + (OPS_UI.railOpen ? 1 : 0); }
+/* pt368u: мобильная нижняя панель вкладок (≤768px): Калькулятор, Склад, ТУ, Ещё (полное меню — нижний лист). */
+var OPS_TABS = [["calc", "calc", "Калькулятор"], ["stock", "car", "Склад"], ["terms", "tag", "ТУ"], ["more", "menu", "Ещё"]];
+function opsTabBarSync(show){
+  var bar = document.getElementById("opsTabBar");
+  if (!show) { if (bar) bar.hidden = true; document.body.classList.remove("ops-tabbar-on"); return; }
+  if (!bar) {
+    bar = document.createElement("nav");
+    bar.id = "opsTabBar";
+    bar.setAttribute("aria-label", "Основные разделы");
+    document.body.appendChild(bar);
+  }
+  bar.hidden = false;
+  document.body.classList.add("ops-tabbar-on");
+  var cur = opsCurView();
+  var allowed = opsRailItems().map(function(i){ return i[0]; });
+  var html = OPS_TABS.filter(function(tb){ return tb[0] === "more" || allowed.indexOf(tb[0]) >= 0; }).map(function(tb){
+    var on = tb[0] === "more" ? OPS_UI.railOpen : (!OPS_UI.railOpen && tb[0] === cur);
+    return "<button type=\"button\" class=\"ops-tab" + (on ? " on" : "") + "\" data-ops-tab=\"" + tb[0] + "\" aria-label=\"" + (tb[0] === "more" ? "Ещё — все разделы" : tb[2]) + "\"" + (tb[0] === "more" ? " aria-expanded=\"" + (OPS_UI.railOpen ? "true" : "false") + "\"" : "") + ">" + opsIcon(tb[1]) + "<span>" + tb[2] + "</span></button>";
+  }).join("");
+  var sig = html;
+  if (bar.getAttribute("data-sig") !== sig) { bar.innerHTML = html; bar.setAttribute("data-sig", sig); }
+}
 function opsRailSync(){
   var v = opsCurView();
   var logged = false;
@@ -902,6 +943,7 @@ function opsRailSync(){
   if (hide) {
     if (rail) rail.hidden = true;
     document.body.classList.remove("ops-rail-on", "ops-rail-open");
+    opsTabBarSync(false);
     return;
   }
   if (!rail) {
@@ -918,6 +960,7 @@ function opsRailSync(){
   document.body.classList.toggle("ops-rail-open", OPS_UI.railOpen);
   var sig = opsRailSig();
   if (rail.getAttribute("data-sig") !== sig) { rail.innerHTML = opsRailHtml(); rail.setAttribute("data-sig", sig); }
+  opsTabBarSync(true);
 }
 /* подсказка с названием раздела при наведении на свёрнутую полосу */
 function opsTip(btn){
@@ -941,6 +984,28 @@ if (!window.__opsTipBound) {
     var b = ev.target && ev.target.closest ? ev.target.closest("#opsRail .ops-rail-item") : null;
     if (b && !(ev.relatedTarget && b.contains(ev.relatedTarget))) opsTip(null);
   });
+}
+
+/* pt368u: свайп вниз по нижнему листу меню закрывает его (мобильный). */
+if (!window.__opsSheetSwipe) {
+  window.__opsSheetSwipe = true;
+  var swY = null, swX = null;
+  document.addEventListener("touchstart", function(ev){
+    if (!OPS_UI.railOpen || !window.matchMedia || !window.matchMedia("(max-width:768px)").matches) { swY = null; return; }
+    var r = document.getElementById("opsRail");
+    if (!r || !r.contains(ev.target) || ev.touches.length !== 1) { swY = null; return; }
+    swY = ev.touches[0].clientY; swX = ev.touches[0].clientX;
+  }, { passive: true });
+  document.addEventListener("touchend", function(ev){
+    if (swY == null) return;
+    var tch = ev.changedTouches && ev.changedTouches[0];
+    if (tch) {
+      var dy = tch.clientY - swY, dx = Math.abs(tch.clientX - swX);
+      var list = ev.target && ev.target.closest ? ev.target.closest(".ops-rail-list") : null;
+      if (dy > 60 && dx < 50 && (!list || list.scrollTop <= 0)) opsRailSet(false);
+    }
+    swY = null;
+  }, { passive: true });
 }
 function opsRailSet(open){
   OPS_UI.railOpen = !!open;
@@ -1293,6 +1358,15 @@ if (!window.__opsUiBound) {
         state.surname = ""; state.display = ""; state.authed = false; state.rop = false; save();
         view = "login"; paper = []; mode = "exam"; done = false; render();
       } catch (e) {}
+      return;
+    }
+    var tb = ev.target && ev.target.closest ? ev.target.closest("[data-ops-tab]") : null;
+    if (tb) {
+      var tid = tb.getAttribute("data-ops-tab");
+      if (tid === "more") { opsRailSet(!OPS_UI.railOpen); return; }
+      if (OPS_UI.railOpen) opsRailSet(false);
+      try { if (typeof goSection === "function") goSection(tid); } catch (e) {}
+      opsTabBarSync(true);
       return;
     }
     if (ev.target && ev.target.closest && ev.target.closest(".ops-fpdf a")) return;
