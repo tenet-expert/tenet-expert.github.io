@@ -158,6 +158,8 @@ function opsEnsureCss(){
     ".ops-mini-table{min-width:0!important;font-size:12px}",
     ".ops-rail-logout{margin-top:auto;border-top:1px solid #eee6d8;border-radius:0;padding-top:6px;padding-bottom:6px}",
     "@media(max-width:860px){.ops-dash-top,.ops-dash-mid{grid-template-columns:minmax(0,1fr)}.ops-prio-body{max-height:360px}.ops-tiles.ops-tiles-5{grid-template-columns:repeat(3,minmax(0,1fr))}.ops-conv.ops-conv-4{grid-template-columns:repeat(2,minmax(0,1fr))}}",
+    ".ops-asof{font-size:12px;font-weight:700;color:#1f7a4d;background:#e8f6ee;border-radius:999px;padding:3px 9px;white-space:nowrap}",
+    ".ops-asof-big{display:inline-block;margin:10px 0 0;font-size:13px}",
     ".ops{max-width:980px;margin:0 auto}",
     ".ops-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}",
     ".ops-note{margin:6px 0;color:var(--muted);font-size:13px}",
@@ -314,10 +316,26 @@ function opsPrioHtml(){
     "<div class=\"ops-prio-body\">" + (body || "<p class=\"ops-note\">Список приоритетов недоступен.</p>") + "</div>" +
     "<div class=\"ops-prev-foot\"><span></span><button type=\"button\" class=\"ops-prev-stock\" data-go=\"terms\">Торговые условия →</button></div></section>";
 }
+/* «данные на ДД.ММ.ГГГГ» — самый поздний день, который есть в строках таблицы трафика за месяц.
+   Если строк нет, показываем время загрузки и прямо пишем, что это время загрузки. */
+function opsDataAsOf(m){
+  if (!m) return "";
+  var best = 0, bestS = "";
+  (m.rows || []).forEach(function(r){
+    var mm = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(r.d || "");
+    if (!mm) return;
+    var k = +mm[3] * 10000 + +mm[2] * 100 + +mm[1];
+    if (k > best) { best = k; bestS = mm[1] + "." + mm[2] + "." + mm[3]; }
+  });
+  if (bestS) return "данные на " + bestS;
+  if (m.at) return "время загрузки " + opsFmtSam(m.at) + " (Самара)";
+  return "";
+}
 function opsFunnelPrevHtml(){
   var key = opsMonthKey(new Date());
   var m = OPS.months[key];
-  var head = "<div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-dark\">ВОРОНКА</span><b>Воронка · " + opsEsc(OPS_MONTHS[+key.slice(5) - 1]) + "</b></div>";
+  var asof = opsDataAsOf(m);
+  var head = "<div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-dark\">ВОРОНКА</span><b>Воронка · " + opsEsc(OPS_MONTHS[+key.slice(5) - 1]) + "</b>" + (asof ? "<span class=\"ops-asof\">" + opsEsc(asof) + "</span>" : "") + "</div>";
   var inner;
   if (!m) inner = "<p class=\"ops-note\">Загружаю данные трафика…</p>";
   else if (m.missing || m.fail) inner = "<p class=\"ops-note\">Не удалось получить таблицу трафика.</p>";
@@ -740,7 +758,8 @@ function opsViewFunnel(){
     Promise.all(need.map(opsLoadMonth)).then(function(){ if (view === "funnel") render(); });
   }
   var head = opsHead("Воронка менеджера", "TENET · Продажи");
-  var bar = "<div class=\"ops-bar\">" + opsChip("period", "cur", "Этот месяц · " + OPS_MONTHS[+curKey.slice(5) - 1], OPS.period === "cur") + opsChip("period", "prev", "Прошлый · " + OPS_MONTHS[+prevKey.slice(5) - 1], OPS.period === "prev") + "</div>";
+  var asofFull = opsDataAsOf(OPS.months[key]);
+  var bar = (asofFull ? "<p class=\"ops-asof ops-asof-big\">Воронка: " + opsEsc(asofFull) + "</p>" : "") + "<div class=\"ops-bar\">" + opsChip("period", "cur", "Этот месяц · " + OPS_MONTHS[+curKey.slice(5) - 1], OPS.period === "cur") + opsChip("period", "prev", "Прошлый · " + OPS_MONTHS[+prevKey.slice(5) - 1], OPS.period === "prev") + "</div>";
   var m = OPS.months[key];
   if (!m) return "<div class=\"ops\">" + head + bar + "<p class=\"ops-note\">Загружаю таблицы трафика…</p></div>";
   if (m.missing || m.fail) return "<div class=\"ops\">" + head + bar + "<div class=\"card ops-card\"><p>Не удалось получить таблицу трафика за " + opsPeriodTitle(key) + ". Проверьте интернет и повторите позже.</p></div></div>";
