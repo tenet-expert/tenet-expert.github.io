@@ -15,31 +15,45 @@
       }).join("");
     }
     function prioList(){
-      /* Приоритеты · декабрь 2026 (pt360u): ровно 7 VIN из TERMS_PRIO, в порядке списка.
-         Модель / комплектация / цвет / РРЦ / статус — из текущего склада (STOCK). */
+      /* Приоритеты · декабрь 2026: ровно 7 VIN из TERMS_PRIO, в порядке списка.
+         Модель / комплектация / цвет / РРЦ — из текущего склада (STOCK).
+         pt362u: без «Статус / место»; + «Срок хранения» (дней с даты поступления «с ДД.ММ.ГГГГ» в note склада до сегодня)
+         + «Способ продажи» (спец / флит / уточнить). */
       const stock=typeof STOCK!=="undefined"&&Array.isArray(STOCK)?STOCK:[];
       const esc=s=>escape(String(s==null?"":s));
+      function saleWay(vin, car){
+        if(!car) return "уточнить";
+        if(car.invoice || car.spec) return "спец";
+        if(car.corp || (typeof CORP_VINS!=="undefined" && CORP_VINS.has(vin))) return "флит";
+        return "уточнить";
+      }
+      function arrival(car){
+        const m=car && /с\s+(\d{2})\.(\d{2})\.(\d{4})/.exec(String(car.note||""));
+        if(!m) return null;
+        return {txt:m[1]+"."+m[2]+"."+m[3], utc:Date.UTC(+m[3], +m[2]-1, +m[1])};
+      }
+      const now=new Date();
+      const todayUtc=Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
       const rows=(typeof TERMS_PRIO!=="undefined"?TERMS_PRIO:[]).map(r=>{
         const vin=String(r.vin||"").toUpperCase();
         const car=stock.find(c=>c&&String(c.vin||"").toUpperCase()===vin)||null;
-        let status, gone=false;
-        if(!car){ status="нет в стоке"; gone=true; }
+        let gone=false;
+        if(!car) gone=true;
         else{
           const st=String(car.status||"").toLowerCase();
-          const note=String(car.note||"").trim();
-          if(car.sold||st==="sold"||st==="out"||st==="issued"){ status="Продан"; gone=true; }
-          else if(car.reserved||r.reserved){ status="Бронь"+(note?" · "+note:""); }
-          else if(note){ status=note; }
-          else status=st==="way"?"В пути":"В наличии";
+          if(car.sold||st==="sold"||st==="out"||st==="issued") gone=true;
         }
         const model=car?(car.name||String(car.model||"").toUpperCase()):(r.model||"");
         const trim=car&&car.trim?car.trim:(r.trim||"");
         const color=car&&car.color?car.color:(r.color||"");
         const price=car&&Number(car.rrc)>0?rub(Number(car.rrc)):"—";
-        return {vin, model, trim, color, price, status, gone};
+        const arr=arrival(car);
+        let days=null;
+        if(arr) days=Math.max(0, Math.round((todayUtc-arr.utc)/86400000));
+        return {vin, model, trim, color, price, gone, days, arrTxt:arr?arr.txt:"", sale:saleWay(vin, car), notStock:!car};
       });
-      return `<div class="prio-wrap"><table class="prio-table"><thead><tr><th>Авто · VIN</th><th>РРЦ</th><th>Статус / место</th></tr></thead><tbody>`+
-        rows.map((x,i)=>`<tr class="${x.gone?"prio-gone":""}"><td class="prio-car"><b>${esc(x.model)}${x.trim?" · "+esc(x.trim):""}</b>${x.color?` · ${esc(x.color)}`:""}<div class="prio-vin">${esc(x.vin)}</div></td><td class="prio-num">${x.price}</td><td class="prio-st">${esc(x.status)}</td></tr>`).join("")+
+      return `<div class="prio-wrap"><table class="prio-table"><thead><tr><th>Авто · VIN</th><th>Срок хранения</th><th>Способ продажи</th></tr></thead><tbody>`+
+        rows.map(x=>`<tr class="${x.gone?"prio-gone":""}"><td class="prio-car"><b>${esc(x.model)}${x.trim?" · "+esc(x.trim):""}</b>${x.color?` · ${esc(x.color)}`:""}<div class="prio-vin">${esc(x.vin)}</div><div class="prio-rrc">РРЦ ${x.price}</div>${x.notStock?`<div class="prio-nostock">нет в стоке</div>`:""}</td><td class="prio-days">${x.days==null?"—":`${x.days} дн.`}${x.arrTxt?`<div class="prio-arr">с ${esc(x.arrTxt)}</div>`:""}</td><td class="prio-sale">${esc(x.sale)}</td></tr>`).join("")+
         `</tbody></table></div>`;
     }
     function kmTrimFit(m, car){
@@ -128,7 +142,7 @@
         `<div class="terms-cards">`+TERMS_INV.map(r=>termCard(r.model+" · "+r.trim, escape(r.price), "")).join("")+`</div></section>`+
         `</div>`+
         (typeof stockTestHtml==="function"?stockTestHtml():"")+
-        `<h2>Приоритеты · декабрь 2026 · ${TERMS_PRIO.length} авто</h2>`+
+        `<h2>Приоритеты · декабрь 2026 · ${TERMS_PRIO.length} авто <span class="prio-fine">Штраф 1000</span></h2>`+
         prioList()+
         `<p class="lead">Доплата за 4WD на T7 — 205 000 ₽. Мотор T7 везде 1.6T 150.</p>`+
         `<div class="who-line"><button class="btn ivory" data-go="calc">В калькулятор</button><button class="btn ghost" data-go="docs">Документы</button></div>`+

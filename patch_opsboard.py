@@ -68,6 +68,15 @@ def main():
             if (ROOT / n).exists():
                 shutil.copyfile(ROOT / n, site / n)
                 print("opsboard: copied", n)
+    # PDF-отчёты воронки (reports/funnel/...) — копируем в _site с сохранением структуры.
+    rep = ROOT / "reports"
+    if rep.is_dir() and site.is_dir():
+        for src in rep.rglob("*"):
+            if src.is_file():
+                dst = site / src.relative_to(ROOT)
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, dst)
+        print("opsboard: copied reports/")
 
 
 if __name__ == "__main__":

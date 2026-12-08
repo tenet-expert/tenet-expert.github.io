@@ -19,7 +19,7 @@ var OPS_DEF = {
   }
 };
 var OPS_CFG = JSON.parse(JSON.stringify(OPS_DEF));
-var OPS = { period: "cur", team: "all", who: "", newsRange: 1, months: {}, loading: {}, news: null, newsLoading: false, apr: null, cfgDone: false };
+var OPS = { period: "cur", team: "all", who: "", newsRange: 1, months: {}, loading: {}, news: null, newsLoading: false, apr: null, cfgDone: false, fdept: "t" };
 var OPS_MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 var OPS_STAGE = { td: 4, meet: 3, visit: 3, call: 2, web: 1, none: 0 };
 var OPS_STAGE_NAME = ["—", "Интернет", "Звонок", "Визит", "Тест-драйв"];
@@ -149,7 +149,8 @@ function opsEnsureCss(){
     ".ops-nf-chip i{font-style:normal;color:var(--muted);font-weight:600;margin-left:3px}",
     ".ops-nf-chip.on{background:#1c1a17;border-color:#1c1a17;color:#fff}.ops-nf-chip.on i{color:#d8d2c4}",
     ".ops-prev-list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;padding-right:4px;overscroll-behavior:contain}",
-    ".ops-dash-top .ops-prev,.ops-dash-top .ops-prio{height:460px;overflow:hidden}",
+    ".ops-dash-top .ops-prev{height:460px;overflow:hidden}",
+    ".ops-dash-top .ops-prio{min-height:460px;height:auto;overflow:visible}",
     ".ops-prev-list .ops-empty{padding:18px 0}",
     ".ops-dot.spec{background:#7c3aed}",
     ".ops-fbs{display:flex;flex-direction:column;gap:5px;margin:2px 0 8px}",
@@ -212,6 +213,31 @@ function opsEnsureCss(){
     ".prio-table td.prio-num{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}",
     ".prio-table tr.prio-gone td{color:#9a9a9a}",
     "@media(max-width:520px){.prio-table{font-size:12px}.prio-table th,.prio-table td{padding:5px 5px}.prio-table .prio-vin{font-size:10px}}",
+    ".prio-fine{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#fbe9e7;color:#a33a2a;border:1px solid #f0c4bc;font-size:12px;font-weight:700;vertical-align:middle;white-space:nowrap}",
+    ".prio-table td.prio-days{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}",
+    ".prio-table .prio-rrc{font-size:11px;color:#6b6257;margin-top:1px;white-space:nowrap}",
+    ".prio-table .prio-arr{font-size:10px;color:#8a8073;margin-top:1px}",
+    ".prio-table td.prio-sale{text-align:center;white-space:nowrap}",
+    ".prio-table .prio-nostock{font-size:10px;color:#a33a2a}",
+    ".ops-fdept{margin:4px 0 8px;display:flex;gap:6px}",
+    ".ops-ftiles{grid-template-columns:repeat(7,minmax(0,1fr))}",
+    ".ops-table.ops-ftable{min-width:0;font-size:12px;table-layout:fixed}",
+    ".ops-ftable th{white-space:normal;line-height:1.15}",
+    ".ops-ftable th:first-child,.ops-ftable td:first-child{width:22%;white-space:normal}",
+    ".ops-table.ops-ftable th,.ops-table.ops-ftable td{text-align:center;padding:5px 2px}",
+    ".ops-table.ops-ftable th{white-space:normal;letter-spacing:0}",
+    ".ops-wrap:has(>.ops-ftable){container-type:inline-size}",
+    ".ops-fh-m{display:none}",
+    "@media(max-width:560px){.ops-fh-d{display:none}.ops-fh-m{display:inline}}",
+    "@container (max-width:500px){.ops-fh-d{display:none}.ops-fh-m{display:inline}.ops-table.ops-ftable th{font-size:8.5px}}",
+    "@media(max-width:560px){.ops-table.ops-ftable th{font-size:8.5px}}",
+    ".ops-table.ops-ftable td:not(:first-child){white-space:nowrap}",
+    "@media(max-width:560px){.ops-table.ops-ftable th,.ops-table.ops-ftable td{padding-left:1px;padding-right:1px}.ops-table.ops-ftable td:not(:first-child){font-size:10px}}",
+    ".ops-ftable th:first-child,.ops-ftable td:first-child{text-align:left}",
+    ".ops-ftable tr.ops-tot td{font-weight:700;border-top:2px solid #d8cdb8}",
+    ".ops-fpdf{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}",
+    ".ops-fpdf-btn{font-size:13px;padding:6px 12px}",
+    "@media(max-width:560px){.ops-ftiles{grid-template-columns:repeat(4,minmax(0,1fr))}.ops-ftable{font-size:10.5px}.ops-ftable th,.ops-ftable td{padding:4px 3px}}",
     ".ops-prio-body .prio-scales{margin-top:4px}",
     ".ops-mini{cursor:pointer;transition:box-shadow .15s,transform .15s}",
     ".ops-mini:hover{box-shadow:0 10px 26px rgba(17,17,20,.10)}",
@@ -402,7 +428,7 @@ function opsPrioHtml(){
   try { body = (typeof prioList === "function") ? prioList() : ""; } catch (e) { body = ""; }
   var n = 0;
   try { n = (typeof TERMS_PRIO !== "undefined") ? TERMS_PRIO.length : 0; } catch (e) {}
-  return "<section class=\"ops-panel ops-prio\" id=\"opsPrio\"><div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-gold\">ПРИОРИТЕТ</span><b>Приоритеты · декабрь 2026</b>" + (n ? "<span class=\"ops-prev-sub\">" + n + " авто</span>" : "") + "</div>" +
+  return "<section class=\"ops-panel ops-prio\" id=\"opsPrio\"><div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-gold\">ПРИОРИТЕТ</span><b>Приоритеты · декабрь 2026</b>" + (n ? "<span class=\"ops-prev-sub\">" + n + " авто</span>" : "") + "<span class=\"prio-fine\">Штраф 1000</span>" + "</div>" +
     "<div class=\"ops-prio-body\">" + (body || "<p class=\"ops-note\">Список приоритетов недоступен.</p>") + "</div>" +
     "<div class=\"ops-prev-foot\"><span></span><button type=\"button\" class=\"ops-prev-stock\" data-go=\"terms\">Торговые условия →</button></div></section>";
 }
@@ -436,7 +462,63 @@ function opsArrow(cur, prev){
   if (d === 0) return "<span class=\"ops-dlt\">= к пр. мес.</span>";
   return "<span class=\"ops-dlt " + (d > 0 ? "up" : "dn") + "\">" + (d > 0 ? "▲ +" : "▼ ") + d + " п.п.</span>";
 }
+/* Воронка 01–07.12.2026 из отчёта бота воронки: ops-config.json → funnelReport (ОП T / ОП T+). */
+function opsFrep(){
+  var f = OPS_CFG.funnelReport;
+  return f && f.depts && f.depts.t ? f : null;
+}
+function opsFrepDept(){
+  var f = opsFrep(); if (!f) return null;
+  var k = OPS.fdept === "plus" && f.depts.plus ? "plus" : "t";
+  return f.depts[k];
+}
+function opsFrepPct(v){
+  if (v == null) return "–";
+  return (Math.round(v * 10) / 10).toFixed(1).replace(".", ",") + "%";
+}
+function opsFrepTabs(){
+  var f = opsFrep(); if (!f) return "";
+  var cur = OPS.fdept === "plus" && f.depts.plus ? "plus" : "t";
+  return "<div class=\"ops-bar ops-fdept\">" + ["t", "plus"].filter(function(k){ return f.depts[k]; }).map(function(k){
+    return "<button type=\"button\" class=\"chip" + (k === cur ? " on" : "") + "\" data-ops-fdept=\"" + k + "\">" + opsEsc(f.depts[k].label) + "</button>";
+  }).join("") + "</div>";
+}
+function opsFrepAsOf(){
+  var f = opsFrep(); if (!f) return "";
+  return "данные на " + f.asOf + ", период " + f.periodLabel;
+}
+function opsFrepTiles(d){
+  var t = d.totals;
+  var items = [["Визиты", t.vis], ["Звонки", t.calls], ["Интернет", t.web], ["Обращения", t.leads], ["ТД", t.td], ["Выдачи", t.issue], ["Конверсия", opsFrepPct(t.conv)]];
+  return "<div class=\"ops-tiles ops-ftiles\">" + items.map(function(x){
+    return "<div class=\"ops-tile\"><span>" + x[0] + "</span><b>" + x[1] + "</b></div>";
+  }).join("") + "</div>";
+}
+function opsFrepTable(d){
+  var t = d.totals;
+  function fh(full, mob){ return mob ? "<span class=\"ops-fh-d\">" + full + "</span><span class=\"ops-fh-m\">" + mob + "</span>" : full; }
+  var head = "<tr><th>" + fh("Менеджер", "Мен.") + "</th><th>" + fh("Визиты", "Виз.") + "</th><th>" + fh("Звонки", "Зв.") + "</th><th>" + fh("Интернет", "Инт.") + "</th><th>" + fh("Обращения", "Обр.") + "</th><th>ТД</th><th>" + fh("Выдачи", "Выд.") + "</th><th>" + fh("Конверсия", "Конв.") + "</th></tr>";
+  var rows = d.rows.map(function(r){
+    return "<tr><td>" + opsEsc(r.name) + "</td><td>" + r.vis + "</td><td>" + r.calls + "</td><td>" + r.web + "</td><td>" + r.leads + "</td><td>" + r.td + "</td><td>" + r.issue + "</td><td>" + opsFrepPct(r.conv) + "</td></tr>";
+  }).join("");
+  var tot = "<tr class=\"ops-tot\"><td>" + opsEsc(d.label) + "</td><td>" + t.vis + "</td><td>" + t.calls + "</td><td>" + t.web + "</td><td>" + t.leads + "</td><td>" + t.td + "</td><td>" + t.issue + "</td><td>" + opsFrepPct(t.conv) + "</td></tr>";
+  return "<div class=\"ops-wrap\"><table class=\"ops-table ops-ftable\"><thead>" + head + "</thead><tbody>" + rows + tot + "</tbody></table></div>";
+}
+function opsFrepLinks(){
+  var f = opsFrep(); if (!f) return "";
+  return "<div class=\"ops-fpdf\">" + ["t", "plus"].filter(function(k){ return f.depts[k] && f.depts[k].pdf; }).map(function(k){
+    return "<a class=\"btn ivory ops-fpdf-btn\" href=\"" + opsEsc(f.depts[k].pdf) + "\" target=\"_blank\" rel=\"noopener\">Отчёт " + opsEsc(f.depts[k].label) + " · PDF</a>";
+  }).join("") + "</div>";
+}
+function opsFunnelReportPrevHtml(){
+  var d = opsFrepDept();
+  var head = "<div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-dark\">ВОРОНКА</span><b>Воронка · " + opsEsc(d.label) + "</b><span class=\"ops-asof\">" + opsEsc(opsFrepAsOf()) + "</span></div>";
+  var inner = opsFrepTabs() + opsFrepTiles(d) + opsFrepTable(d) + opsFrepLinks();
+  return "<section class=\"ops-panel ops-mini\" data-go=\"funnel\" role=\"button\" tabindex=\"0\">" + head + inner +
+    "<div class=\"ops-prev-foot\"><span></span><span class=\"ops-open\">Открыть воронку →</span></div></section>";
+}
 function opsFunnelPrevHtml(){
+  if (opsFrep() && opsMonthKey(new Date()) === "2026-12") return opsFunnelReportPrevHtml();
   var key = opsMonthKey(new Date());
   var A = opsMonthAgg(key), P = opsMonthAgg(opsPrevMonthKey());
   var asof = opsDataAsOf(OPS.months[key]);
@@ -505,7 +587,27 @@ function opsModelIs(s, model){
   var re = new RegExp("(^|[^A-Z0-9])" + String(model).toUpperCase().replace(/Т/g, "T") + "([^A-Z0-9]|$)");
   return re.test(n);
 }
-function opsKeyCount(m, wk, model){
+/* Бонус: выдачи за декабрь — из отчёта воронки (ops-config.json → bonus.issueSnapshot), а не из таблицы трафика. */
+function opsBonusSnap(key){
+  var s = OPS_CFG.bonus && OPS_CFG.bonus.issueSnapshot;
+  return s && s.month === key && s.issues ? s : null;
+}
+function opsBonusAgg(m, key){
+  var by = opsAgg(m && m.rows);
+  var s = opsBonusSnap(key);
+  if (!s) return by;
+  Object.keys(s.issues).forEach(function(n){
+    var k = opsNorm(n);
+    var p = by[k] || (by[k] = opsZero(n));
+    p.issue = +s.issues[n] || 0;
+  });
+  return by;
+}
+function opsKeyCount(m, wk, model, key){
+  var s = opsBonusSnap(key);
+  if (s && s.keyIssues) {
+    for (var nm in s.keyIssues) { if (opsNorm(nm) === wk) return +s.keyIssues[nm] || 0; }
+  }
   var n = 0;
   ((m && m.rows) || []).forEach(function(r){ if (r.issue && opsNorm(r.who) === wk && opsModelIs(r.model, model)) n++; });
   return n;
@@ -524,7 +626,7 @@ function opsTierRange(plan, i){
 }
 function opsKeyInfo(m, wk, key){
   if (!opsKeyActive(key)) return null;
-  var k = opsKeyCfg(), n = opsKeyCount(m, wk, k.model), plan = +k.plan || 0;
+  var k = opsKeyCfg(), n = opsKeyCount(m, wk, k.model, key), plan = +k.plan || 0;
   return { model: k.model, plan: plan, n: n, done: plan > 0 && n >= plan };
 }
 function opsKeyText(ki){
@@ -572,13 +674,14 @@ function opsTierMembersHtml(list){
 function opsBonusPrevHtml(){
   var key = opsMonthKey(new Date());
   var m = OPS.months[key];
-  var head = "<div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-gold\">ЗП</span><b>Бонус к ЗП за выдачи · " + opsEsc(OPS_MONTHS[+key.slice(5) - 1].toLowerCase()) + "</b></div>";
+  var bsnap = opsBonusSnap(key);
+  var head = "<div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-gold\">ЗП</span><b>Бонус к ЗП за выдачи · " + opsEsc(OPS_MONTHS[+key.slice(5) - 1].toLowerCase()) + "</b>" + (bsnap ? "<span class=\"ops-asof\">данные воронки за " + opsEsc(bsnap.period) + "</span>" : "") + "</div>";
   var inner;
   if (!m) inner = "<p class=\"ops-note\">Загружаю данные трафика…</p>";
   else if (m.missing || m.fail) inner = "<p class=\"ops-note\">Не удалось получить таблицу трафика.</p>";
   else {
     var metric = OPS_CFG.bonus.metric === "contract" ? "contract" : "issue";
-    var by = opsAgg(m.rows), roster = opsRoster();
+    var by = opsBonusAgg(m, key), roster = opsRoster();
     var planOf = function(n){
       var o = OPS_CFG.bonus.personalPlanOverride || {};
       if (n && o[n] != null && o[n] !== "") return +o[n] || 0;
@@ -995,6 +1098,14 @@ function opsViewFunnel(){
     Promise.all(need.map(opsLoadMonth)).then(function(){ if (view === "funnel") render(); });
   }
   var head = opsHead("Воронка менеджера", "TENET · Продажи");
+  if (opsFrep() && key === "2026-12") {
+    var fd = opsFrepDept();
+    var rbar = "<p class=\"ops-asof ops-asof-big\">Воронка: " + opsEsc(opsFrepAsOf()) + "</p><div class=\"ops-bar\">" + opsChip("period", "cur", "Этот месяц · " + OPS_MONTHS[+curKey.slice(5) - 1], OPS.period === "cur") + opsChip("period", "prev", "Прошлый · " + OPS_MONTHS[+prevKey.slice(5) - 1], OPS.period === "prev") + "</div>" + opsFrepTabs();
+    var rbody = "<section class=\"card ops-card\"><h2>" + opsEsc(fd.label) + " · " + opsEsc(opsFrep().periodLabel) + "</h2>" + opsFrepTiles(fd) + opsFrepTable(fd) +
+      opsFrepLinks() +
+      "<p class=\"ops-note\">Источник: отчёты воронки бота воронки за 01–07.12.2026 (ОП T и ОП T+ — отдельные отчёты). Обращения = визиты + звонки + интернет. Конверсия = выдачи / обращения. «Остальные» — записи менеджеров вне состава отдела, отнесённые к отделу по модели.</p></section>";
+    return "<div class=\"ops\">" + head + rbar + rbody + "</div>";
+  }
   var asofFull = opsDataAsOf(OPS.months[key]);
   var bar = (asofFull ? "<p class=\"ops-asof ops-asof-big\">Воронка: " + opsEsc(asofFull) + "</p>" : "") + "<div class=\"ops-bar\">" + opsChip("period", "cur", "Этот месяц · " + OPS_MONTHS[+curKey.slice(5) - 1], OPS.period === "cur") + opsChip("period", "prev", "Прошлый · " + OPS_MONTHS[+prevKey.slice(5) - 1], OPS.period === "prev") + "</div>";
   var m = OPS.months[key];
@@ -1082,7 +1193,7 @@ function opsViewBonus(){
   if (m.missing || m.fail) return "<div class=\"ops\">" + head + warn + bar + "<div class=\"card ops-card\"><p>Не удалось получить таблицу трафика.</p></div></div>";
   var metric = OPS_CFG.bonus.metric === "contract" ? "contract" : "issue";
   var mName = metric === "contract" ? "контракты" : "выдачи";
-  var by = opsAgg(m.rows), roster = opsRoster();
+  var by = opsBonusAgg(m, key), roster = opsRoster();
   var planOf = function(n){
     var o = OPS_CFG.bonus.personalPlanOverride || {};
     if (n && o[n] != null && o[n] !== "") return +o[n] || 0;
@@ -1111,8 +1222,10 @@ function opsViewBonus(){
       (kc ? "<p class=\"ops-note\">Ключевая модель " + opsEsc(kc.model) + ": план " + kc.plan + " шт. за месяц на менеджера.</p>" : "") + "</section>";
 
   }
-  var foot = "<p class=\"ops-note\">Считаются " + mName + " из таблицы трафика. Ставки за авто — как в распоряжении (август): две строки, в зависимости от выполнения плана по ключевой модели. Ставка ступени применяется ко всем выдачам месяца. Личный план " + planOf() + " и план отдела " + tp + " — те же, что BOARD_PLAN и BOARD_PLAN_TEAM в Leaderboard.</p>";
-  return "<div class=\"ops\">" + head + warn + bar + team + body + foot + "</div>";
+  var snap = opsBonusSnap(key);
+  var foot = "<p class=\"ops-note\">" + (snap ? "Выдачи за " + opsEsc(snap.period) + " — по отчёту воронки ОП T (бот воронки)" : "Считаются " + mName + " из таблицы трафика") + ". Ставки за авто — как в распоряжении (август): две строки, в зависимости от выполнения плана по ключевой модели. Ставки за авто — как в распоряжении (август): две строки, в зависимости от выполнения плана по ключевой модели. Ставка ступени применяется ко всем выдачам месяца. Личный план " + planOf() + " и план отдела " + tp + " — те же, что BOARD_PLAN и BOARD_PLAN_TEAM в Leaderboard.</p>";
+  var bsnap2 = opsBonusSnap(key) ? "<p class=\"ops-asof ops-asof-big\">Бонус: выдачи по отчёту воронки ОП T за " + opsEsc(opsBonusSnap(key).period) + "</p>" : "";
+  return "<div class=\"ops\">" + head + warn + bar + bsnap2 + team + body + foot + "</div>";
 }
 
 /* ---------- обработчики ---------- */
@@ -1141,6 +1254,9 @@ if (!window.__opsUiBound) {
       } catch (e) {}
       return;
     }
+    if (ev.target && ev.target.closest && ev.target.closest(".ops-fpdf a")) return;
+    var fd = ev.target && ev.target.closest ? ev.target.closest("[data-ops-fdept]") : null;
+    if (fd) { OPS.fdept = fd.getAttribute("data-ops-fdept") === "plus" ? "plus" : "t"; try { if (typeof render === "function") render(); } catch (e) {} ev.stopPropagation(); return; }
     var el = ev.target && ev.target.closest ? ev.target.closest("[data-ops-nf],[data-ops-rail]") : null;
     if (!el) {
       var ps = ev.target && ev.target.closest ? ev.target.closest("#opsDash [data-go]") : null;
