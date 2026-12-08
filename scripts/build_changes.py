@@ -46,9 +46,13 @@ def title(c):
     return t
 
 
+CAT = {"price": "price", "spec_on": "spec", "spec_off": "spec", "invoice_on": "spec", "invoice_off": "spec",
+       "mpt_on": "spec", "mpt_off": "spec", "corp_on": "spec", "corp_off": "spec", "terms": "spec"}
+
+
 def ev(ts, upd, typ, c, text, **extra):
-    d = {"ts": ts, "updated": upd, "type": typ, "vin": c.get("vin", ""), "model": c.get("model", ""),
-         "trim": c.get("trim", ""), "color": c.get("color", ""), "text": text}
+    d = {"ts": ts, "updated": upd, "type": typ, "cat": CAT.get(typ, "stock"), "vin": c.get("vin", ""),
+         "model": c.get("model", ""), "trim": c.get("trim", ""), "color": c.get("color", ""), "text": text}
     d.update(extra)
     return d
 
@@ -80,12 +84,45 @@ def diff(old, new, ts):
             out.append(ev(ts, upd, "reserved", c, f"Бронь: {title(c)}"))
         if p.get("reserved") and not c.get("reserved"):
             out.append(ev(ts, upd, "unreserved", c, f"Бронь снята: {title(c)}"))
+        for fld, lab_on, lab_off in (("spec", "Спец. цена", "Спец. цена снята"), ("invoice", "Спец. инвойс", "Спец. инвойс снят"),
+                                     ("mpt", "МПТ", "МПТ снят"), ("corp", "Корпоратив", "Корпоратив снят")):
+            was, now = bool(p.get(fld)), bool(c.get(fld))
+            if was != now:
+                out.append(ev(ts, upd, fld + ("_on" if now else "_off"), c, (lab_on if now else lab_off) + ": " + title(c)))
         a, b = p.get("rrc"), c.get("rrc")
         if a and b and a != b:
             out.append(ev(ts, upd, "price", c, f"РРЦ {title(c)}: {fmt_money(a)} → {fmt_money(b)}", old=a, new=b, delta=b - a))
     for vin, c in o.items():
         if vin not in n:
             out.append(ev(ts, upd, "gone", c, f"Ушёл со склада: {title(c)}"))
+    return out
+
+
+TERMS_RE = __import__("re").compile(r"^(РРЦ|ТУ\b|Торгов|Прайс|прайс|Спец|спец|Цен)", __import__("re").I)
+SPEC_RE = __import__("re").compile(r"спец|выбор|без границ|корп|мпт", __import__("re").I)
+
+
+def commit_events(since):
+    """Изменения торговых условий и цен — по темам коммитов (их пишем человеческим текстом).
+    РРЦ/цены → cat=price; спеццены, «Выбор», «Без границ», МПТ → cat=spec."""
+    out = []
+    try:
+        log = git("log", f"--since={since}", "--format=%H\t%cI\t%s").strip().splitlines()
+    except Exception:
+        return out
+    for l in log:
+        parts = l.split("\t", 2)
+        if len(parts) < 3:
+            continue
+        sha, ts, subj = parts
+        if not TERMS_RE.search(subj):
+            continue
+        text = subj.strip()
+        if len(text) > 150:
+            text = text[:147] + "…"
+        spec = bool(SPEC_RE.search(subj)) and not subj.lower().startswith("ррц")
+        out.append({"ts": ts, "updated": "", "type": "terms", "cat": "spec" if spec else "price", "vin": "", "model": "",
+                    "trim": "", "color": "", "text": text, "sha": sha[:7]})
     return out
 
 
@@ -116,6 +153,7 @@ def main():
     for (_, _, a), (sha, ts, b) in zip(snaps, snaps[1:]):
         # тот же момент данных → не дублируем
         events.extend(diff(a, b, ts))
+    events.extend(commit_events(since))
     # последние события сверху; внутри одного ts — по типу
     events.sort(key=lambda e: (e["ts"], e["vin"]), reverse=True)
     cutoff = (datetime.now(timezone.utc) - timedelta(days=WINDOW_DAYS)).isoformat()
