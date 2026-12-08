@@ -137,6 +137,27 @@ function opsEnsureCss(){
     "#opsRailTip{position:fixed;z-index:80;background:#1c1a17;color:#fff;font:600 12px/1 Inter,Arial,sans-serif;padding:8px 10px;border-radius:8px;pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.18)}",
     "#opsRailTip.show{opacity:1}",
     "@media(max-width:720px){body.ops-rail-on .wrap{padding-left:76px;padding-right:8px}#opsRail{left:6px;top:6px;bottom:6px;width:60px;border-radius:16px}body.ops-rail-open #opsRail{width:80vw;min-width:0}body.ops-rail-open #opsRailBd{display:block;position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:55}}",
+    ".ops-home-hide{display:none!important}",
+    ".ops-dash{display:flex;flex-direction:column;gap:12px;margin:0 0 14px}",
+    ".ops-dash-top,.ops-dash-mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}",
+    ".ops-dash-top.solo{grid-template-columns:minmax(0,1fr)}",
+    ".ops-dash .ops-prev,.ops-panel{margin:0;display:flex;flex-direction:column;min-width:0}",
+    ".ops-panel{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:10px 14px 8px;box-shadow:var(--shadow)}",
+    ".ops-prio{border-left:4px solid #c8a24a}",
+    ".ops-tag-gold{background:#a8842f!important}",
+    ".ops-tag-dark{background:#1c1a17!important}",
+    ".ops-prio-body{flex:1;min-height:0;max-height:420px;overflow:auto;scrollbar-width:thin}",
+    ".ops-prio-body .prio-list{margin:6px 0 4px}",
+    ".ops-prio-body .prio-scales{margin-top:4px}",
+    ".ops-mini{cursor:pointer;transition:box-shadow .15s,transform .15s}",
+    ".ops-mini:hover{box-shadow:0 10px 26px rgba(17,17,20,.10)}",
+    ".ops-mini>.ops-prev-foot{margin-top:auto}",
+    ".ops-open{color:#c81e2b;font:700 13px/1 Inter,Arial,sans-serif}",
+    ".ops-tiles.ops-tiles-5{grid-template-columns:repeat(5,minmax(0,1fr))}",
+    ".ops-conv.ops-conv-4{grid-template-columns:repeat(4,minmax(0,1fr))}",
+    ".ops-mini-table{min-width:0!important;font-size:12px}",
+    ".ops-rail-logout{margin-top:auto;border-top:1px solid #eee6d8;border-radius:0;padding-top:6px;padding-bottom:6px}",
+    "@media(max-width:860px){.ops-dash-top,.ops-dash-mid{grid-template-columns:minmax(0,1fr)}.ops-prio-body{max-height:360px}.ops-tiles.ops-tiles-5{grid-template-columns:repeat(3,minmax(0,1fr))}.ops-conv.ops-conv-4{grid-template-columns:repeat(2,minmax(0,1fr))}}",
     ".ops{max-width:980px;margin:0 auto}",
     ".ops-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}",
     ".ops-note{margin:6px 0;color:var(--muted);font-size:13px}",
@@ -273,26 +294,126 @@ function opsPreviewHtml(){
   return "<section class=\"ops-prev\" id=\"opsPrev\">" + head + "<span class=\"ops-fresh " + fr.cls + "\">" + opsEsc(fr.text) + "</span>" + rangeNote + "</div>" +
     "<div class=\"ops-prev-list\">" + list + "</div><div class=\"ops-prev-foot\">" + more + "<button type=\"button\" class=\"ops-prev-stock\" data-go=\"stock\">Склад →</button></div></section>";
 }
-function opsPaintPreview(){
-  var el = document.getElementById("opsPrev");
-  if (!el) return;
-  var tmp = document.createElement("div");
-  tmp.innerHTML = opsPreviewHtml();
-  el.parentNode.replaceChild(tmp.firstChild, el);
+function opsPaintPreview(){ opsPaintDash(); }
+function opsIsTest(){
+  try {
+    var blob = opsNorm(((state && state.surname) || "") + " " + ((state && state.display) || ""));
+    return /(^|\s)тест(\s|$)/.test(blob);
+  } catch (e) { return false; }
+}
+function opsTermsVisible(){
+  /* приоритеты видны всем, кто видит «Торговые условия» (все вошедшие, включая АО) */
+  try { return !!(state && state.authed && state.surname); } catch (e) { return false; }
+}
+function opsPrioHtml(){
+  var body = "";
+  try { body = (typeof prioList === "function") ? prioList() : ""; } catch (e) { body = ""; }
+  var n = 0;
+  try { n = (typeof TERMS_PRIO !== "undefined") ? TERMS_PRIO.length : 0; } catch (e) {}
+  return "<section class=\"ops-panel ops-prio\" id=\"opsPrio\"><div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-gold\">ПРИОРИТЕТ</span><b>Приоритетные авто</b>" + (n ? "<span class=\"ops-prev-sub\">" + n + " авто</span>" : "") + "</div>" +
+    "<div class=\"ops-prio-body\">" + (body || "<p class=\"ops-note\">Список приоритетов недоступен.</p>") + "</div>" +
+    "<div class=\"ops-prev-foot\"><span></span><button type=\"button\" class=\"ops-prev-stock\" data-go=\"terms\">Торговые условия →</button></div></section>";
+}
+function opsFunnelPrevHtml(){
+  var key = opsMonthKey(new Date());
+  var m = OPS.months[key];
+  var head = "<div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-dark\">ВОРОНКА</span><b>Воронка · " + opsEsc(OPS_MONTHS[+key.slice(5) - 1]) + "</b></div>";
+  var inner;
+  if (!m) inner = "<p class=\"ops-note\">Загружаю данные трафика…</p>";
+  else if (m.missing || m.fail) inner = "<p class=\"ops-note\">Не удалось получить таблицу трафика.</p>";
+  else {
+    var by = opsAgg(m.rows), roster = opsRoster(), names = roster.map(opsNorm);
+    var dept = opsZero("Отдел");
+    Object.keys(by).forEach(function(k){ if (!names.length || names.indexOf(k) >= 0) ["traffic", "vis", "td", "contract", "issue"].forEach(function(f){ dept[f] += by[k][f]; }); });
+    var p = dept, who = "Отдел";
+    if (!opsIsTest() && roster.map(opsNorm).indexOf(opsMe()) >= 0) { p = by[opsMe()] || opsZero(opsMe()); who = (state.display || opsMe()).split(/\s+/)[0]; }
+    var tiles = [["Трафик", p.traffic], ["Визит", p.vis], ["ТД", p.td], ["Контракт", p.contract], ["Выдача", p.issue]]
+      .map(function(x){ return "<div class=\"ops-tile\"><span>" + x[0] + "</span><b>" + x[1] + "</b></div>"; }).join("");
+    var conv = OPS_LINKS.map(function(l){ return "<div>" + l[3] + "<b>" + opsPct(opsConv(p, l)) + "</b></div>"; }).join("");
+    inner = "<p class=\"ops-note\" style=\"margin:0 0 4px\">" + opsEsc(who) + "</p><div class=\"ops-tiles ops-tiles-5\">" + tiles + "</div><div class=\"ops-conv ops-conv-4\">" + conv + "</div>";
+  }
+  return "<section class=\"ops-panel ops-mini\" data-go=\"funnel\" role=\"button\" tabindex=\"0\">" + head + inner +
+    "<div class=\"ops-prev-foot\"><span></span><span class=\"ops-open\">Открыть воронку →</span></div></section>";
+}
+function opsBonusPrevHtml(){
+  var key = opsMonthKey(new Date());
+  var m = OPS.months[key];
+  var head = "<div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-gold\">БОНУС</span><b>" + (opsIsTest() ? "Бонус · ступени" : "Личный бонус") + "</b></div>";
+  var inner;
+  if (!m) inner = "<p class=\"ops-note\">Загружаю данные трафика…</p>";
+  else if (m.missing || m.fail) inner = "<p class=\"ops-note\">Не удалось получить таблицу трафика.</p>";
+  else {
+    var metric = OPS_CFG.bonus.metric === "contract" ? "contract" : "issue";
+    var by = opsAgg(m.rows), roster = opsRoster();
+    var planOf = function(n){
+      var o = OPS_CFG.bonus.personalPlanOverride || {};
+      if (n && o[n] != null && o[n] !== "") return +o[n] || 0;
+      try { if (typeof BOARD_PLAN === "number") return BOARD_PLAN; } catch (e) {}
+      return 10;
+    };
+    var teamN = 0; roster.forEach(function(n){ var q = by[opsNorm(n)]; if (q) teamN += q[metric]; });
+    var tp = 70; try { if (typeof BOARD_PLAN_TEAM === "number") tp = BOARD_PLAN_TEAM; } catch (e) {}
+    var me = opsMe();
+    if (!opsIsTest() && roster.map(opsNorm).indexOf(me) >= 0) {
+      var p = by[me] || opsZero(me);
+      inner = opsBonusCard(me, p[metric], planOf((state.display || me).split(/\s+/)[0]));
+    } else {
+      var rows = roster.map(function(n){
+        var q = by[opsNorm(n)] || opsZero(n), plan = planOf(n), pct = plan ? q[metric] * 100 / plan : 0, idx = opsTierOf(pct), nx = OPS_CFG.bonus.tiers[idx + 1];
+        return "<tr><td>" + opsEsc(n) + "</td><td>" + q[metric] + " / " + plan + "</td><td>" + Math.round(pct) + "%</td><td>" + (nx ? opsNeed(plan, q[metric], nx.from) : "—") + "</td></tr>";
+      }).join("");
+      inner = "<div class=\"ops-tiles\"><div class=\"ops-tile\"><span>Выдачи отдела</span><b>" + teamN + " / " + tp + "</b></div><div class=\"ops-tile\"><span>До плана отдела</span><b>" + Math.max(0, tp - teamN) + "</b></div></div>" +
+        "<div class=\"ops-wrap\"><table class=\"ops-table ops-mini-table\"><thead><tr><th>Менеджер</th><th>Выдачи / план</th><th>%</th><th>До след. ступени</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+    }
+  }
+  return "<section class=\"ops-panel ops-mini\" data-go=\"bonus\" role=\"button\" tabindex=\"0\">" + head + inner +
+    "<div class=\"ops-prev-foot\"><span></span><span class=\"ops-open\">Открыть бонус →</span></div></section>";
+}
+function opsDashHtml(){
+  var beta = canSeeBeta();
+  var top = "";
+  if (beta) top += opsPreviewHtml();
+  if (opsTermsVisible()) top += opsPrioHtml();
+  var html = "<div class=\"ops-dash\" id=\"opsDash\">";
+  if (top) html += "<div class=\"ops-dash-top" + (beta && opsTermsVisible() ? "" : " solo") + "\">" + top + "</div>";
+  if (beta) html += "<div class=\"ops-dash-mid\">" + opsFunnelPrevHtml() + opsBonusPrevHtml() + "</div>";
+  return html + "</div>";
+}
+function opsHideHomeHead(app, on){
+  var kids = app.children;
+  for (var i = 0; i < kids.length; i++) {
+    var el = kids[i];
+    if (el.id === "opsDash") continue;
+    if (el.classList.contains("banner") || (el.tagName === "P" && el.classList.contains("lead")) || el.classList.contains("who-line")) {
+      if (on) el.classList.add("ops-home-hide"); else el.classList.remove("ops-home-hide");
+    }
+  }
 }
 function opsSyncHub(){
   var app = document.getElementById("app");
   if (!app) return;
   var grid = app.querySelector(".hub-grid");
-  var old = document.getElementById("opsPrev");
-  var show = !!grid && opsCurView() === "hub" && canSeeBeta();
-  if (!show) { if (old) old.parentNode.removeChild(old); return; }
+  var old = document.getElementById("opsDash");
+  var home = !!grid && opsCurView() === "hub";
+  opsHideHomeHead(app, home);
+  if (!home) { if (old) old.parentNode.removeChild(old); return; }
   if (!old) {
     var tmp = document.createElement("div");
-    tmp.innerHTML = opsPreviewHtml();
-    app.insertBefore(tmp.firstChild, app.firstChild);
-    if (!OPS.news) opsLoadNews().then(function(){ opsPaintPreview(); });
+    tmp.innerHTML = opsDashHtml();
+    grid.parentNode.insertBefore(tmp.firstChild, grid);
+    if (canSeeBeta()) {
+      if (!OPS.news) opsLoadNews().then(function(){ opsPaintDash(); });
+      var key = opsMonthKey(new Date());
+      if (!OPS.months[key]) opsLoadMonth(key).then(function(){ opsPaintDash(); });
+    }
   }
+}
+function opsPaintDash(){
+  var el = document.getElementById("opsDash");
+  if (!el) return;
+  var tmp = document.createElement("div");
+  tmp.innerHTML = opsDashHtml();
+  el.parentNode.replaceChild(tmp.firstChild, el);
 }
 function opsWatchHub(){
   var app = document.getElementById("app");
@@ -343,7 +464,8 @@ var OPS_ICON = {
   shield: "<path d='M12 3l7 3v5c0 5-3.2 8.2-7 10-3.8-1.8-7-5-7-10V6z'/>",
   award: "<circle cx='12' cy='9' r='5'/><path d='M9 13.5L8 21l4-2 4 2-1-7.5'/>",
   users: "<circle cx='9' cy='9' r='3'/><path d='M3.5 19a5.5 5.5 0 0 1 11 0'/><circle cx='17' cy='10' r='2.4'/><path d='M16 19a4.5 4.5 0 0 1 4.5-4'/>",
-  clock: "<circle cx='12' cy='12' r='8'/><path d='M12 8v5l3 2'/>"
+  clock: "<circle cx='12' cy='12' r='8'/><path d='M12 8v5l3 2'/>",
+  logout: "<path d='M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4'/><path d='M15 8l4 4-4 4M19 12H9'/>"
 };
 function opsIcon(name){ return "<svg viewBox='0 0 24 24' aria-hidden='true'>" + (OPS_ICON[name] || OPS_ICON.doc) + "</svg>"; }
 var OPS_RAIL_AO = ["hub", "calc", "stock", "terms"];
@@ -368,7 +490,8 @@ function opsRailHtml(){
       "<span class=\"ops-rail-ico\">" + opsIcon(it[1]) + "</span><span class=\"ops-rail-label\">" + opsEsc(it[2]) + "</span></button>";
   }).join("");
   return "<button type=\"button\" class=\"ops-rail-toggle\" data-ops-rail=\"toggle\" aria-label=\"Меню\" aria-expanded=\"" + (OPS_UI.railOpen ? "true" : "false") + "\"><span class=\"ops-rail-ico\">" + opsIcon(OPS_UI.railOpen ? "close" : "menu") + "</span><span class=\"ops-rail-label\">Меню</span></button>" +
-    "<div class=\"ops-rail-list\">" + items + "</div>";
+    "<div class=\"ops-rail-list\">" + items + "</div>" +
+    "<button type=\"button\" class=\"ops-rail-item ops-rail-logout\" data-ops-logout=\"1\" data-tip=\"Выйти\" aria-label=\"Выйти\"><span class=\"ops-rail-ico\">" + opsIcon("logout") + "</span><span class=\"ops-rail-label\">Выйти</span></button>";
 }
 function opsRailSig(){ return opsRailItems().map(function(i){ return i[0]; }).join(",") + "|" + opsCurView() + "|" + (OPS_UI.railOpen ? 1 : 0); }
 function opsRailSync(){
@@ -745,9 +868,19 @@ if (!window.__opsBound) {
 if (!window.__opsUiBound) {
   window.__opsUiBound = true;
   document.addEventListener("click", function(ev){
+    var lo = ev.target && ev.target.closest ? ev.target.closest("[data-ops-logout]") : null;
+    if (lo) {
+      try {
+        if (typeof persistRun === "function") persistRun(true);
+        if (typeof stopTick === "function") stopTick();
+        state.surname = ""; state.display = ""; state.authed = false; state.rop = false; save();
+        view = "login"; paper = []; mode = "exam"; done = false; render();
+      } catch (e) {}
+      return;
+    }
     var el = ev.target && ev.target.closest ? ev.target.closest("[data-ops-prev],[data-ops-rail]") : null;
     if (!el) {
-      var ps = ev.target && ev.target.closest ? ev.target.closest("#opsPrev [data-go]") : null;
+      var ps = ev.target && ev.target.closest ? ev.target.closest("#opsDash [data-go]") : null;
       if (ps) { try { if (typeof goSection === "function") goSection(ps.getAttribute("data-go")); } catch (e) {} return; }
     }
     if (el && el.hasAttribute("data-ops-prev")) { OPS_UI.prevOpen = el.getAttribute("data-ops-prev") === "1"; opsPaintPreview(); return; }
