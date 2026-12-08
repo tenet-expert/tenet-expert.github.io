@@ -2220,6 +2220,8 @@ function opsMe(){
   } catch (e) { return ""; }
 }
 function opsRoster(){
+  var cfg = OPS_CFG.roster;
+  if (Array.isArray(cfg) && cfg.length) return cfg.slice();
   var a = [];
   try { a = (typeof BOARD_TEAM_TENET !== "undefined" ? BOARD_TEAM_TENET : []).concat(typeof BOARD_TEAM_PLUS !== "undefined" ? BOARD_TEAM_PLUS : []); } catch (e) {}
   return a;
