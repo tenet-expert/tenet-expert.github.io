@@ -7647,11 +7647,9 @@ async function pingTelegram(body){
          + «Способ продажи» (спец / флит / уточнить). */
       const stock=typeof STOCK!=="undefined"&&Array.isArray(STOCK)?STOCK:[];
       const esc=s=>escape(String(s==null?"":s));
+      const PRIO_SALE_WAY={"EDEFB32B8TE105355":"2 600 000 нал / 2 500 000 с трейд-ином","EDEFB32B6TE114782":"любой","EDEFB32B7TE114791":"любой","EDXGB32B0TE089261":"флит/спец","EDXGB32B1TE110196":"флит/спец","EDXGB32B8TE110275":"флит/спец","EDXGD34B8TE095641":"любой"};
       function saleWay(vin, car){
-        if(!car) return "уточнить";
-        if(car.invoice || car.spec) return "спец";
-        if(car.corp || (typeof CORP_VINS!=="undefined" && CORP_VINS.has(vin))) return "флит";
-        return "уточнить";
+        return Object.prototype.hasOwnProperty.call(PRIO_SALE_WAY, vin) ? PRIO_SALE_WAY[vin] : "уточнить";
       }
       function arrival(car){
         const m=car && /с\s+(\d{2})\.(\d{2})\.(\d{4})/.exec(String(car.note||""));
@@ -7678,8 +7676,8 @@ async function pingTelegram(body){
         if(arr) days=Math.max(0, Math.round((todayUtc-arr.utc)/86400000));
         return {vin, model, trim, color, price, gone, days, arrTxt:arr?arr.txt:"", sale:saleWay(vin, car), notStock:!car};
       });
-      return `<div class="prio-wrap"><table class="prio-table"><thead><tr><th>Авто · VIN</th><th>Срок хранения</th><th>Способ продажи</th></tr></thead><tbody>`+
-        rows.map(x=>`<tr class="${x.gone?"prio-gone":""}"><td class="prio-car"><b>${esc(x.model)}${x.trim?" · "+esc(x.trim):""}</b>${x.color?` · ${esc(x.color)}`:""}<div class="prio-vin">${esc(x.vin)}</div><div class="prio-rrc">РРЦ ${x.price}</div>${x.notStock?`<div class="prio-nostock">нет в стоке</div>`:""}</td><td class="prio-days">${x.days==null?"—":`${x.days} дн.`}${x.arrTxt?`<div class="prio-arr">с ${esc(x.arrTxt)}</div>`:""}</td><td class="prio-sale">${esc(x.sale)}</td></tr>`).join("")+
+      return `<div class="prio-wrap"><table class="prio-table"><thead><tr><th>Авто · VIN</th><th>Срок хранения</th><th class="prio-sale-h">Приоритетный<br>способ продажи</th></tr></thead><tbody>`+
+        rows.map(x=>`<tr class="${x.gone?"prio-gone":""}"><td class="prio-car"><b>${esc(x.model)}${x.trim?" · "+esc(x.trim):""}</b>${x.color?` · ${esc(x.color)}`:""}<div class="prio-vin">${esc(x.vin)}</div><div class="prio-rrc">РРЦ ${x.price}</div>${x.notStock?`<div class="prio-nostock">нет в стоке</div>`:""}</td><td class="prio-days">${x.days==null?"—":`${x.days} дн.`}${x.arrTxt?`<div class="prio-arr">с ${esc(x.arrTxt)}</div>`:""}</td><td class="prio-sale">${esc(x.sale).replace("2 600 000 нал / 2 500 000 с трейд-ином","2 600 000 нал /<br>2 500 000 с трейд&#8209;ином")}</td></tr>`).join("")+
         `</tbody></table></div>`;
     }
     function isL6Awd(car){

@@ -1290,8 +1290,32 @@ def pin_prio_dec_2026(text):
     return text
 
 
+# 08.12.2026 (pt365u): «Приоритетный способ продажи» — значения по VIN от владельца (жёстко, без данных склада).
+PRIO_SALE_WAY_DEC = (
+    '      const PRIO_SALE_WAY={"EDEFB32B8TE105355":"2 600 000 нал / 2 500 000 с трейд-ином",'
+    '"EDEFB32B6TE114782":"любой","EDEFB32B7TE114791":"любой","EDXGB32B0TE089261":"флит/спец",'
+    '"EDXGB32B1TE110196":"флит/спец","EDXGB32B8TE110275":"флит/спец","EDXGD34B8TE095641":"любой"};\n'
+    '      function saleWay(vin, car){\n'
+    '        return Object.prototype.hasOwnProperty.call(PRIO_SALE_WAY, vin) ? PRIO_SALE_WAY[vin] : "уточнить";\n'
+    '      }\n'
+)
+
+
+def pin_prio_sale_way(text):
+    import re as _re
+    # заменить существующий блок PRIO_SALE_WAY + saleWay, либо старый saleWay без словаря
+    pat_block = _re.compile(r'      const PRIO_SALE_WAY=\{.*?\};\n      function saleWay\(vin, car\)\{\n.*?\n      \}\n', _re.S)
+    pat_fn = _re.compile(r'      function saleWay\(vin, car\)\{\n.*?\n      \}\n', _re.S)
+    if pat_block.search(text):
+        text = pat_block.sub(lambda m: PRIO_SALE_WAY_DEC, text)
+    elif pat_fn.search(text):
+        text = pat_fn.sub(lambda m: PRIO_SALE_WAY_DEC, text)
+    text = _re.sub(r'<th(?: class="prio-sale-h")?>Способ продажи</th>', '<th class="prio-sale-h">Приоритетный способ продажи</th>', text)
+    return text
+
+
 def apply(text):
-    return pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))
+    return pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text)))))))))))
 
 
 def main():

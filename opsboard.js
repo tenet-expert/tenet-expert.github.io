@@ -217,9 +217,25 @@ function opsEnsureCss(){
     ".prio-table td.prio-days{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}",
     ".prio-table .prio-rrc{font-size:11px;color:#6b6257;margin-top:1px;white-space:nowrap}",
     ".prio-table .prio-arr{font-size:10px;color:#8a8073;margin-top:1px}",
-    ".prio-table td.prio-sale{text-align:center;white-space:nowrap}",
+    ".prio-table td.prio-sale{text-align:center;white-space:normal;line-height:1.25;min-width:64px;overflow-wrap:break-word}",
+    ".prio-table th.prio-sale-h{text-align:center;white-space:normal;line-height:1.15;hyphens:manual}",
+    "@media(max-width:520px){.prio-table th.prio-sale-h{font-size:8.5px;padding-left:2px;padding-right:2px}.prio-table td.prio-sale{padding-left:3px;padding-right:3px;font-size:11px}}",
     ".prio-table .prio-nostock{font-size:10px;color:#a33a2a}",
     ".ops-fdept{margin:4px 0 8px;display:flex;gap:6px}",
+    ".ops-nm{white-space:normal}",
+    ".ops-nm .ops-medal{white-space:nowrap}",
+    ".ops-medal{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:4px;border-radius:50%;font-size:10px;font-weight:800;line-height:1;vertical-align:-3px;border:1px solid rgba(0,0,0,.15)}",
+    ".ops-medal-gold{background:linear-gradient(135deg,#f9e08a,#d4a72c);color:#5a4200}",
+    ".ops-medal-silver{background:linear-gradient(135deg,#f1f1f1,#bfc3c9);color:#3d4147}",
+    ".ops-medal-bronze{background:linear-gradient(135deg,#f0c39a,#c47a45);color:#5a2e10}",
+    ".ops-mini .ops-medal{width:14px;height:14px;font-size:9px}",
+    ".ops-table td.ops-cv{font-weight:700}",
+    ".ops-cv-gold{background:#f6e3a1!important;color:#6b4e00!important}",
+    ".ops-cv-green{background:#cfead3!important;color:#1d6b32!important}",
+    ".ops-cv-yellow{background:#fff3b0!important;color:#6d5a00!important}",
+    ".ops-cv-red{background:#f8d2cc!important;color:#a3261a!important}",
+    ".ops-cv-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0 0;font-size:10px;color:#6b6257}",
+    ".ops-cv-legend i{font-style:normal;padding:1px 6px;border-radius:999px;font-weight:700}",
     ".ops-ftiles{grid-template-columns:repeat(7,minmax(0,1fr))}",
     ".ops-table.ops-ftable{min-width:0;font-size:12px;table-layout:fixed}",
     ".ops-ftable th{white-space:normal;line-height:1.15}",
@@ -494,15 +510,24 @@ function opsFrepTiles(d){
     return "<div class=\"ops-tile\"><span>" + x[0] + "</span><b>" + x[1] + "</b></div>";
   }).join("") + "</div>";
 }
+/* pt365u: подсветка конверсии: >30% золото, 15–30% зелёный, 10–14,99% жёлтый, <10% красный. */
+function opsConvCls(v){
+  if (v == null || v === "" || isNaN(+v)) return "";
+  v = +v;
+  return " class=\"ops-cv " + (v > 30 ? "ops-cv-gold" : v >= 15 ? "ops-cv-green" : v >= 10 ? "ops-cv-yellow" : "ops-cv-red") + "\"";
+}
+function opsConvLegend(){
+  return "<div class=\"ops-cv-legend\"><span>Конверсия:</span><i class=\"ops-cv-gold\">&gt;30%</i><i class=\"ops-cv-green\">15–30%</i><i class=\"ops-cv-yellow\">10–14,99%</i><i class=\"ops-cv-red\">&lt;10%</i></div>";
+}
 function opsFrepTable(d){
   var t = d.totals;
   function fh(full, mob){ return mob ? "<span class=\"ops-fh-d\">" + full + "</span><span class=\"ops-fh-m\">" + mob + "</span>" : full; }
   var head = "<tr><th>" + fh("Менеджер", "Мен.") + "</th><th>" + fh("Визиты", "Виз.") + "</th><th>" + fh("Звонки", "Зв.") + "</th><th>" + fh("Интернет", "Инт.") + "</th><th>" + fh("Обращения", "Обр.") + "</th><th>ТД</th><th>" + fh("Выдачи", "Выд.") + "</th><th>" + fh("Конверсия", "Конв.") + "</th></tr>";
   var rows = d.rows.map(function(r){
-    return "<tr><td>" + opsEsc(r.name) + "</td><td>" + r.vis + "</td><td>" + r.calls + "</td><td>" + r.web + "</td><td>" + r.leads + "</td><td>" + r.td + "</td><td>" + r.issue + "</td><td>" + opsFrepPct(r.conv) + "</td></tr>";
+    return "<tr><td>" + opsEsc(r.name) + "</td><td>" + r.vis + "</td><td>" + r.calls + "</td><td>" + r.web + "</td><td>" + r.leads + "</td><td>" + r.td + "</td><td>" + r.issue + "</td><td" + opsConvCls(r.conv) + ">" + opsFrepPct(r.conv) + "</td></tr>";
   }).join("");
-  var tot = "<tr class=\"ops-tot\"><td>" + opsEsc(d.label) + "</td><td>" + t.vis + "</td><td>" + t.calls + "</td><td>" + t.web + "</td><td>" + t.leads + "</td><td>" + t.td + "</td><td>" + t.issue + "</td><td>" + opsFrepPct(t.conv) + "</td></tr>";
-  return "<div class=\"ops-wrap\"><table class=\"ops-table ops-ftable\"><thead>" + head + "</thead><tbody>" + rows + tot + "</tbody></table></div>";
+  var tot = "<tr class=\"ops-tot\"><td>" + opsEsc(d.label) + "</td><td>" + t.vis + "</td><td>" + t.calls + "</td><td>" + t.web + "</td><td>" + t.leads + "</td><td>" + t.td + "</td><td>" + t.issue + "</td><td" + opsConvCls(t.conv) + ">" + opsFrepPct(t.conv) + "</td></tr>";
+  return "<div class=\"ops-wrap\"><table class=\"ops-table ops-ftable\"><thead>" + head + "</thead><tbody>" + rows + tot + "</tbody></table></div>" + opsConvLegend();
 }
 function opsFrepLinks(){
   var f = opsFrep(); if (!f) return "";
@@ -657,7 +682,23 @@ function opsTierGroups(m, key, by, roster, metric, planOf){
       rate: r, sum: r != null ? r * q[metric] : null, left: nx ? opsNeed(pl, q[metric], nx.from) : null });
   });
   groups.forEach(function(g){ g.sort(function(a, b){ return b.n - a.n || a.name.localeCompare(b.name, "ru"); }); });
+  /* pt365u: медали первым трём по выдачам (плотный рейтинг: равные выдачи — одна медаль; 0 выдач — без медали). */
+  var vals = [];
+  groups.forEach(function(g){ g.forEach(function(x){ if (x.n > 0 && vals.indexOf(x.n) < 0) vals.push(x.n); }); });
+  vals.sort(function(a, b){ return b - a; });
+  var med = ["gold", "silver", "bronze"];
+  if (key !== "2026-12") vals = [];
+  groups.forEach(function(g){ g.forEach(function(x){ var r = x.n > 0 ? vals.indexOf(x.n) : -1; x.medal = (r >= 0 && r < 3) ? med[r] : ""; }); });
   return groups;
+}
+var OPS_MEDAL = {
+  gold: { ico: "1", label: "1 место" },
+  silver: { ico: "2", label: "2 место" },
+  bronze: { ico: "3", label: "3 место" }
+};
+function opsMedalHtml(x){
+  if (!x || !x.medal || !OPS_MEDAL[x.medal]) return "";
+  return " <span class=\"ops-medal ops-medal-" + x.medal + "\" title=\"" + OPS_MEDAL[x.medal].label + " по выдачам\">" + OPS_MEDAL[x.medal].ico + "</span>";
 }
 function opsTierMembersHtml(list){
   if (!list || !list.length) return "<div class=\"ops-tm ops-tm-empty\">—</div>";
@@ -665,7 +706,7 @@ function opsTierMembersHtml(list){
   var km = hasKey ? opsEsc(list.filter(function(x){ return x.keyModel; })[0].keyModel) : "";
   return "<div class=\"ops-tm\"><table class=\"ops-grid\"><thead><tr><th>Менеджер</th><th>Выдачи</th>" + (hasKey ? "<th>" + km + "</th>" : "") +
     "<th>Ставка за авто</th><th>До след. ступени</th></tr></thead><tbody>" + list.map(function(x){
-    return "<tr><td class=\"ops-grid-name\">" + opsEsc(x.name) + "</td><td>" + x.n + "/" + x.plan + "</td>" +
+    return "<tr><td class=\"ops-grid-name\"><span class=\"ops-nm\">" + opsEsc(x.name) + opsMedalHtml(x) + "</span></td><td>" + x.n + "/" + x.plan + "</td>" +
       (hasKey ? "<td>" + x.key + "/" + x.keyPlan + "</td>" : "") +
       "<td>" + (x.rate != null ? opsNum(x.rate) : "—") + "</td>" +
       "<td>" + (x.left != null ? x.left : "макс.") + "</td></tr>";
