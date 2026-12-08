@@ -183,6 +183,14 @@ function opsEnsureCss(){
     "@media(max-width:520px){.ops-tm{margin-left:8px}.ops-tm-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}.ops-tm-name{grid-column:1/-1}}",
     ".ops-mini .ops-tm{margin-left:8px}.ops-mini .ops-tm-row{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr);gap:2px 8px}.ops-mini .ops-tm-row span{white-space:normal}",
     ".ops-tm-row{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}.ops-tm-name{flex:0 0 110px}.ops-mini .ops-tm-row,.ops-mini .ops-tm-name{grid-template-columns:none;flex:0 0 auto}.ops-mini .ops-tm-name{flex-basis:100px}@media(max-width:520px){.ops-tm-name{flex-basis:100%}}",
+    ".ops-tm{margin:-2px 0 8px 0!important;display:block!important}",
+    ".ops-grid{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;background:#fff;border:1px solid #e4dfd4;border-radius:8px}",
+    ".ops-grid th,.ops-grid td{border:1px solid #e4dfd4;padding:5px 4px;text-align:center;vertical-align:middle;white-space:normal;word-break:normal;overflow-wrap:normal;line-height:1.25}",
+    ".ops-grid th{background:#f7f1e6;color:#6b6257;font-weight:700;font-size:11px}",
+    ".ops-grid th:first-child,.ops-grid td:first-child{text-align:left;padding-left:8px;width:30%}",
+    ".ops-grid td.ops-grid-name{font-weight:700;color:#1c1a17}",
+    ".ops-grid tbody tr:nth-child(even){background:#fdfaf4}",
+    "@media(max-width:520px){.ops-grid{font-size:11px}.ops-grid th{font-size:10px}.ops-grid th,.ops-grid td{padding:4px 2px}.ops-grid th:first-child,.ops-grid td:first-child{padding-left:5px;width:27%}}",
     ".ops-home-hide{display:none!important}",
     ".ops-dash{display:flex;flex-direction:column;gap:12px;margin:0 0 14px}",
     ".ops-dash-top,.ops-dash-mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}",
@@ -534,19 +542,23 @@ function opsTierGroups(m, key, by, roster, metric, planOf){
     var ki = opsKeyInfo(m, wk, key), high = !!(ki && ki.done), r = opsTierRate2(ix, high);
     var nx = OPS_CFG.bonus.tiers[ix + 1];
     groups[ix].push({ name: nn, n: q[metric], plan: pl, key: ki ? ki.n : null, keyPlan: ki ? ki.plan : null, keyModel: ki ? ki.model : "",
-      sum: r != null ? r * q[metric] : null, left: nx ? opsNeed(pl, q[metric], nx.from) : null });
+      rate: r, sum: r != null ? r * q[metric] : null, left: nx ? opsNeed(pl, q[metric], nx.from) : null });
   });
   groups.forEach(function(g){ g.sort(function(a, b){ return b.n - a.n || a.name.localeCompare(b.name, "ru"); }); });
   return groups;
 }
 function opsTierMembersHtml(list){
   if (!list || !list.length) return "<div class=\"ops-tm ops-tm-empty\">—</div>";
-  return "<div class=\"ops-tm\">" + list.map(function(x){
-    return "<div class=\"ops-tm-row\"><b class=\"ops-tm-name\">" + opsEsc(x.name) + "</b><span>выдачи " + x.n + "/" + x.plan + "</span>" +
-      (x.key != null ? "<span>" + opsEsc(x.keyModel) + " " + x.key + "/" + x.keyPlan + "</span>" : "") +
-      "<span>" + (x.sum != null ? "бонус " + opsNum(x.sum) : "") + "</span>" +
-      "<span>" + (x.left != null ? "до след. ступени " + x.left : "макс. ступень") + "</span></div>";
-  }).join("") + "</div>";
+  var hasKey = list.some(function(x){ return x.key != null; });
+  var km = hasKey ? opsEsc(list.filter(function(x){ return x.keyModel; })[0].keyModel) : "";
+  return "<div class=\"ops-tm\"><table class=\"ops-grid\"><thead><tr><th>Менеджер</th><th>Выдачи</th>" + (hasKey ? "<th>" + km + "</th>" : "") +
+    "<th>Ставка за авто</th><th>Бонус итого</th><th>До след. ступени</th></tr></thead><tbody>" + list.map(function(x){
+    return "<tr><td class=\"ops-grid-name\">" + opsEsc(x.name) + "</td><td>" + x.n + "/" + x.plan + "</td>" +
+      (hasKey ? "<td>" + x.key + "/" + x.keyPlan + "</td>" : "") +
+      "<td>" + (x.rate != null ? opsNum(x.rate) : "—") + "</td>" +
+      "<td><b>" + (x.sum != null ? opsNum(x.sum) : "—") + "</b></td>" +
+      "<td>" + (x.left != null ? x.left : "макс.") + "</td></tr>";
+  }).join("") + "</tbody></table></div>";
 }
 function opsBonusPrevHtml(){
   var key = opsMonthKey(new Date());
