@@ -1314,8 +1314,32 @@ def pin_prio_sale_way(text):
     return text
 
 
+# 09.12.2026 (pt371u): ТУ «Цены и поддержки 08.12.2026», лист ФЛИТ — добавлены T4L Актив 4WD и T4L Прайм 4WD.
+FLEET_T4L4_BFS = (
+    '      t4la4:{name:"T4L Active 4WD",rrc:2504000,dealer:2409000,an:135000,client:2378800,prem:105320,km:33016,tidy:2369000,sub:100000,do:70000,casco:80000},\n'
+    '      t4lp4:{name:"T4L Prime 4WD",rrc:2670000,dealer:2580000,an:191000,client:2483100,prem:177000,km:40410,tidy:2479000,sub:100000,do:70000,casco:80000},\n'
+)
+FLEET_T4L4_CAT = (
+    '      ["T4L Active 4WD",2504000,2369000,2349000,2369000,100000],\n'
+    '      ["T4L Prime 4WD",2670000,2479000,2449000,2479000,100000],\n'
+)
+
+
+def pin_fleet_t4l_4wd(text):
+    import re as _re
+    if 't4la4:{name:"T4L Active 4WD"' not in text:
+        m = _re.search(r'\n      t4lp:\{name:"T4L Prime",[^\n]*\},\n', text)
+        if m:
+            text = text[:m.end()] + FLEET_T4L4_BFS + text[m.end():]
+    if '["T4L Active 4WD",2504000' not in text:
+        m = _re.search(r'\n      \["T4L Prime",2494000,[^\n]*\],\n', text)
+        if m:
+            text = text[:m.end()] + FLEET_T4L4_CAT + text[m.end():]
+    return text
+
+
 def apply(text):
-    return pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text)))))))))))
+    return pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))))
 
 
 def main():
