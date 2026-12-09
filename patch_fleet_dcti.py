@@ -330,7 +330,7 @@ PLUS_CARS = [
     {"vin": "EDEMB31B4TE159146", "model": "pl6", "name": "L6", "trim": "Ультра", "color": "Белый", "status": "way", "note": "Калуга / не отгружен", "rrc": 3060000},
     {"vin": "EDEMB31B1TE158844", "model": "pl6", "name": "L6", "trim": "Ультра", "color": "Чёрный", "status": "way", "note": "Калуга / не отгружен", "rrc": 3060000},
     {"vin": "EDEMD31B1TE160717", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Чёрный", "status": "way", "note": "Калуга / не отгружен", "rrc": 3290000},
-    {"vin": "EDEMD31B1TE160801", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Оранжевый", "status": "way", "note": "Калуга / не отгружен", "rrc": 3290000},
+    {"vin": "EDEMD31B1TE160801", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Оранжевый", "status": "way", "note": "Калуга / не отгружен", "rrc": 3290000, "spec": True},
     {"vin": "EDEMB31B0TE162044", "model": "pl6", "name": "L6", "trim": "Ультра", "color": "Оранжевый", "status": "way", "note": "Калуга / не отгружен", "rrc": 3060000},
     {"vin": "EDEMB31B1TE162358", "model": "pl6", "name": "L6", "trim": "Ультра", "color": "Серебристый", "status": "way", "note": "Калуга / не отгружен", "rrc": 3060000},
     {"vin": "EDEMD31BXTE162823", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Белый", "status": "way", "note": "Калуга / не отгружен", "rrc": 3290000},
