@@ -1338,8 +1338,40 @@ def pin_fleet_t4l_4wd(text):
     return text
 
 
+# 09.12.2026 (pt372u): новый файл «Цены и поддержки 08.12.2026» (изменён 09.12 11:54 Самара), лист ФЛИТ.
+# 1) T7 Актив 2WD «Флит цены»: RF 2 499 000 / BF 2 399 000 / BFS 2 449 000; FLEET_BFS t7a: tidy = BFS «без учёта тюнинга», km = BFS КМ.
+# 2) L6 Ультра: в листе ФЛИТ РРЦ 3 060 000 / закуп 2 907 000 (пин 24.11 оставлен — совпадает); «Флит цены» RF 2 649 000 / BFS 2 599 000.
+# 3) TENET PLUS (L4/L6) в FLEET_BFS: tidy = BFS «без учёта тюнинга», km = BFS КМ.
+FLEET_0812_CAT = {
+    "T7 Active 2WD": '["T7 Active 2WD",2830000,2499000,2399000,2449000,150000]',
+    "L6 Ultra": '["L6 Ultra",3060000,2649000,2549000,2599000,150000]',
+}
+FLEET_0812_BFS = {
+    "t7a": {"km": 35656, "tidy": 2449000},
+    "l4s": {"km": 11967, "tidy": 2199000},
+    "l4e": {"km": 32295, "tidy": 2299000},
+    "l6e": {"km": 41230, "tidy": 2449000},
+    "l6u": {"dealer": 2907000, "an": 411000, "km": 48525, "tidy": 2599000},
+}
+
+
+def pin_fleet_0812_v2(text):
+    import re as _re
+    for name, row in FLEET_0812_CAT.items():
+        text = _re.sub(r'\["' + _re.escape(name) + r'",\d+,\d+,\d+,\d+,\d+\]', lambda m, row=row: row, text)
+    for mid, kv in FLEET_0812_BFS.items():
+        def _row(m, kv=kv):
+            body = m.group(0)
+            for k, v in kv.items():
+                if _re.search(r"\b" + k + r":-?\d+", body):
+                    body = _re.sub(r"\b" + k + r":-?\d+", "%s:%d" % (k, v), body, count=1)
+            return body
+        text = _re.sub(r'\b' + mid + r':\{name:"[^"]*",[^\n]*?\}', _row, text)
+    return text
+
+
 def apply(text):
-    return pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))))
+    return pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text)))))))))))))
 
 
 def main():
