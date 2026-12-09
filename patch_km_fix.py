@@ -1292,7 +1292,7 @@ def pin_prio_dec_2026(text):
 
 # 08.12.2026 (pt365u): «Приоритетный способ продажи» — значения по VIN от владельца (жёстко, без данных склада).
 PRIO_SALE_WAY_DEC = (
-    '      const PRIO_SALE_WAY={"EDEFB32B8TE105355":"2 600 000 нал / 2 500 000 с трейд-ином",'
+    '      const PRIO_SALE_WAY={"EDEFB32B8TE105355":"директ/флит/спец",'
     '"EDEFB32B6TE114782":"любой","EDEFB32B7TE114791":"любой","EDXGB32B0TE089261":"флит/спец",'
     '"EDXGB32B1TE110196":"флит/спец","EDXGB32B8TE110275":"флит/спец","EDXGD34B8TE095641":"любой"};\n'
     '      function saleWay(vin, car){\n'
