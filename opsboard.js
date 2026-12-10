@@ -1379,15 +1379,16 @@ if (!window.__opsUiBound) {
     }
     if (el && el.hasAttribute("data-ops-nf")) { OPS_UI.newsFilter = el.getAttribute("data-ops-nf") || "all"; opsPaintNews(); ev.stopPropagation(); return; }
     if (el && el.hasAttribute("data-ops-rail")) { opsRailSet(!OPS_UI.railOpen); return; }
-    if (!OPS_UI.railOpen) return;
     var rail = document.getElementById("opsRail");
     var go = ev.target && ev.target.closest ? ev.target.closest("#opsRail [data-go]") : null;
     if (go) {
       /* кнопки меню создаются позже bind(), поэтому переход делаем сами */
+      /* pt401u: значок раздела кликабелен и на свёрнутой полосе — переход сразу; открытая полоса закрывается, как раньше */
       try { if (typeof goSection === "function") goSection(go.getAttribute("data-go")); } catch (e) {}
-      opsRailSet(false);
+      if (OPS_UI.railOpen) opsRailSet(false);
       return;
     }
+    if (!OPS_UI.railOpen) return;
     if (rail && rail.contains(ev.target)) return;
     opsRailSet(false);
   });

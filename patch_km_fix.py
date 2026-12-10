@@ -1380,8 +1380,15 @@ def pin_test_fix_pt400(text):
     return re.sub(r'\{id:"(tst4|tsa8|tst9)"[^}\n]*\}', _row, text)
 
 
+# pt401u 10.12.2026: Tiggo 7 L (tst7l, EDEDB21B3SD714716) в «Тесты в продаже» — пробег 40 000 км (было km:40). Цена не меняется («цена уточняется»).
+def pin_test_km_pt401(text):
+    def _row(m):
+        return re.sub(r"\bkm:\d+", "km:40000", m.group(0), count=1)
+    return re.sub(r'\{id:"tst7l"[^}\n]*\}', _row, text)
+
+
 def apply(text):
-    return pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))))))
+    return pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text)))))))))))))))
 
 
 def main():
