@@ -1370,8 +1370,18 @@ def pin_fleet_0812_v2(text):
     return text
 
 
+# pt400u 10.12.2026: цены продажи тестовых машин (TEST_SALE.fix) — Tiggo 4 1 930 000, Arrizo 8 2 230 000, Tiggo 9 3 400 000.
+TEST_FIX_PT400 = {"tst4": 1930000, "tsa8": 2230000, "tst9": 3400000}
+
+
+def pin_test_fix_pt400(text):
+    def _row(m):
+        return re.sub(r"\bfix:\d+", "fix:%d" % TEST_FIX_PT400[m.group(1)], m.group(0), count=1)
+    return re.sub(r'\{id:"(tst4|tsa8|tst9)"[^}\n]*\}', _row, text)
+
+
 def apply(text):
-    return pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text)))))))))))))
+    return pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))))))
 
 
 def main():
