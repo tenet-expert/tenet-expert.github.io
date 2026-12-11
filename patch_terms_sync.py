@@ -995,6 +995,45 @@ def pin_otp_bank(text):
     return text
 
 
+def pin_otp_plus_l6(text):
+    """11.12.2026 (pt411u): ОТП Директ для Tenet Plus L6 («Tenet Plus Директ», с 04.12.2026).
+    Таблица otp.plusL6 живёт в terms-calc-data.js этого репозитория. Если синк или
+    канон вернёт блок ОТП без plusL6, пин дописывает его в конец блока otp."""
+    sp = span(text, "KM_BANK_RATES")
+    if not sp:
+        return text
+    rates = text[sp[0]:sp[1]]
+    ob = _brace_block(rates, "\n      otp:{")
+    if not ob:
+        return text
+    otp = rates[ob[0]:ob[1]]
+    if "plusL6:{" in otp:
+        return text
+    try:
+        local = Path("terms-calc-data.js").read_text(encoding="utf-8")
+    except Exception as e:
+        print("terms sync: otp plusL6 pin skipped:", e)
+        return text
+    ls = span(local, "KM_BANK_RATES")
+    if not ls:
+        return text
+    lr = local[ls[0]:ls[1]]
+    lob = _brace_block(lr, "\n      otp:{")
+    if not lob:
+        return text
+    lotp = lr[lob[0]:lob[1]]
+    lb = _brace_block(lotp, "plusL6:{")
+    if not lb:
+        return text
+    lblock = lotp[lb[0]:lb[1]].rstrip(",\n")
+    # otp ends with "\n        }\n      }"; insert after last group
+    tail = otp.rindex("\n      }")
+    new_otp = otp[:tail] + ",\n        " + lblock + otp[tail:]
+    rates = rates[:ob[0]] + new_otp + rates[ob[1]:]
+    print("terms sync: pin ОТП Директ plusL6")
+    return text[:sp[0]] + rates + text[sp[1]:]
+
+
 def pin_bank_rates(text):
     """05.12.2026: ставки банков TENET ФИНАНС по ИП 3059/И от 03.12.2026 (с 04.12.2026).
     Канон ещё несёт ИП 2641/И (комментарий в начале KM_BANK_RATES), синк возвращал бы
@@ -1063,6 +1102,7 @@ def ensure_local(text):
     text = pin_bank_dms(text)
     text = pin_bank_rates(text)
     text = pin_otp_bank(text)
+    text = pin_otp_plus_l6(text)
     try:
         import patch_km_fix
         if hasattr(patch_km_fix, "pin_t4l_4wd"):
