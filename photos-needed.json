@@ -1,23 +1,23 @@
 {
-  "updated": "09.12.2026",
+  "updated": "12.12.2026",
   "note": "Полный склад LS: в наличии и в пути. Съёмка, неподтверждённые комплекты и проверка загрузки показаны отдельно. Наличие фото в выгрузке не доказывает их загрузку на Авито.",
   "sources": {
-    "stock": "Склад LS вечернего синка 08.12.2026 17:17 MSK (146 авто: 91 TENET + 55 TENET+, в наличии и в пути; встроенный JSON в site_after вечернего синка; публичный stock.json содержит только TENET). Сверка с CM.Expert 09.12 утро Самара (кабинеты TENET, Chery, TENET PLUS; in sort=id, свежие out): выбытие DMS = продажа. Убрана T4L Актив белый EDELB31B4TE153603 (DMS out 08.12, selling). Убраны 4 L4 в пути, которых больше нет в LS с вечера 08.12 и нет в CME: L4 Элегант белый EFEDB21B0T3002547, L4 Стайл белый EFEDB21B0T3003665, L4 Стайл чёрный EFEDB21B1T3003786, L4 Элегант красный EFEDB21B0T3004119. Добавлены 23 TENET+ в пути («не отгружен», дистрибьюторский склад), появившиеся в LS вечером 08.12.",
-    "drive": "Живой поиск папок Drive 09.12.2026 (folder, title по T4/T4L/T7/T8/T9/A8/L4/L6, Prime/Active/Ultra/Elegant/Style и кириллическим вариантам, плюс все папки, изменённые с 06.12, и дети «Авито фото»/TENET и TENET PLUS/Авито). Новая папка 08.12 «L6 Ultra 4wd» (TENET PLUS/Авито, 21 HEIC): просмотрены 13 кадров — оранжевый кузов, сзади шильдик 4WD → L6 Ультра 4WD оранжевый переведён со съёмки в check_set. Новая папка 08.12 «T4L Active 4WD белый» (33 фото) — группа уже check_set. Для съёмки новых комплектов нет: T9 Прайм белый, T9 Ультра чёрный, T9 Прайм тёмно-зелёный, T7 Прайм 2WD красный, L6 Ультра 4WD чёрный (фото чёрного 4WD в файле 2 взяты из «L6 ultra черный» без привода), L6 Ультра 4WD белый (новая). Только чтение.",
+    "stock": "Склад LS: свежий экспорт 12.12.2026 ~07:30 Самара (кабинеты TENET и TENET PLUS, «Непроданные», «Отложенные», «Корпоративные»; 163 VIN) + встроенный JSON склада на сайте (STOCK_META 11.12.2026 17:04 MSK, 162 авто, TENET+TENET+, в наличии и в пути). Сверка с CM.Expert 12.12 утро Самара (кабинеты TENET, Chery, TENET PLUS; in sort=id, свежие out): выбытие DMS = продажа. Убрана L6 Элегант серебристая EDEMB31B2TE139641 (CME out 11.12). Убраны 3 VIN, которых больше нет в складе: T9 Ультра тёмно-зелёный EDEHD24B8TE106287 (CME out), T7 Актив 4WD белый EDEFD32B5TE138047 (CME out), T9 Прайм 4WD белый EDEHD24B9TE149150. Добавлено 20 авто в пути, появившихся в LS с 09.12 (T8 7 мест ×6, T7 ×5, T4L ×7, T9 Ультра белый, T8 Актив 2WD чёрный EDXGB32B9TE087461). Состояние «в салоне/в пути» обновлено по LS (6 L6 переведены в «в салоне»).",
+    "drive": "Живой поиск папок Drive 12.12.2026 (folder, title по T4/T4L/T7/T8/T9/A8/L4/L6, кириллические варианты, папки изменённые/созданные с 05.12 и мусорные, листинг каталога T7, все владельцы). Только чтение. С 09.12 новая только папка «T4L Active 4WD Белый» (Тальков, 10.12, 16 фото) — группа T4L Актив 4WD белый уже check_set, папку группы не меняли. Для новых VIN найдены папки: T8 Prime 4WD белый Лавров 06.09.25, T8 Prime 4WD зеленый Хорошунов 11.09, T7 Active 4x4 красный, T7 Prime 2WD серый, T4 Prime светло-серый Селезнев 02.12. Для съёмки: T8 Прайм 5 мест 2WD тёмно-зелёный, T4L 1.5T MT Line красный; прежние shoot-группы (T9 Ультра чёрный, T7 Прайм красный 2WD, T9 Прайм тёмно-зелёный, L6 Ультра 4WD чёрный и белый) подходящих папок не получили.",
     "feeds": "Файл 1 CM.Expert (XML, снимок 24.11.2026 06:52 Самара) и отчёт автозагрузки Авито 24.11.2026 06:50 (файл 1 + файл 2, оба кабинета); не равно факту активной публикации",
-    "avito_errors": "Отчёт Авито API 09.12.2026 06:49 Самара: активные объявления TENET 149 ok / partial 0 / no_photo 0; TENET+ 23 ok. У EDXGD34B8TE095641 и EDXGB32B8TE110275 verdict ok. Стадия upload_error оставлена: наличие фото в выгрузке не доказывает успешную загрузку.",
-    "limitations": "09.12: LS-синк новее вечера 08.12 17:17 MSK не найден. 4 L4 в пути, ушедшие из LS вечером 08.12, в CME отсутствуют — причина ухода не подтверждена. Неподтверждено: L6 Ультра 4WD чёрный (4 авто в пути) и белый 4WD (1 в пути) на съёмке — папки с явным 4WD для чёрного/белого нет. feed_photos_present перенесён без пересчёта (TENET 20, TENET+ 10). Arrizo 8 2024 исключён."
+    "avito_errors": "Отчёт Авито API 09.12.2026 06:49 Самара: активные объявления TENET 149 ok / partial 0 / no_photo 0; TENET+ 23 ok. У EDXGD34B8TE095641 и EDXGB32B8TE110275 verdict ok. Стадия upload_error оставлена: наличие фото в выгрузке не доказывает успешную загрузку. (данные Авито 09.12; на 12.12 не обновлялись).",
+    "limitations": "12.12: LS-синк получен (07:30 Самара). feed_photos_present перенесён с 09.12 без пересчёта (TENET 20, TENET+ 10). Отчёт Авито по ошибкам загрузки не обновлялся с 09.12. Неподтверждено: L6 Ультра 4WD чёрный (4 авто) и белый (1 авто) оставлены на съёмке — папки с явным 4WD нет; T8 Прайм 4WD тёмно-зелёный привязан к папке «зеленый» (оттенок не проверен); T4L 1.5T MT Line красный — комплектация новая, подходящей папки нет; причина ухода 3 VIN из склада (T9 Прайм 4WD белый EDEHD24B9TE149150 нет в CME) не подтверждена. Arrizo 8 2024 исключён. Содержимое папок Drive не открывалось."
   },
   "summary": {
     "TENET": {
-      "check_set": 83,
+      "check_set": 99,
       "upload_error": 2,
-      "shoot": 6,
+      "shoot": 7,
       "feed_photos_present": 20
     },
     "TENET PLUS": {
+      "check_set": 49,
       "shoot": 5,
-      "check_set": 50,
       "feed_photos_present": 10
     }
   },
@@ -49,6 +49,10 @@
         {
           "vin": "EDEFB32B8TE120504",
           "state": "в салоне"
+        },
+        {
+          "vin": "EDEFB32B3TE160621",
+          "state": "в пути"
         }
       ]
     },
@@ -149,6 +153,18 @@
         {
           "vin": "EDELB31B5TE120142",
           "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B7TE163798",
+          "state": "в пути"
+        },
+        {
+          "vin": "EDELB31B7TE163879",
+          "state": "в пути"
+        },
+        {
+          "vin": "EDELB31BXTE163892",
+          "state": "в пути"
         }
       ]
     },
@@ -245,6 +261,10 @@
         {
           "vin": "EDELB31B9TE119432",
           "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B2TE163661",
+          "state": "в пути"
         }
       ]
     },
@@ -315,6 +335,10 @@
         {
           "vin": "EDXGD34B4TE148741",
           "state": "в салоне"
+        },
+        {
+          "vin": "EDXGD34B2TE152934",
+          "state": "в пути"
         }
       ]
     },
@@ -383,6 +407,10 @@
         {
           "vin": "EDELB31B4TE121993",
           "state": "в салоне"
+        },
+        {
+          "vin": "EDELB31B1TE161500",
+          "state": "в пути"
         }
       ]
     },
@@ -454,10 +482,6 @@
         "url": "https://drive.google.com/drive/folders/1duaoIIPhsGoAWOpPqycqZdNuRKrvA24o"
       },
       "cars": [
-        {
-          "vin": "EDEHD24B8TE106287",
-          "state": "в салоне"
-        },
         {
           "vin": "EDEHD24BXTE106209",
           "state": "в салоне"
@@ -555,28 +579,6 @@
       ]
     },
     {
-      "id": "tenet-t7-aktiv-4wd-belyy-check-set",
-      "queue": 2,
-      "brand": "TENET",
-      "model": "T7",
-      "trim": "Актив 4WD",
-      "drive": "4WD",
-      "color": "белый",
-      "stage": "check_set",
-      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
-      "photo_folder": {
-        "id": "1dj2yF5c7zhH2opULxKbaF4z1uPVc9t9J",
-        "name": "T7 Active 4x4 белый Селезнев 14.11",
-        "url": "https://drive.google.com/drive/folders/1dj2yF5c7zhH2opULxKbaF4z1uPVc9t9J"
-      },
-      "cars": [
-        {
-          "vin": "EDEFD32B5TE138047",
-          "state": "в пути"
-        }
-      ]
-    },
-    {
       "id": "tenet-t7-aktiv-4wd-chernyy-check-set",
       "queue": 2,
       "brand": "TENET",
@@ -612,10 +614,6 @@
       "cars": [
         {
           "vin": "EDEHD24B7TE098862",
-          "state": "в пути"
-        },
-        {
-          "vin": "EDEHD24B9TE149150",
           "state": "в пути"
         }
       ]
@@ -715,6 +713,10 @@
         {
           "vin": "EDXGD34B1TE148793",
           "state": "в салоне"
+        },
+        {
+          "vin": "EDXGD34B2TE153050",
+          "state": "в пути"
         }
       ]
     },
@@ -737,6 +739,10 @@
         {
           "vin": "EDEFD32BXTE151506",
           "state": "в салоне"
+        },
+        {
+          "vin": "EDEFD32B5TE164924",
+          "state": "в пути"
         }
       ]
     },
@@ -759,6 +765,10 @@
         {
           "vin": "EDEFD32B5TE151560",
           "state": "в салоне"
+        },
+        {
+          "vin": "EDEFD32B2TE165092",
+          "state": "в пути"
         }
       ]
     },
@@ -877,6 +887,10 @@
         {
           "vin": "EDXGD34B8TE150394",
           "state": "в салоне"
+        },
+        {
+          "vin": "EDXGD34B2TE150424",
+          "state": "в пути"
         }
       ]
     },
@@ -897,12 +911,12 @@
       },
       "cars": [
         {
-          "vin": "EDEMD31B4TE147914",
-          "state": "в салоне"
-        },
-        {
           "vin": "EDEMD31B1TE160801",
           "state": "в пути"
+        },
+        {
+          "vin": "EDEMD31B4TE147914",
+          "state": "в салоне"
         }
       ]
     },
@@ -923,8 +937,8 @@
       },
       "cars": [
         {
-          "vin": "EFEDB21B1T3002041",
-          "state": "в салоне"
+          "vin": "EFEDB21B1T3002606",
+          "state": "в пути"
         },
         {
           "vin": "EFEDB21B0T3001236",
@@ -935,8 +949,8 @@
           "state": "в салоне"
         },
         {
-          "vin": "EFEDB21B1T3002606",
-          "state": "в пути"
+          "vin": "EFEDB21B1T3002041",
+          "state": "в салоне"
         }
       ]
     },
@@ -957,6 +971,14 @@
       },
       "cars": [
         {
+          "vin": "EFEDB21B7T3003923",
+          "state": "в пути"
+        },
+        {
+          "vin": "EFEDB21B2T3003778",
+          "state": "в пути"
+        },
+        {
           "vin": "EFEDB21B1T3002735",
           "state": "в салоне"
         },
@@ -967,14 +989,6 @@
         {
           "vin": "EFEDB21B4T3003944",
           "state": "в салоне"
-        },
-        {
-          "vin": "EFEDB21B7T3003923",
-          "state": "в пути"
-        },
-        {
-          "vin": "EFEDB21B2T3003778",
-          "state": "в пути"
         }
       ]
     },
@@ -995,6 +1009,10 @@
       },
       "cars": [
         {
+          "vin": "EFEDB21B9T3003292",
+          "state": "в пути"
+        },
+        {
           "vin": "EFEDB21B3T3002798",
           "state": "в салоне"
         },
@@ -1009,10 +1027,6 @@
         {
           "vin": "EFEDB21B3T3002803",
           "state": "в салоне"
-        },
-        {
-          "vin": "EFEDB21B9T3003292",
-          "state": "в пути"
         }
       ]
     },
@@ -1033,6 +1047,10 @@
       },
       "cars": [
         {
+          "vin": "EFEDB21B2T3003649",
+          "state": "в пути"
+        },
+        {
           "vin": "EFEDB21B2T3000637",
           "state": "в салоне"
         },
@@ -1047,10 +1065,6 @@
         {
           "vin": "EFEDB21BXT3003706",
           "state": "в салоне"
-        },
-        {
-          "vin": "EFEDB21B2T3003649",
-          "state": "в пути"
         }
       ]
     },
@@ -1123,20 +1137,20 @@
       },
       "cars": [
         {
-          "vin": "EDEMB31B0TE150315",
-          "state": "в салоне"
-        },
-        {
-          "vin": "EDEMB31B0TE150346",
-          "state": "в салоне"
-        },
-        {
           "vin": "EDEMB31B4TE159146",
           "state": "в пути"
         },
         {
           "vin": "EDEMB31B0TE153442",
           "state": "в пути"
+        },
+        {
+          "vin": "EDEMB31B0TE150315",
+          "state": "в салоне"
+        },
+        {
+          "vin": "EDEMB31B0TE150346",
+          "state": "в салоне"
         }
       ]
     },
@@ -1157,12 +1171,12 @@
       },
       "cars": [
         {
-          "vin": "EDEMB31B2TE145519",
-          "state": "в салоне"
-        },
-        {
           "vin": "EDEMB31B1TE158844",
           "state": "в пути"
+        },
+        {
+          "vin": "EDEMB31B2TE145519",
+          "state": "в салоне"
         }
       ]
     },
@@ -1183,16 +1197,16 @@
       },
       "cars": [
         {
-          "vin": "EDEMB31B1TE146578",
+          "vin": "EDEMB31B1TE162358",
           "state": "в пути"
+        },
+        {
+          "vin": "EDEMB31B1TE146578",
+          "state": "в салоне"
         },
         {
           "vin": "EDEMB31B0TE149732",
           "state": "в салоне"
-        },
-        {
-          "vin": "EDEMB31B1TE162358",
-          "state": "в пути"
         }
       ]
     },
@@ -1213,12 +1227,12 @@
       },
       "cars": [
         {
-          "vin": "EDEMB31B1TE136973",
-          "state": "в салоне"
-        },
-        {
           "vin": "EDEMB31B2TE137145",
           "state": "в пути"
+        },
+        {
+          "vin": "EDEMB31B1TE136973",
+          "state": "в салоне"
         }
       ]
     },
@@ -1239,14 +1253,6 @@
       },
       "cars": [
         {
-          "vin": "EDEMB31B1TE143843",
-          "state": "в пути"
-        },
-        {
-          "vin": "EDEMB31B2TE139641",
-          "state": "в салоне"
-        },
-        {
           "vin": "EDEMB31B0TE142991",
           "state": "в пути"
         },
@@ -1257,6 +1263,10 @@
         {
           "vin": "EDEMB31B1TE143034",
           "state": "в пути"
+        },
+        {
+          "vin": "EDEMB31B1TE143843",
+          "state": "в салоне"
         }
       ]
     },
@@ -1277,12 +1287,12 @@
       },
       "cars": [
         {
-          "vin": "EFEDB21B1T3004257",
-          "state": "в салоне"
-        },
-        {
           "vin": "EFEDB21B0T3003200",
           "state": "в пути"
+        },
+        {
+          "vin": "EFEDB21B1T3004257",
+          "state": "в салоне"
         }
       ]
     },
@@ -1437,6 +1447,10 @@
         {
           "vin": "EDXGB32BXTE087470",
           "state": "в салоне"
+        },
+        {
+          "vin": "EDXGB32B9TE087461",
+          "state": "в пути"
         }
       ]
     },
@@ -1507,6 +1521,10 @@
         {
           "vin": "EDEHD24B9TE116391",
           "state": "в салоне"
+        },
+        {
+          "vin": "EDEHD24B5TE093479",
+          "state": "в пути"
         }
       ]
     },
@@ -1550,7 +1568,7 @@
       "cars": [
         {
           "vin": "EDEMB31B0TE140576",
-          "state": "в пути"
+          "state": "в салоне"
         }
       ]
     },
@@ -1571,10 +1589,6 @@
       },
       "cars": [
         {
-          "vin": "EDEMB31B0TE139542",
-          "state": "в салоне"
-        },
-        {
           "vin": "EDEMB31B7TE154619",
           "state": "в пути"
         },
@@ -1585,6 +1599,10 @@
         {
           "vin": "EDEMB31B0TE139508",
           "state": "в пути"
+        },
+        {
+          "vin": "EDEMB31B0TE139542",
+          "state": "в салоне"
         }
       ]
     },
@@ -1601,20 +1619,20 @@
       "photo_folder": null,
       "cars": [
         {
-          "vin": "EDEMD31B0TE160353",
+          "vin": "EDEMD31B1TE160717",
           "state": "в пути"
+        },
+        {
+          "vin": "EDEMD31B0TE160353",
+          "state": "в салоне"
         },
         {
           "vin": "EDEMD31B1TE160359",
-          "state": "в пути"
+          "state": "в салоне"
         },
         {
           "vin": "EDEMD31B1TE160328",
-          "state": "в пути"
-        },
-        {
-          "vin": "EDEMD31B1TE160717",
-          "state": "в пути"
+          "state": "в салоне"
         }
       ]
     },
@@ -1676,6 +1694,152 @@
       "cars": [
         {
           "vin": "EDEMD31BXTE162823",
+          "state": "в пути"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t8-praym-7-mest-4wd-belyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T8",
+      "trim": "Прайм 7 мест 4WD",
+      "drive": "4WD",
+      "color": "белый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1fAuMCux3ig6L3hXZkSS-f15HDhWmMXZ6",
+        "name": "T8 Prime 4WD белый Лавров 06.09.25",
+        "url": "https://drive.google.com/drive/folders/1fAuMCux3ig6L3hXZkSS-f15HDhWmMXZ6"
+      },
+      "cars": [
+        {
+          "vin": "EDXGD34B9TE157242",
+          "state": "в пути"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t8-praym-7-mest-4wd-temno-zelenyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T8",
+      "trim": "Прайм 7 мест 4WD",
+      "drive": "4WD",
+      "color": "тёмно-зелёный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой. Название папки «зеленый» без «тёмно-» (как для T8 Ультра 4WD тёмно-зелёный); оттенок сверить по фото.",
+      "photo_folder": {
+        "id": "1PAF4jsKUHH2IcqXZKAr7HtGNaIcpvBTW",
+        "name": "T8 Prime 4WD зеленый Хорошунов 11.09",
+        "url": "https://drive.google.com/drive/folders/1PAF4jsKUHH2IcqXZKAr7HtGNaIcpvBTW"
+      },
+      "cars": [
+        {
+          "vin": "EDXGD34B7TE158325",
+          "state": "в пути"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-aktiv-4wd-krasnyy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Актив 4WD",
+      "drive": "4WD",
+      "color": "красный",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1GrYUOP73r3GX3FoZnaLlr20Ce6LR3RFn",
+        "name": "T7 Active 4x4 красный",
+        "url": "https://drive.google.com/drive/folders/1GrYUOP73r3GX3FoZnaLlr20Ce6LR3RFn"
+      },
+      "cars": [
+        {
+          "vin": "EDEFD32B1TE161857",
+          "state": "в пути"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t7-praym-seryy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T7",
+      "trim": "Прайм 2WD",
+      "drive": "2WD",
+      "color": "серый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1b8SPwlbp8hy9A7PcbTLqcUcGxb7f0271",
+        "name": "T7 Prime 2WD серый",
+        "url": "https://drive.google.com/drive/folders/1b8SPwlbp8hy9A7PcbTLqcUcGxb7f0271"
+      },
+      "cars": [
+        {
+          "vin": "EDEFB32BXTE164150",
+          "state": "в пути"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t4l-praym-svetlo-seryy-check-set",
+      "queue": 2,
+      "brand": "TENET",
+      "model": "T4L",
+      "trim": "Прайм",
+      "drive": "2WD",
+      "color": "светло-серый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "1H1bRK72ROVliKv7LTpeOmg_W9cjc2asz",
+        "name": "T4 Prime светло-серый Селезнев 02.12",
+        "url": "https://drive.google.com/drive/folders/1H1bRK72ROVliKv7LTpeOmg_W9cjc2asz"
+      },
+      "cars": [
+        {
+          "vin": "EDELB31B1TE161318",
+          "state": "в пути"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t8-praym-5-mest-2wd-temno-zelenyy-shoot",
+      "queue": 1,
+      "brand": "TENET",
+      "model": "T8",
+      "trim": "Прайм 5 мест 2WD",
+      "drive": "2WD",
+      "color": "тёмно-зелёный",
+      "stage": "shoot",
+      "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены. Фото другой комплектации/числа мест не подходят.",
+      "photo_folder": null,
+      "cars": [
+        {
+          "vin": "EDXGB32B9TE155564",
+          "state": "в пути"
+        }
+      ]
+    },
+    {
+      "id": "tenet-t4l-mt-line-krasnyy-shoot",
+      "queue": 1,
+      "brand": "TENET",
+      "model": "T4L",
+      "trim": "1.5T MT Line",
+      "drive": "2WD",
+      "color": "красный",
+      "stage": "shoot",
+      "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены. Комплектация MT Line (МКПП) в каталоге отсутствует; папка «T4L Active красный» — другая комплектация. Название/комплектация в LS новая, не подтверждена.",
+      "photo_folder": null,
+      "cars": [
+        {
+          "vin": "EDELB11B4TE165318",
           "state": "в пути"
         }
       ]
