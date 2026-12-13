@@ -1387,13 +1387,24 @@ def pin_test_km_pt401(text):
     return re.sub(r'\{id:"tst7l"[^}\n]*\}', _row, text)
 
 
-# 13.12.2026 16:05 Самара (pt422u): T4L Prime 2WD / Active 4WD / Prime 4WD.
-# «Директ сбор не 1 или 2%, а 6%. Спец +100к при любых условиях.»
-# fee:0.06 в KM_MODELS (сбор вычитается из КМ: carPrice*fee), spec:100000 = «Спецпредложение»
-# по умолчанию 100 000 ₽ (наличные, кредит, трейд-ин — без условий). T4L Active 2WD и остальные не трогать.
+# 13.12.2026 (pt422u, уточнение pt423u): T4L Prime 2WD / Active 4WD / Prime 4WD.
+# Сбор Директа 6% (fee:0.06). «Спец +100к» = спеццены PANGO этих трёх выше на 100 000 ₽
+# (Prime 2WD 2 350/2 300, Active 4WD 2 450/2 350, Prime 4WD 2 550/2 450, нал/ТИ).
+# Поле «Спецпредложение» — как раньше, 0 по умолчанию (скидка pt422u отменена).
 T4L_DIRECT_IDS = ("t4lp", "t4la4", "t4lp4")
-T4L_SPEC_OLD = 'const spec=kmVal("kmSpec", 0);'
 T4L_SPEC_NEW = 'const spec=fresh?(m.spec||0):kmVal("kmSpec", m.spec||0);/*t4l-spec-100k*/'
+T4L_SPEC_OLD = 'const spec=kmVal("kmSpec", 0);'
+# (старые значения, новые значения): заменяются только старые, чтобы не поднять дважды.
+T4L_SPEC_PRICES = {
+    "t4lp": ((2250000, 2200000), (2350000, 2300000)),
+    "t4la4": ((2350000, 2250000), (2450000, 2350000)),
+    "t4lp4": ((2450000, 2350000), (2550000, 2450000)),
+}
+T4L_SPEC_TABLE = {
+    "Prime": (("2 250 нал, 2 200 ТИ",), "2 350 нал, 2 300 ТИ"),
+    "Active 4WD": (("2 350 нал, 2 250 ТИ",), "2 450 нал, 2 350 ТИ"),
+    "Prime 4WD": (("2 450 нал, 2 350 ТИ",), "2 550 нал, 2 450 ТИ"),
+}
 
 
 def pin_t4l_direct_fee_spec(text):
@@ -1410,16 +1421,23 @@ def pin_t4l_direct_fee_spec(text):
                 row = re.sub(r"\bfee:-?\d+(?:\.\d+)?", "fee:0.06", row, count=1)
             else:
                 row = row[:-1] + ",fee:0.06}"
-            if re.search(r"\bspec:-?\d+", row):
-                row = re.sub(r"\bspec:-?\d+", "spec:100000", row, count=1)
-            else:
-                row = row[:-1] + ",spec:100000}"
+            # скидка «Спецпредложение» по умолчанию отменена (pt423u)
+            row = re.sub(r",\s*\bspec:-?\d+", "", row)
             return row
 
         block = re.sub(r'\{id:"[^"]+"[^}]*\}', _row, block)
         text = text[:a] + block + text[b:]
-    if T4L_SPEC_OLD in text and "/*t4l-spec-100k*/" not in text:
-        text = text.replace(T4L_SPEC_OLD, T4L_SPEC_NEW)
+    if T4L_SPEC_NEW in text:
+        text = text.replace(T4L_SPEC_NEW, T4L_SPEC_OLD)
+    # спеццены PANGO: PANGO_FIX и PANGO_BG
+    for key, (old, newv) in T4L_SPEC_PRICES.items():
+        text = text.replace("%s:{cash:%d,ti:%d}" % (key, old[0], old[1]), "%s:{cash:%d,ti:%d}" % (key, newv[0], newv[1]))
+    # таблицы ТУ: TERMS_INV и TERMS_BG
+    for trim, (olds, newp) in T4L_SPEC_TABLE.items():
+        trims = [trim, trim.replace("Active", "Актив").replace("Prime", "Прайм")]
+        for t in set(trims):
+            for op in olds:
+                text = text.replace('{model:"T4L",trim:"%s",price:"%s"}' % (t, op), '{model:"T4L",trim:"%s",price:"%s"}' % (t, newp))
     return text
 
 

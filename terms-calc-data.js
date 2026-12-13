@@ -35,9 +35,9 @@
     ];
     const TERMS_INV = [
       {model:"T4L",trim:"Active",price:"2 150 нал, 2 100 ТИ"},
-      {model:"T4L",trim:"Prime",price:"2 250 нал, 2 200 ТИ"},
-      {model:"T4L",trim:"Active 4WD",price:"2 350 нал, 2 250 ТИ"},
-      {model:"T4L",trim:"Prime 4WD",price:"2 450 нал, 2 350 ТИ"},
+      {model:"T4L",trim:"Prime",price:"2 350 нал, 2 300 ТИ"},
+      {model:"T4L",trim:"Active 4WD",price:"2 450 нал, 2 350 ТИ"},
+      {model:"T4L",trim:"Prime 4WD",price:"2 550 нал, 2 450 ТИ"},
       {model:"T7",trim:"Active 2WD",price:"2 450 нал, 2 350 ТИ"},
       {model:"T7",trim:"Prime 2WD",price:"2 550 нал, 2 450 ТИ"},
       {model:"T7",trim:"Active 4WD",price:"2 600 нал, 2 500 ТИ"},
@@ -57,9 +57,9 @@
     ];
     const PANGO_FIX = {
       t4la:{cash:2150000,ti:2100000},
-      t4lp:{cash:2250000,ti:2200000},
-      t4la4:{cash:2350000,ti:2250000},
-      t4lp4:{cash:2450000,ti:2350000},
+      t4lp:{cash:2350000,ti:2300000},
+      t4la4:{cash:2450000,ti:2350000},
+      t4lp4:{cash:2550000,ti:2450000},
       t7a:{cash:2450000,ti:2350000},
       t7p:{cash:2550000,ti:2450000},
       t7a4:{cash:2600000,ti:2500000},
@@ -107,8 +107,8 @@
     /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. T7 Актив 4WD в «Без границ» 2 700 000 / 2 600 000 (t7a4), как спец. */
     const TERMS_BG_UNTIL = "2026-12-31";
     const TERMS_BG = [
-      {model:"T4L",trim:"Актив 4WD",price:"2 350 нал, 2 250 ТИ"},
-      {model:"T4L",trim:"Прайм 4WD",price:"2 450 нал, 2 350 ТИ"},
+      {model:"T4L",trim:"Актив 4WD",price:"2 450 нал, 2 350 ТИ"},
+      {model:"T4L",trim:"Прайм 4WD",price:"2 550 нал, 2 450 ТИ"},
       {model:"T7",trim:"Актив 4WD",price:"2 600 нал, 2 500 ТИ"},
       {model:"T7",trim:"Прайм 2WD",price:"2 550 нал, 2 450 ТИ"},
       {model:"T7",trim:"Прайм 4WD",price:"2 800 нал, 2 700 ТИ"},
@@ -121,8 +121,8 @@
       {model:"T9",trim:"Ультра 7 мест",price:"3 800 нал, 3 700 ТИ"}
     ];
     const PANGO_BG = {
-      t4la4:{cash:2350000,ti:2250000},
-      t4lp4:{cash:2450000,ti:2350000},
+      t4la4:{cash:2450000,ti:2350000},
+      t4lp4:{cash:2550000,ti:2450000},
       t7a4:{cash:2600000,ti:2500000},
       t7p:{cash:2550000,ti:2450000},
       t7p4:{cash:2800000,ti:2700000},
@@ -195,9 +195,9 @@
     const KM_MODELS = [
       {id:"t4p",brand:"TENET",name:"T4 Prime 2025",stock:"t4",rrc:2449000,dealer:2369000,ti:100000,tiBack:80000,cr:0,crBack:0,bonus:0.03,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"t4la",brand:"TENET",name:"T4L Active",stock:"t4l",rrc:2344000,dealer:2249000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-      {id:"t4lp",brand:"TENET",name:"T4L Prime",stock:"t4l",rrc:2494000,dealer:2404000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50,spec:100000},
-      {id:"t4la4",brand:"TENET",name:"T4L Active 4WD",stock:"t4l",rrc:2504000,dealer:2409000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50,spec:100000},
-      {id:"t4lp4",brand:"TENET",name:"T4L Prime 4WD",stock:"t4l",rrc:2670000,dealer:2580000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50,spec:100000},
+      {id:"t4lp",brand:"TENET",name:"T4L Prime",stock:"t4l",rrc:2494000,dealer:2404000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
+      {id:"t4la4",brand:"TENET",name:"T4L Active 4WD",stock:"t4l",rrc:2504000,dealer:2409000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
+      {id:"t4lp4",brand:"TENET",name:"T4L Prime 4WD",stock:"t4l",rrc:2670000,dealer:2580000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"t7a",brand:"TENET",name:"T7 Active 2WD",stock:"t7",rrc:2830000,dealer:2690000,ti:150000,tiBack:110000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"t7p",brand:"TENET",name:"T7 Prime 2WD",stock:"t7",rrc:3005000,dealer:2860000,ti:200000,tiBack:150000,cr:50000,crBack:30000,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"t7a4",brand:"TENET",name:"T7 Active 4WD",stock:"t7",rrc:3010000,dealer:2880000,ti:130000,tiBack:90000,cr:50000,crBack:30000,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
