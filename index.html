@@ -8547,7 +8547,7 @@ async function pingTelegram(body){
         pBonus=invoice>0?(invoice/m.vat)*m.bonus:0;
         pMargin=rrc-invoice;
         pIron=pMargin-pDiscount+pTiBack+pBonus*1.2;
-        pKm=(pCasco*0.3+pCard*0.8+pIron)/m.vat-pFix*m.fee;
+        pKm=(pCasco*0.3+pCard*0.8+pIron)/m.vat-pFix*(["t4lp","t4la4","t4lp4"].includes(m.id)?0.01:m.fee);/*t4l-spec-fee-1*/
         pKmK=pKm/1000;
         pOk=pKmK+0.05>=lo && pKmK-0.05<=hi;
       }
