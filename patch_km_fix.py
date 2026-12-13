@@ -1394,8 +1394,18 @@ def pin_test_km_pt401(text):
 T4L_DIRECT_IDS = ("t4lp", "t4la4", "t4lp4")
 T4L_SPEC_NEW = 'const spec=fresh?(m.spec||0):kmVal("kmSpec", m.spec||0);/*t4l-spec-100k*/'
 T4L_SPEC_OLD = 'const spec=kmVal("kmSpec", 0);'
-T4L_PKM_OLD = 'pKm=(pCasco*0.3+pCard*0.8+pIron)/m.vat-pFix*m.fee;'
-T4L_PKM_NEW = 'pKm=(pCasco*0.3+pCard*0.8+pIron)/m.vat-pFix*(["t4lp","t4la4","t4lp4"].includes(m.id)?0.01:m.fee);/*t4l-spec-fee-1*/'
+# 13.12.2026 (pt425u): «КМ у спеца вообще считать не надо». Расчёт pKm/pKmK/pOk блока спеца убирается целиком.
+SPEC_PKM_CALC = [
+    '        pKm=(pCasco*0.3+pCard*0.8+pIron)/m.vat-pFix*m.fee;\n        pKmK=pKm/1000;\n        pOk=pKmK+0.05>=lo && pKmK-0.05<=hi;\n',
+    '        pKm=(pCasco*0.3+pCard*0.8+pIron)/m.vat-pFix*(["t4lp","t4la4","t4lp4"].includes(m.id)?0.01:m.fee);/*t4l-spec-fee-1*/\n        pKmK=pKm/1000;\n        pOk=pKmK+0.05>=lo && pKmK-0.05<=hi;\n',
+]
+# Карточка «КМ без НДС» у VIN со спец-инвойсом больше не показывается (маркер <!--spec-no-km-->).
+SPEC_KM_CARD_PAIRS = [
+    ('          <div class="card dc-result ${(selected&&selected.invoice&&_pg?pOk:ok)?"ok":"bad"}">\n',
+     '          ${selected&&selected.invoice&&_pg?"":`<div class="card dc-result ${ok?"ok":"bad"}"><!--spec-no-km-->\n'),
+    ('          </div>\n          ${(useLoan&&showSplit)||pShow?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}\n        </div>`;',
+     '          </div>`}\n          ${(useLoan&&showSplit)||pShow?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}\n        </div>`;'),
+]
 # (старые значения, новые значения): заменяются только старые, чтобы не поднять дважды.
 T4L_SPEC_PRICES = {
     "t4lp": ((2250000, 2200000), (2350000, 2300000)),
@@ -1441,10 +1451,13 @@ def pin_t4l_direct_fee_spec(text):
             for op in olds:
                 text = text.replace('{model:"T4L",trim:"%s",price:"%s"}' % (t, op), '{model:"T4L",trim:"%s",price:"%s"}' % (t, newp))
     # 13.12.2026 (pt424u): «У спеца нет сбора, спец не считается по калькулятору».
-    # КМ блока спеццены PANGO (pKm, показывается для VIN со спец-инвойсом) для трёх T4L
-    # считается со сбором 1%, как до 385181d; сбор 6% остаётся только в калькуляторе Директа.
-    if T4L_PKM_OLD in text and T4L_PKM_NEW not in text:
-        text = text.replace(T4L_PKM_OLD, T4L_PKM_NEW)
+    # pt425u: КМ у спеца не считается и не показывается; сбор 6% — только в калькуляторе Директа.
+    for blk in SPEC_PKM_CALC:
+        text = text.replace(blk, "")
+    if "<!--spec-no-km-->" not in text:
+        for old, new in SPEC_KM_CARD_PAIRS:
+            if text.count(old) == 1:
+                text = text.replace(old, new, 1)
     return text
 
 

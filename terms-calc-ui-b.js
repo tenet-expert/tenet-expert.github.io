@@ -347,9 +347,6 @@
         pBonus=invoice>0?(invoice/m.vat)*m.bonus:0;
         pMargin=rrc-invoice;
         pIron=pMargin-pDiscount+pTiBack+pBonus*1.2;
-        pKm=(pCasco*0.3+pCard*0.8+pIron)/m.vat-pFix*(["t4lp","t4la4","t4lp4"].includes(m.id)?0.01:m.fee);/*t4l-spec-fee-1*/
-        pKmK=pKm/1000;
-        pOk=pKmK+0.05>=lo && pKmK-0.05<=hi;
       }
       let plusAltDirect="", plusAltFleet="", altPick="";
       const hideAlt=true;
@@ -535,12 +532,12 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
         </div>
         </div>
         <div class="${(useLoan&&showSplit)||pShow?"km-bottom":""}">
-          <div class="card dc-result ${(selected&&selected.invoice&&_pg?pOk:ok)?"ok":"bad"}">
+          ${selected&&selected.invoice&&_pg?"":`<div class="card dc-result ${ok?"ok":"bad"}"><!--spec-no-km-->
             ${noKM?"":`<p class="eyebrow">КМ без НДС${selected&&selected.invoice&&_pg?" · спеццена":""}</p>
             <div class="calc-out">${rub(Math.round((selected&&selected.invoice&&_pg?pKm:km)/1000)*1000)} ₽</div>
             <p class="calc-note">${(m.id==="l6e"||m.id==="l6u"||m.id==="l6u4")&&typeof kmFixPair==="function"?("КМ "+kmFixPair(kmVin, prio, m)+" · "):""}${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · сейчас ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} тыс. · ${(selected&&selected.invoice&&_pg?pOk:ok)?(lo===hi?"на фиксе":"в коридоре"):"вне коридора"}</p>`}
             <div class="note-box">${selected&&selected.invoice&&_pg?`Спеццена <b>${rub(pFix)} ₽</b> · скидка от РРЦ ${rub(pDiscount)}<br/>Маржа 1С ${rub(Math.round(pMargin))} · бонус ${rub(Math.round(pBonus))} · доход на железе ${rub(Math.round(pIron))}<br/>Каско 80 000 + GAP/ДМС ${rub(pCard)} внутри PANGO${useTi?" · возмещение трейд-ин "+rub(pTiBack):""}`:`Цена авто <b>${rub(Math.round(carPrice))} ₽</b> · клиенту с Д/О <b>${rub(Math.round(client))} ₽</b><br/>Скидка ${rub(Math.round(discount))} · маржа 1С ${rub(Math.round(margin))}<br/>Бонус ${rub(Math.round(bonus))} (${Math.round(m.bonus*100)}%) · доход на железе ${rub(Math.round(iron))}<br/>НДС ${m.vat===1.22?"22%":"20%"} · сбор ${Math.round(m.fee*100)}% от цены авто${prio?" · приоритет":""}`}</div>
-          </div>
+          </div>`}
           ${(useLoan&&showSplit)||pShow?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}
         </div>`;
     }
