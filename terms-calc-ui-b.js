@@ -184,7 +184,7 @@
       const dealCrNeedsLoan=["t7p","t7a4","t7p4"].includes(m.id);
       const showDealCr=hasDealCr && (!dealCrNeedsLoan || useLoan);
       const useCr=showDealCr && kmVal("kmUseCr", false);
-      const spec=kmVal("kmSpec", 0);
+      const spec=fresh?(m.spec||0):kmVal("kmSpec", m.spec||0);/*t4l-spec-100k*/
       const useDcTi=useTi && kmVal("kmUseDcTi", false);
       const useDcCr=useLoan && kmVal("kmUseDcCr", false);
       const dcTi=noKM?0:(useDcTi?kmVal("kmDcTi", typeof KM_DC_DEF==="number"?KM_DC_DEF:100000):0);

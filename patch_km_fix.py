@@ -1387,8 +1387,44 @@ def pin_test_km_pt401(text):
     return re.sub(r'\{id:"tst7l"[^}\n]*\}', _row, text)
 
 
+# 13.12.2026 16:05 Самара (pt422u): T4L Prime 2WD / Active 4WD / Prime 4WD.
+# «Директ сбор не 1 или 2%, а 6%. Спец +100к при любых условиях.»
+# fee:0.06 в KM_MODELS (сбор вычитается из КМ: carPrice*fee), spec:100000 = «Спецпредложение»
+# по умолчанию 100 000 ₽ (наличные, кредит, трейд-ин — без условий). T4L Active 2WD и остальные не трогать.
+T4L_DIRECT_IDS = ("t4lp", "t4la4", "t4lp4")
+T4L_SPEC_OLD = 'const spec=kmVal("kmSpec", 0);'
+T4L_SPEC_NEW = 'const spec=fresh?(m.spec||0):kmVal("kmSpec", m.spec||0);/*t4l-spec-100k*/'
+
+
+def pin_t4l_direct_fee_spec(text):
+    a = text.find("const KM_MODELS")
+    b = text.find("];", a) if a >= 0 else -1
+    if a >= 0 and b >= 0:
+        block = text[a:b]
+
+        def _row(m):
+            row = m.group(0)
+            if not any(('{id:"%s"' % i) in row for i in T4L_DIRECT_IDS):
+                return row
+            if re.search(r"\bfee:-?\d+(?:\.\d+)?", row):
+                row = re.sub(r"\bfee:-?\d+(?:\.\d+)?", "fee:0.06", row, count=1)
+            else:
+                row = row[:-1] + ",fee:0.06}"
+            if re.search(r"\bspec:-?\d+", row):
+                row = re.sub(r"\bspec:-?\d+", "spec:100000", row, count=1)
+            else:
+                row = row[:-1] + ",spec:100000}"
+            return row
+
+        block = re.sub(r'\{id:"[^"]+"[^}]*\}', _row, block)
+        text = text[:a] + block + text[b:]
+    if T4L_SPEC_OLD in text and "/*t4l-spec-100k*/" not in text:
+        text = text.replace(T4L_SPEC_OLD, T4L_SPEC_NEW)
+    return text
+
+
 def apply(text):
-    return pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text)))))))))))))))
+    return pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))))))))
 
 
 def main():
