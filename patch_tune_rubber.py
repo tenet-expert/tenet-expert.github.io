@@ -323,6 +323,16 @@ PAIRS += [
      '["Автошина 225/60 R18 Ikon 104T XL Character Ice 7 SUV TL /шипованная/","ожидается",null,"0"]'),
 ]
 
+
+# Drive 09.12.2026 (сверка 14.12): T7 R18 +Pirelli Formula 15 000/60 000 ×2, Ikon остаток 3 (было 8);
+# T4L / L6 убраны Ikon «ожидается» и Triangle IcelynX TI501, вместо них Pirelli Formula 15 500/62 000 ×3
+PAIRS += [
+    ('["T7 R18",[["Ikon Tyres 225/55 R18 Ikon Character Ice 7 SUV 102T XL (шип.)",16000,64000,"8"]]]',
+     '["T7 R18",[["Автошина 225/55 R18 Pirelli Formula 102T XL Ice TL (шип.)",15000,60000,"2"],["Ikon Tyres 225/55 R18 Ikon Character Ice 7 SUV 102T XL (шип.)",16000,64000,"3"]]]'),
+    ('["T4L / L6",[["Автошины Triangle TRIN PL01 225/60 R18 104R липучка",11500,46000,"2"],["Автошина 225/60 R18 Ikon 104T XL Character Ice 7 SUV TL /шипованная/","ожидается",null,"0"],["Автошина 225/60 R18 Triangle 104T XL IcelynX TI501 TL (шип.)",14000,56000,"2"]]]',
+     '["T4L / L6",[["Автошины Triangle TRIN PL01 225/60 R18 104R липучка",11500,46000,"2"],["Автошина 225/60 R18 Pirelli Formula 104T XL Ice TL (шип.)",15500,62000,"3"]]]'),
+]
+
 def patch(path: Path) -> bool:
     if not path.exists():
         return False
