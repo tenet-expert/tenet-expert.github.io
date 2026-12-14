@@ -497,7 +497,7 @@ function opsArrow(cur, prev){
   if (d === 0) return "<span class=\"ops-dlt\">= к пр. мес.</span>";
   return "<span class=\"ops-dlt " + (d > 0 ? "up" : "dn") + "\">" + (d > 0 ? "▲ +" : "▼ ") + d + " п.п.</span>";
 }
-/* Воронка 01–07.12.2026 из отчёта бота воронки: ops-config.json → funnelReport (ОП T / ОП T+). */
+/* Воронка из отчёта бота воронки: ops-config.json → funnelReport (сейчас только ОП T; ОП T+ появится, когда будет отчёт). План декабря (предварительный): depts.t.planIssue / planTd. */
 function opsFrep(){
   var f = OPS_CFG.funnelReport;
   return f && f.depts && f.depts.t ? f : null;
@@ -514,6 +514,7 @@ function opsFrepPct(v){
 function opsFrepTabs(){
   var f = opsFrep(); if (!f) return "";
   var cur = OPS.fdept === "plus" && f.depts.plus ? "plus" : "t";
+  if (!f.depts.plus) return "";
   return "<div class=\"ops-bar ops-fdept\">" + ["t", "plus"].filter(function(k){ return f.depts[k]; }).map(function(k){
     return "<button type=\"button\" class=\"chip" + (k === cur ? " on" : "") + "\" data-ops-fdept=\"" + k + "\">" + opsEsc(f.depts[k].label) + "</button>";
   }).join("") + "</div>";
@@ -524,7 +525,7 @@ function opsFrepAsOf(){
 }
 function opsFrepTiles(d){
   var t = d.totals;
-  var items = [["Визиты", t.vis], ["Звонки", t.calls], ["Интернет", t.web], ["Обращения", t.leads], ["ТД", t.td], ["Выдачи", t.issue], ["Конверсия", opsFrepPct(t.conv)]];
+  var items = [["Визиты", t.vis], ["Звонки", t.calls], ["Интернет", t.web], ["Обращения", t.leads], ["ТД", t.td], ["Выдачи", d.planIssue ? t.issue + " / " + d.planIssue : t.issue], ["Конверсия", opsFrepPct(t.conv)]];
   return "<div class=\"ops-tiles ops-ftiles\">" + items.map(function(x){
     return "<div class=\"ops-tile\"><span>" + x[0] + "</span><b>" + x[1] + "</b></div>";
   }).join("") + "</div>";
@@ -543,7 +544,8 @@ function opsFrepTable(d){
   function fh(full, mob){ return mob ? "<span class=\"ops-fh-d\">" + full + "</span><span class=\"ops-fh-m\">" + mob + "</span>" : full; }
   var head = "<tr><th>" + fh("Менеджер", "Мен.") + "</th><th>" + fh("Визиты", "Виз.") + "</th><th>" + fh("Звонки", "Зв.") + "</th><th>" + fh("Интернет", "Инт.") + "</th><th>" + fh("Обращения", "Обр.") + "</th><th>ТД</th><th>" + fh("Выдачи", "Выд.") + "</th><th>" + fh("Конверсия", "Конв.") + "</th></tr>";
   var rows = d.rows.map(function(r){
-    return "<tr><td>" + opsEsc(r.name) + "</td><td>" + r.vis + "</td><td>" + r.calls + "</td><td>" + r.web + "</td><td>" + r.leads + "</td><td>" + r.td + "</td><td>" + r.issue + "</td><td" + opsConvCls(r.conv) + ">" + opsFrepPct(r.conv) + "</td></tr>";
+    var tdc = (d.planTd && r.name !== "Остальные") ? r.td + " / " + d.planTd : r.td;
+    return "<tr><td>" + opsEsc(r.name) + "</td><td>" + r.vis + "</td><td>" + r.calls + "</td><td>" + r.web + "</td><td>" + r.leads + "</td><td>" + tdc + "</td><td>" + r.issue + "</td><td" + opsConvCls(r.conv) + ">" + opsFrepPct(r.conv) + "</td></tr>";
   }).join("");
   var tot = "<tr class=\"ops-tot\"><td>" + opsEsc(d.label) + "</td><td>" + t.vis + "</td><td>" + t.calls + "</td><td>" + t.web + "</td><td>" + t.leads + "</td><td>" + t.td + "</td><td>" + t.issue + "</td><td" + opsConvCls(t.conv) + ">" + opsFrepPct(t.conv) + "</td></tr>";
   return "<div class=\"ops-wrap\"><table class=\"ops-table ops-ftable\"><thead>" + head + "</thead><tbody>" + rows + tot + "</tbody></table></div>" + opsConvLegend();
@@ -577,7 +579,7 @@ function opsFunnelPrevHtml(){
     var pp = P ? (personal ? (P.by[me] || opsZero(me)) : P.dept) : null;
     var who = personal ? (state.display || me).split(/\s+/)[0] : "Весь отдел (TENET + TENET+)";
     var planIssue = 0;
-    try { planIssue = personal ? (typeof BOARD_PLAN === "number" ? BOARD_PLAN : 10) : (typeof BOARD_PLAN_TEAM === "number" ? BOARD_PLAN_TEAM : 70); } catch (e) {}
+    try { planIssue = personal ? (typeof BOARD_PLAN === "number" ? BOARD_PLAN : 10) : (typeof BOARD_PLAN_TEAM === "number" ? BOARD_PLAN_TEAM : 75); } catch (e) {}
     var o = (OPS_CFG.bonus.personalPlanOverride || {});
     if (personal && o[who] != null && o[who] !== "") planIssue = +o[who] || planIssue;
     var stages = [["Трафик", p.traffic, null], ["Визит", p.vis, 0], ["ТД", p.td, 1], ["Контракт", p.contract, 2], ["Выдача", p.issue, 3]];
@@ -753,7 +755,7 @@ function opsBonusPrevHtml(){
     var me = opsMe(), personal = !opsIsTest() && roster.map(opsNorm).indexOf(me) >= 0;
     var intro = "<p class=\"ops-note\" style=\"margin:0 0 6px\">Премия к зарплате за каждую выдачу. Чем выше выполнение личного плана — тем выше ступень и ставка за автомобиль." + (kc ? " Две строки ставок на ступени: слева — ключевая " + opsEsc(kc.model) + " не выполнена, справа — выполнена." : "") + "</p>";
     var teamN = 0; roster.forEach(function(n){ var q = by[opsNorm(n)]; if (q) teamN += q[metric]; });
-    var tp = 70; try { if (typeof BOARD_PLAN_TEAM === "number") tp = BOARD_PLAN_TEAM; } catch (e) {}
+    var tp = 75; try { if (typeof BOARD_PLAN_TEAM === "number") tp = BOARD_PLAN_TEAM; } catch (e) {}
     if (personal) {
       var nm = (state.display || me).split(/\s+/)[0];
       var plan = planOf(nm), q = by[me] || opsZero(me), n = q[metric], pct = plan ? n * 100 / plan : 0, idx = opsTierOf(pct), nx = T[idx + 1];
@@ -1209,7 +1211,7 @@ function opsViewFunnel(){
     var rbar = "<p class=\"ops-asof ops-asof-big\">Воронка: " + opsEsc(opsFrepAsOf()) + "</p><div class=\"ops-bar\">" + opsChip("period", "cur", "Этот месяц · " + OPS_MONTHS[+curKey.slice(5) - 1], OPS.period === "cur") + opsChip("period", "prev", "Прошлый · " + OPS_MONTHS[+prevKey.slice(5) - 1], OPS.period === "prev") + "</div>" + opsFrepTabs();
     var rbody = "<section class=\"card ops-card\"><h2>" + opsEsc(fd.label) + " · " + opsEsc(opsFrep().periodLabel) + "</h2>" + opsFrepTiles(fd) + opsFrepTable(fd) +
       opsFrepLinks() +
-      "<p class=\"ops-note\">Источник: отчёты воронки бота воронки за 01–07.12.2026 (ОП T и ОП T+ — отдельные отчёты). Обращения = визиты + звонки + интернет. Конверсия = выдачи / обращения. «Остальные» — записи менеджеров вне состава отдела, отнесённые к отделу по модели.</p></section>";
+      "<p class=\"ops-note\">Источник: отчёт воронки бота воронки за " + opsEsc(opsFrep().periodLabel) + ".2026, только ОП T (ОП T+ пока не ведём). Обращения = визиты + звонки + интернет. Конверсия = выдачи / обращения. «Остальные» — записи менеджеров вне состава отдела, отнесённые к отделу по модели." + (fd.planIssue ? " План декабря предварительный: выдачи отдела " + fd.planIssue + (fd.planTd ? ", тест-драйвы " + fd.planTd + " шт. на менеджера (в ячейке «ТД» — факт / план)" : "") + "." : "") + "</p></section>";
     return "<div class=\"ops\">" + head + rbar + rbody + "</div>";
   }
   var asofFull = opsDataAsOf(OPS.months[key]);

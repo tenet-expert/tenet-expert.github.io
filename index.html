@@ -2598,7 +2598,7 @@ function opsFunnelPrevHtml(){
     var pp = P ? (personal ? (P.by[me] || opsZero(me)) : P.dept) : null;
     var who = personal ? (state.display || me).split(/\s+/)[0] : "Весь отдел (TENET + TENET+)";
     var planIssue = 0;
-    try { planIssue = personal ? (typeof BOARD_PLAN === "number" ? BOARD_PLAN : 10) : (typeof BOARD_PLAN_TEAM === "number" ? BOARD_PLAN_TEAM : 70); } catch (e) {}
+    try { planIssue = personal ? (typeof BOARD_PLAN === "number" ? BOARD_PLAN : 10) : (typeof BOARD_PLAN_TEAM === "number" ? BOARD_PLAN_TEAM : 75); } catch (e) {}
     var o = (OPS_CFG.bonus.personalPlanOverride || {});
     if (personal && o[who] != null && o[who] !== "") planIssue = +o[who] || planIssue;
     var stages = [["Трафик", p.traffic, null], ["Визит", p.vis, 0], ["ТД", p.td, 1], ["Контракт", p.contract, 2], ["Выдача", p.issue, 3]];
@@ -2737,7 +2737,7 @@ function opsBonusPrevHtml(){
     var me = opsMe(), personal = !opsIsTest() && roster.map(opsNorm).indexOf(me) >= 0;
     var intro = "<p class=\"ops-note\" style=\"margin:0 0 6px\">Премия к зарплате за каждую выдачу. Чем выше выполнение личного плана — тем выше ступень и ставка за автомобиль." + (kc ? " Две строки ставок на ступени: слева — ключевая " + opsEsc(kc.model) + " не выполнена, справа — выполнена." : "") + "</p>";
     var teamN = 0; roster.forEach(function(n){ var q = by[opsNorm(n)]; if (q) teamN += q[metric]; });
-    var tp = 70; try { if (typeof BOARD_PLAN_TEAM === "number") tp = BOARD_PLAN_TEAM; } catch (e) {}
+    var tp = 75; try { if (typeof BOARD_PLAN_TEAM === "number") tp = BOARD_PLAN_TEAM; } catch (e) {}
     if (personal) {
       var nm = (state.display || me).split(/\s+/)[0];
       var plan = planOf(nm), q = by[me] || opsZero(me), n = q[metric], pct = plan ? n * 100 / plan : 0, idx = opsTierOf(pct), nx = T[idx + 1];
@@ -5398,7 +5398,7 @@ async function pingTelegram(body){
       return out;
     }
     const BOARD_PLAN = 10;
-    const BOARD_PLAN_TEAM = 70;
+    const BOARD_PLAN_TEAM = 75;
     function boardBlank(){
       return {name:"",traffic:0,visit:0,call:0,web:0,meet:0,service:0,td:0,contract:0,issue:0,visitContract:0,callVisit:0,callContract:0,webVisit:0,webContract:0,cancel:0,reserve:0,ecredit:0,other:false,people:[]};
     }
