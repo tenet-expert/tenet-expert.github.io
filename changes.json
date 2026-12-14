@@ -1,9 +1,86 @@
 {
- "generated": "2026-12-14T04:30:54+00:00",
- "stock_updated": "14.12.2026 07:26 MSK",
+ "generated": "2026-12-14T14:11:31+00:00",
+ "stock_updated": "14.12.2026 17:05 MSK",
  "window_days": 14,
- "snapshots": 70,
+ "snapshots": 66,
  "events": [
+  {
+   "ts": "2026-12-14T18:11:17+04:00",
+   "updated": "14.12.2026 17:05 MSK",
+   "type": "gone",
+   "cat": "stock",
+   "vin": "EDXGD34B7TE158325",
+   "model": "t8",
+   "trim": "Прайм 7 мест 4WD",
+   "color": "Тёмно-зелёный",
+   "text": "Ушёл со склада: T8 Прайм 7 мест 4WD"
+  },
+  {
+   "ts": "2026-12-14T18:11:17+04:00",
+   "updated": "14.12.2026 17:05 MSK",
+   "type": "gone",
+   "cat": "stock",
+   "vin": "EDXGD34B2TE153050",
+   "model": "t8",
+   "trim": "Ультра 7 мест 4WD",
+   "color": "Тёмно-зелёный",
+   "text": "Ушёл со склада: T8 Ультра 7 мест 4WD"
+  },
+  {
+   "ts": "2026-12-14T18:11:17+04:00",
+   "updated": "14.12.2026 17:05 MSK",
+   "type": "gone",
+   "cat": "stock",
+   "vin": "EDELB31B1TE161500",
+   "model": "t4l",
+   "trim": "Прайм",
+   "color": "Красный",
+   "text": "Ушёл со склада: T4L Прайм"
+  },
+  {
+   "ts": "2026-12-14T18:11:17+04:00",
+   "updated": "14.12.2026 17:05 MSK",
+   "type": "arrived",
+   "cat": "stock",
+   "vin": "EDELB31B1TE161318",
+   "model": "t4l",
+   "trim": "Прайм",
+   "color": "Светло-серый",
+   "text": "Пришёл в салон: T4L Прайм"
+  },
+  {
+   "ts": "2026-12-14T18:11:17+04:00",
+   "updated": "14.12.2026 17:05 MSK",
+   "type": "arrived",
+   "cat": "stock",
+   "vin": "EDELB11B4TE165318",
+   "model": "t4l",
+   "trim": "1.5T MT Line",
+   "color": "Красный",
+   "text": "Пришёл в салон: T4L 1.5T MT Line"
+  },
+  {
+   "ts": "2026-12-14T18:11:17+04:00",
+   "updated": "14.12.2026 17:05 MSK",
+   "type": "arrived",
+   "cat": "stock",
+   "vin": "EDEFD32B5TE164924",
+   "model": "t7",
+   "trim": "Актив 4WD",
+   "color": "Сине-зелёный",
+   "text": "Пришёл в салон: T7 Актив 4WD"
+  },
+  {
+   "ts": "2026-12-14T18:11:17+04:00",
+   "updated": "14.12.2026 17:05 MSK",
+   "type": "arrived",
+   "cat": "stock",
+   "vin": "EDEFD32B2TE165092",
+   "model": "t7",
+   "trim": "Актив 4WD",
+   "color": "Серый",
+   "text": "Пришёл в салон: T7 Актив 4WD"
+  },
   {
    "ts": "2026-12-12T08:28:09+04:00",
    "updated": "12.12.2026 07:23 MSK",
@@ -824,171 +901,6 @@
    "color": "",
    "text": "ТУ: спец TENET Plus и «Выбор» на декабрь 2026",
    "sha": "9a6e56d"
-  },
-  {
-   "ts": "2026-11-30T13:06:20+04:00",
-   "updated": "30.11.2026 12:00 MSK",
-   "type": "arrived",
-   "cat": "stock",
-   "vin": "EDXGD34B8TE150394",
-   "model": "t8",
-   "trim": "Ультра 7 мест 4WD",
-   "color": "Белый",
-   "text": "Пришёл в салон: T8 Ультра 7 мест 4WD"
-  },
-  {
-   "ts": "2026-11-30T13:06:20+04:00",
-   "updated": "30.11.2026 12:00 MSK",
-   "type": "arrived",
-   "cat": "stock",
-   "vin": "EDELD31B6TE155315",
-   "model": "t4l",
-   "trim": "Актив 4WD",
-   "color": "Белый",
-   "text": "Пришёл в салон: T4L Актив 4WD"
-  },
-  {
-   "ts": "2026-11-30T13:06:20+04:00",
-   "updated": "30.11.2026 12:00 MSK",
-   "type": "arrived",
-   "cat": "stock",
-   "vin": "EDELD31B3TE143302",
-   "model": "t4l",
-   "trim": "Прайм 4WD",
-   "color": "Белый",
-   "text": "Пришёл в салон: T4L Прайм 4WD"
-  },
-  {
-   "ts": "2026-11-30T13:06:20+04:00",
-   "updated": "30.11.2026 12:00 MSK",
-   "type": "arrived",
-   "cat": "stock",
-   "vin": "EDELB31B8TE153488",
-   "model": "t4l",
-   "trim": "Актив",
-   "color": "Чёрный",
-   "text": "Пришёл в салон: T4L Актив"
-  },
-  {
-   "ts": "2026-11-30T13:06:20+04:00",
-   "updated": "30.11.2026 12:00 MSK",
-   "type": "arrived",
-   "cat": "stock",
-   "vin": "EDELB31B3TE153706",
-   "model": "t4l",
-   "trim": "Актив",
-   "color": "Чёрный",
-   "text": "Пришёл в салон: T4L Актив"
-  },
-  {
-   "ts": "2026-11-30T13:06:20+04:00",
-   "updated": "30.11.2026 12:00 MSK",
-   "type": "arrived",
-   "cat": "stock",
-   "vin": "EDELB31B1TE154515",
-   "model": "t4l",
-   "trim": "Актив",
-   "color": "Белый",
-   "text": "Пришёл в салон: T4L Актив"
-  },
-  {
-   "ts": "2026-11-30T13:06:20+04:00",
-   "updated": "30.11.2026 12:00 MSK",
-   "type": "arrived",
-   "cat": "stock",
-   "vin": "EDELB31B0TE154098",
-   "model": "t4l",
-   "trim": "Актив",
-   "color": "Белый",
-   "text": "Пришёл в салон: T4L Актив"
-  },
-  {
-   "ts": "2026-11-30T13:06:20+04:00",
-   "updated": "30.11.2026 12:00 MSK",
-   "type": "arrived",
-   "cat": "stock",
-   "vin": "EDEHD24BXTE106209",
-   "model": "t9",
-   "trim": "Ультра 4WD",
-   "color": "Тёмно-зелёный",
-   "text": "Пришёл в салон: T9 Ультра 4WD"
-  },
-  {
-   "ts": "2026-11-30T13:06:20+04:00",
-   "updated": "30.11.2026 12:00 MSK",
-   "type": "arrived",
-   "cat": "stock",
-   "vin": "EDEHD24B5TE149257",
-   "model": "t9",
-   "trim": "Прайм 4WD",
-   "color": "Тёмно-зелёный",
-   "text": "Пришёл в салон: T9 Прайм 4WD"
-  },
-  {
-   "ts": "2026-11-30T13:06:20+04:00",
-   "updated": "30.11.2026 12:00 MSK",
-   "type": "reserved",
-   "cat": "stock",
-   "vin": "EDEHD24B2TE122100",
-   "model": "t9",
-   "trim": "Ультра 4WD",
-   "color": "Чёрный",
-   "text": "Бронь: T9 Ультра 4WD"
-  },
-  {
-   "ts": "2026-11-30T13:06:20+04:00",
-   "updated": "30.11.2026 12:00 MSK",
-   "type": "arrived",
-   "cat": "stock",
-   "vin": "EDEHD24B0TE149179",
-   "model": "t9",
-   "trim": "Прайм 4WD",
-   "color": "Чёрный",
-   "text": "Пришёл в салон: T9 Прайм 4WD"
-  },
-  {
-   "ts": "2026-11-30T13:06:20+04:00",
-   "updated": "30.11.2026 12:00 MSK",
-   "type": "arrived",
-   "cat": "stock",
-   "vin": "EDEFD32B8TE152007",
-   "model": "t7",
-   "trim": "Прайм 4WD",
-   "color": "Красный",
-   "text": "Пришёл в салон: T7 Прайм 4WD"
-  },
-  {
-   "ts": "2026-11-30T13:06:20+04:00",
-   "updated": "30.11.2026 12:00 MSK",
-   "type": "arrived",
-   "cat": "stock",
-   "vin": "EDEFD32B4TE154904",
-   "model": "t7",
-   "trim": "Прайм 4WD",
-   "color": "Светло-серый",
-   "text": "Пришёл в салон: T7 Прайм 4WD"
-  },
-  {
-   "ts": "2026-11-30T13:06:20+04:00",
-   "updated": "30.11.2026 12:00 MSK",
-   "type": "spec_on",
-   "cat": "spec",
-   "vin": "EDEFB32BXTE150023",
-   "model": "t7",
-   "trim": "Прайм",
-   "color": "Чёрный",
-   "text": "Спец. цена: T7 Прайм"
-  },
-  {
-   "ts": "2026-11-30T13:06:20+04:00",
-   "updated": "30.11.2026 12:00 MSK",
-   "type": "reserved",
-   "cat": "stock",
-   "vin": "EDEFB32B2TE136648",
-   "model": "t7",
-   "trim": "Прайм",
-   "color": "Белый",
-   "text": "Бронь: T7 Прайм"
   }
  ]
 }
