@@ -1,4 +1,4 @@
-/* TENET · Отдел продаж — новая версия (v2).
+/* TENET · Отдел продаж — дизайн-слой сайта (с 15.12.2026, бывшая «новая версия» /v2/).
    Дизайн-слой поверх действующего сайта: только внешний вид, мобильная версия,
    доступность и скорость. Логика, данные и расчёты — общие с основным сайтом. */
 
@@ -163,19 +163,11 @@ select{background-color:var(--v2-surface);color:var(--v2-ink)}
   .ops-prio{height:auto!important;max-height:480px}
 
   /* Плашка «Старая версия» не перекрывает нижнюю панель */
-  html #v2Switch{top:calc(10px + env(safe-area-inset-top));bottom:auto;right:12px;min-height:32px;padding:0 12px;font-size:12px;box-shadow:0 4px 14px rgba(20,20,23,.18)}
   body:not(.ops-tabbar-on) #opsRail .ops-rail-list{-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
   body:not(.ops-tabbar-on) #opsRail .ops-rail-logout{border-left:1px solid var(--v2-line)!important;border-radius:0!important;min-width:60px}
 }
 
-/* ── 9. Переключатель версий ────────────────────────────────────────── */
-#v2Switch{position:fixed;right:16px;bottom:16px;z-index:90;display:inline-flex;align-items:center;gap:6px;
-  min-height:40px;padding:0 14px;border-radius:var(--v2-r-pill);background:var(--v2-ink);color:#fff;
-  font:600 13px/1 var(--v2-font);text-decoration:none;box-shadow:0 6px 20px rgba(20,20,23,.22);
-  transition:transform .15s var(--v2-ease),background-color .15s}
-#v2Switch:hover{background:#000;transform:translateY(-1px)}
-#v2Switch:focus-visible{outline:2px solid var(--v2-brand);outline-offset:3px}
-@media print{#v2Switch,#opsRail{display:none!important}}
+@media print{#opsRail{display:none!important}}
 
 /* ── 10. Меньше движения по запросу системы ────────────────────────── */
 @media (prefers-reduced-motion:reduce){

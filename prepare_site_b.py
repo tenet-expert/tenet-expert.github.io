@@ -353,8 +353,13 @@ if pins and root.exists():
 print("wrote site", len(html))
 
 
-# v2: новая версия сайта (/v2/, видна только РОП) — дизайн-слой поверх index.html, копируем как есть
-import shutil as _v2_shutil
-if Path("v2").is_dir():
-    _v2_shutil.copytree("v2", "_site/v2", dirs_exist_ok=True)
-    print("copied v2")
+# Дизайн-слой сайта (с 15.12.2026 для всех): design/ копируем как есть и следим,
+# чтобы в index.html было подключение с хэшем содержимого (scripts/ensure_design.py).
+# /v2/ — бывшая тестовая версия, теперь просто перенаправляет на корень.
+import shutil as _v2_shutil, subprocess as _ds_sub, sys as _ds_sys
+for _d in ("design", "v2"):
+    if Path(_d).is_dir():
+        _v2_shutil.copytree(_d, "_site/" + _d, dirs_exist_ok=True)
+        print("copied", _d)
+if Path("scripts/ensure_design.py").exists() and Path("design").is_dir():
+    _ds_sub.run([_ds_sys.executable, "scripts/ensure_design.py", "index.html", "_site/index.html"], check=False)

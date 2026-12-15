@@ -1,20 +1,6 @@
-/* v2.js — новая версия сайта: доступ только РОП и мелкие улучшения доступности.
+/* design.js — дизайн-слой сайта: мелкие улучшения доступности и широкие таблицы.
    Логику, данные и расчёты не трогает. */
 (function(){
-  function cur(){
-    try{ if(typeof state !== "undefined" && state) return state; }catch(e){}
-    try{ return JSON.parse(localStorage.getItem("tenet-academy-v3") || "null"); }catch(e){ return null; }
-  }
-  /* null — не вошёл (показываем обычный вход), true — РОП, false — другой сотрудник */
-  function ropState(){
-    var s = cur();
-    if(!s || !s.authed || !s.surname) return null;
-    var blob = String((s.surname||"") + " " + (s.display||"")).toLowerCase().replace(/ё/g,"е");
-    return blob.indexOf("леонтьев") >= 0;
-  }
-  function gate(){ if(ropState() === false) location.replace("/"); }
-  gate();
-  setInterval(gate, 1000);
 
   /* Доступность: подписи у иконочных кнопок боковой/нижней панели, текущий раздел, live-регион */
   function a11y(){
