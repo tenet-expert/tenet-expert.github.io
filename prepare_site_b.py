@@ -351,3 +351,10 @@ if pins and root.exists():
         root.write_text(src2, encoding="utf-8")
         print("root pins", len(pins))
 print("wrote site", len(html))
+
+
+# v2: новая версия сайта (/v2/, видна только РОП) — дизайн-слой поверх index.html, копируем как есть
+import shutil as _v2_shutil
+if Path("v2").is_dir():
+    _v2_shutil.copytree("v2", "_site/v2", dirs_exist_ok=True)
+    print("copied v2")

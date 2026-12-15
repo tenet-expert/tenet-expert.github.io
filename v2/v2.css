@@ -1,0 +1,184 @@
+/* TENET · Отдел продаж — новая версия (v2).
+   Дизайн-слой поверх действующего сайта: только внешний вид, мобильная версия,
+   доступность и скорость. Логика, данные и расчёты — общие с основным сайтом. */
+
+/* ── 1. Токены дизайн-системы ───────────────────────────────────────── */
+:root{
+  /* цвет */
+  --v2-bg:#f5f3ee;
+  --v2-surface:#ffffff;
+  --v2-surface-2:#faf8f4;
+  --v2-ink:#141417;
+  --v2-ink-2:#4b4943;      /* вторичный текст: контраст ≥ 7:1 на фоне */
+  --v2-ink-3:#6b675f;      /* подписи: контраст ≥ 4.5:1 */
+  --v2-line:#e5e0d6;
+  --v2-line-strong:#d6cfc2;
+  --v2-brand:#c81e2b;      /* TENET red */
+  --v2-brand-hover:#a91823;
+  --v2-brand-soft:#fbeced;
+  --v2-ok:#1f7a4d;
+  --v2-focus:#c81e2b;
+  /* шрифт и шкала */
+  --v2-font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --v2-fs-xs:12px; --v2-fs-sm:13px; --v2-fs-md:15px; --v2-fs-lg:17px;
+  --v2-fs-xl:20px; --v2-fs-2xl:24px; --v2-fs-3xl:clamp(26px,5vw,34px);
+  /* отступы (шаг 4px) */
+  --v2-s1:4px; --v2-s2:8px; --v2-s3:12px; --v2-s4:16px; --v2-s5:20px; --v2-s6:24px; --v2-s8:32px;
+  /* радиусы и тени */
+  --v2-r-sm:10px; --v2-r-md:14px; --v2-r-lg:18px; --v2-r-pill:999px;
+  --v2-shadow-1:0 1px 2px rgba(20,20,23,.05);
+  --v2-shadow-2:0 1px 2px rgba(20,20,23,.04),0 8px 24px rgba(20,20,23,.06);
+  --v2-tap:44px;
+  --v2-ease:cubic-bezier(.2,.8,.2,1);
+  --v2-bottom-bar:64px;
+
+  /* переопределяем переменные действующего сайта — всё, что на них построено, наследует систему */
+  --bg:var(--v2-bg);
+  --fg:var(--v2-ink);
+  --muted:var(--v2-ink-2);
+  --surface:var(--v2-surface);
+  --border:var(--v2-line);
+  --primary:var(--v2-brand);
+  --shadow:var(--v2-shadow-2);
+  --radius:var(--v2-r-md);
+  color-scheme:light;
+}
+
+/* ── 2. База ────────────────────────────────────────────────────────── */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:80px}
+body{font-family:var(--v2-font);color:var(--v2-ink);background:var(--v2-bg);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
+  font-feature-settings:"cv11","ss01"}
+h1,h2,h3,.banner b{text-wrap:balance}
+p,.lead{text-wrap:pretty}
+.lead{color:var(--v2-ink-2);line-height:1.5}
+table,.chip,.st-meta,.ops-nf-chip,[class*="price"],[class*="sum"],td,th{font-variant-numeric:tabular-nums}
+img{max-width:100%;height:auto}
+button,a,summary,label,[role="button"],input[type="checkbox"],input[type="radio"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--v2-brand-soft);color:var(--v2-ink)}
+
+/* Видимый фокус с клавиатуры (на сайте местами был outline:none) */
+:where(a,button,summary,input,select,textarea,[tabindex]):focus-visible{
+  outline:2px solid var(--v2-focus)!important;outline-offset:2px!important;border-radius:inherit}
+:where(input,select,textarea):focus-visible{box-shadow:0 0 0 4px var(--v2-brand-soft)!important}
+
+/* ── 3. Шапка ───────────────────────────────────────────────────────── */
+header.top{background:color-mix(in srgb,var(--v2-bg) 92%,transparent)!important;
+  -webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);
+  box-shadow:0 1px 0 var(--v2-line)!important}
+#brandText{letter-spacing:.06em}
+#navDesk{background:var(--v2-surface);border:1px solid var(--v2-line);border-radius:var(--v2-r-pill);padding:3px;box-shadow:var(--v2-shadow-1)}
+#navDesk button{min-height:36px;border-radius:var(--v2-r-pill);font-weight:600;font-size:var(--v2-fs-sm);transition:background-color .15s,color .15s}
+
+/* ── 4. Карточки, панели, баннеры ───────────────────────────────────── */
+.card,.ops-panel,.ops-prev,details.st-acc{box-shadow:var(--v2-shadow-1)}
+.card{border-radius:var(--v2-r-lg)}
+.hub-card{transition:transform .18s var(--v2-ease),box-shadow .18s var(--v2-ease)}
+@media (hover:hover){.hub-card:hover{transform:translateY(-2px);box-shadow:var(--v2-shadow-2)}}
+.hub-card .txt b,.hub-card h3{font-size:var(--v2-fs-md);letter-spacing:-.01em}
+.banner{border-color:var(--v2-line)!important;box-shadow:var(--v2-shadow-1)!important;
+  background:radial-gradient(900px 180px at 100% 0,#f9dfe1 0,transparent 55%),linear-gradient(180deg,#fff,#f7f4ee)!important}
+.eyebrow{letter-spacing:.12em;font-weight:700;color:var(--v2-brand)}
+
+/* ── 5. Кнопки, чипы, поля ──────────────────────────────────────────── */
+.btn{min-height:var(--v2-tap);border-radius:var(--v2-r-md);font-weight:650;
+  transition:background-color .15s,border-color .15s,color .15s,transform .1s}
+.btn:active{transform:translateY(1px)}
+.chip,.ops-nf-chip{transition:background-color .15s,border-color .15s,color .15s}
+input:not([type="checkbox"]):not([type="radio"]),select,textarea{
+  font-size:16px;  /* iOS не зумит поле при фокусе */
+  border-color:var(--v2-line-strong);border-radius:var(--v2-r-md);transition:border-color .15s,box-shadow .15s}
+input::placeholder,textarea::placeholder{color:var(--v2-ink-3);opacity:1}
+select{background-color:var(--v2-surface);color:var(--v2-ink)}
+
+/* Пальцем: зоны нажатия не меньше 40–44px */
+@media (pointer:coarse){
+  .chip,button.chip,.ops-nf-chip{min-height:40px;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center}
+  #navDesk button{min-height:40px}
+  details > summary{min-height:var(--v2-tap)}
+  .check-row{min-height:var(--v2-tap);display:inline-flex;align-items:center;gap:8px}
+}
+
+/* ── 6. Таблицы: не ломают ширину экрана ───────────────────────────── */
+#app table{border-collapse:collapse}
+#app th{color:var(--v2-ink-2);font-weight:650}
+.ops-prio-body{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
+/* Широкие таблицы (помечает v2.js) прокручиваются по горизонтали, а не обрезаются */
+#app table.v2-wide{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+
+/* ── 7. Десктоп: шире полезная область ─────────────────────────────── */
+@media (min-width:1100px){
+  body.ops-rail-on .wrap{padding-left:104px;padding-right:24px}
+}
+
+/* ── 8. Мобильная версия (до 720px): нижняя панель вместо боковой ─── */
+@media (max-width:719px){
+  body.ops-rail-on .wrap,
+  body.ops-rail-on.ops-rail-open .wrap{
+    padding-left:var(--v2-s4)!important;padding-right:var(--v2-s4)!important;
+    padding-bottom:calc(var(--v2-bottom-bar) + 28px + env(safe-area-inset-bottom))!important}
+  body{margin-top:0}
+  header.top{padding-top:calc(10px + env(safe-area-inset-top))!important}
+
+  #opsRail,body.ops-rail-open #opsRail{
+    left:0!important;right:0!important;top:auto!important;bottom:0!important;
+    width:auto!important;min-width:0!important;height:auto!important;
+    border-radius:var(--v2-r-lg) var(--v2-r-lg) 0 0!important;border-width:1px 0 0!important;
+    background:color-mix(in srgb,var(--v2-surface) 94%,transparent)!important;
+    -webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);
+    box-shadow:0 -6px 24px rgba(20,20,23,.08)!important;
+    flex-direction:row!important;padding:0 0 env(safe-area-inset-bottom)!important;z-index:70!important}
+  #opsRail .ops-rail-toggle,#opsRailBd,#opsRailTip,#opsRail .ops-rail-grp{display:none!important}
+  #opsRail .ops-rail-list{
+    display:flex!important;flex-direction:row!important;align-items:stretch;gap:2px;
+    overflow-x:auto!important;overflow-y:hidden!important;width:100%;
+    padding:6px 8px!important;border-radius:0!important;
+    scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  #opsRail .ops-rail-item{
+    flex:0 0 auto!important;width:auto!important;min-width:64px;max-width:84px;height:auto!important;
+    min-height:52px;margin:0!important;padding:2px 4px!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center;gap:2px!important;
+    scroll-snap-align:start;border-radius:var(--v2-r-md)!important;background:transparent!important}
+  #opsRail .ops-rail-ico{flex:0 0 auto!important;width:40px!important;height:30px!important;border-radius:var(--v2-r-pill)!important}
+  #opsRail .ops-rail-ico svg{width:20px!important;height:20px!important}
+  #opsRail .ops-rail-label{
+    display:block!important;position:static!important;opacity:1!important;transform:none!important;
+    width:100%!important;max-width:80px;font-size:10.5px!important;line-height:1.15!important;font-weight:600!important;
+    text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--v2-ink-2)!important;
+    margin:0!important;padding:0!important}
+  #opsRail .ops-rail-item.on .ops-rail-label{color:var(--v2-brand)!important}
+
+  /* Баннеры раздела компактнее — больше полезного на первом экране */
+  .banner{min-height:0!important;padding:14px 16px!important;border-radius:var(--v2-r-lg)!important;align-items:center!important}
+  .banner b{font-size:var(--v2-fs-2xl)!important;line-height:1.1}
+  .banner-name{font-size:28px!important}
+  .banner .eyebrow{font-size:10.5px}
+
+  /* Вход: кнопки во всю ширину */
+  #app .row:has(#loginPin) ,#app .actions:has(.btn){gap:var(--v2-s2)}
+
+  /* Таблица приоритетов прокручивается внутри карточки, а не ломает страницу */
+  .ops-prio-body table{min-width:520px;font-size:var(--v2-fs-sm)}
+  .ops-prio{height:auto!important;max-height:480px}
+
+  /* Плашка «Старая версия» не перекрывает нижнюю панель */
+  html #v2Switch{top:calc(10px + env(safe-area-inset-top));bottom:auto;right:12px;min-height:32px;padding:0 12px;font-size:12px;box-shadow:0 4px 14px rgba(20,20,23,.18)}
+  #opsRail .ops-rail-list{-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
+  #opsRail .ops-rail-logout{border-left:1px solid var(--v2-line)!important;border-radius:0!important;min-width:60px}
+}
+
+/* ── 9. Переключатель версий ────────────────────────────────────────── */
+#v2Switch{position:fixed;right:16px;bottom:16px;z-index:90;display:inline-flex;align-items:center;gap:6px;
+  min-height:40px;padding:0 14px;border-radius:var(--v2-r-pill);background:var(--v2-ink);color:#fff;
+  font:600 13px/1 var(--v2-font);text-decoration:none;box-shadow:0 6px 20px rgba(20,20,23,.22);
+  transition:transform .15s var(--v2-ease),background-color .15s}
+#v2Switch:hover{background:#000;transform:translateY(-1px)}
+#v2Switch:focus-visible{outline:2px solid var(--v2-brand);outline-offset:3px}
+@media print{#v2Switch,#opsRail{display:none!important}}
+
+/* ── 10. Меньше движения по запросу системы ────────────────────────── */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
