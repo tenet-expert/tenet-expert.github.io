@@ -121,7 +121,7 @@ select{background-color:var(--v2-surface);color:var(--v2-ink)}
   body{margin-top:0}
   header.top{padding-top:calc(10px + env(safe-area-inset-top))!important}
 
-  #opsRail,body.ops-rail-open #opsRail{
+  body:not(.ops-tabbar-on) #opsRail,body.ops-rail-open:not(.ops-tabbar-on) #opsRail{
     left:0!important;right:0!important;top:auto!important;bottom:0!important;
     width:auto!important;min-width:0!important;height:auto!important;
     border-radius:var(--v2-r-lg) var(--v2-r-lg) 0 0!important;border-width:1px 0 0!important;
@@ -129,25 +129,25 @@ select{background-color:var(--v2-surface);color:var(--v2-ink)}
     -webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);
     box-shadow:0 -6px 24px rgba(20,20,23,.08)!important;
     flex-direction:row!important;padding:0 0 env(safe-area-inset-bottom)!important;z-index:70!important}
-  #opsRail .ops-rail-toggle,#opsRailBd,#opsRailTip,#opsRail .ops-rail-grp{display:none!important}
-  #opsRail .ops-rail-list{
+  body:not(.ops-tabbar-on) #opsRail .ops-rail-toggle,body:not(.ops-tabbar-on) #opsRailBd,body:not(.ops-tabbar-on) #opsRailTip,body:not(.ops-tabbar-on) #opsRail .ops-rail-grp{display:none!important}
+  body:not(.ops-tabbar-on) #opsRail .ops-rail-list{
     display:flex!important;flex-direction:row!important;align-items:stretch;gap:2px;
     overflow-x:auto!important;overflow-y:hidden!important;width:100%;
     padding:6px 8px!important;border-radius:0!important;
     scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
-  #opsRail .ops-rail-item{
+  body:not(.ops-tabbar-on) #opsRail .ops-rail-item{
     flex:0 0 auto!important;width:auto!important;min-width:64px;max-width:84px;height:auto!important;
     min-height:52px;margin:0!important;padding:2px 4px!important;
     display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center;gap:2px!important;
     scroll-snap-align:start;border-radius:var(--v2-r-md)!important;background:transparent!important}
-  #opsRail .ops-rail-ico{flex:0 0 auto!important;width:40px!important;height:30px!important;border-radius:var(--v2-r-pill)!important}
-  #opsRail .ops-rail-ico svg{width:20px!important;height:20px!important}
-  #opsRail .ops-rail-label{
+  body:not(.ops-tabbar-on) #opsRail .ops-rail-ico{flex:0 0 auto!important;width:40px!important;height:30px!important;border-radius:var(--v2-r-pill)!important}
+  body:not(.ops-tabbar-on) #opsRail .ops-rail-ico svg{width:20px!important;height:20px!important}
+  body:not(.ops-tabbar-on) #opsRail .ops-rail-label{
     display:block!important;position:static!important;opacity:1!important;transform:none!important;
     width:100%!important;max-width:80px;font-size:10.5px!important;line-height:1.15!important;font-weight:600!important;
     text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--v2-ink-2)!important;
     margin:0!important;padding:0!important}
-  #opsRail .ops-rail-item.on .ops-rail-label{color:var(--v2-brand)!important}
+  body:not(.ops-tabbar-on) #opsRail .ops-rail-item.on .ops-rail-label{color:var(--v2-brand)!important}
 
   /* Баннеры раздела компактнее — больше полезного на первом экране */
   .banner{min-height:0!important;padding:14px 16px!important;border-radius:var(--v2-r-lg)!important;align-items:center!important}
@@ -164,8 +164,8 @@ select{background-color:var(--v2-surface);color:var(--v2-ink)}
 
   /* Плашка «Старая версия» не перекрывает нижнюю панель */
   html #v2Switch{top:calc(10px + env(safe-area-inset-top));bottom:auto;right:12px;min-height:32px;padding:0 12px;font-size:12px;box-shadow:0 4px 14px rgba(20,20,23,.18)}
-  #opsRail .ops-rail-list{-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
-  #opsRail .ops-rail-logout{border-left:1px solid var(--v2-line)!important;border-radius:0!important;min-width:60px}
+  body:not(.ops-tabbar-on) #opsRail .ops-rail-list{-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
+  body:not(.ops-tabbar-on) #opsRail .ops-rail-logout{border-left:1px solid var(--v2-line)!important;border-radius:0!important;min-width:60px}
 }
 
 /* ── 9. Переключатель версий ────────────────────────────────────────── */
