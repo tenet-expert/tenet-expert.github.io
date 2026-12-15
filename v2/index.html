@@ -7,7 +7,6 @@
 <meta name="theme-color" content="#f5f3ee">
 <title>TENET · Отдел продаж — новая версия</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/index.html" as="fetch" crossorigin="anonymous">
 <style>
 html,body{height:100%}
 body{margin:0;font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f5f3ee;color:#141417;display:grid;place-items:center}
@@ -36,15 +35,22 @@ body{margin:0;font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Ari
     var m = document.getElementById("v2msg");
     if(m) m.innerHTML = 'Не удалось загрузить новую версию. <a href="/">Открыть обычный сайт</a>';
   }
-  fetch("/index.html", {cache:"no-cache", credentials:"same-origin"})
-    .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
-    .then(function(h){
+  /* Все части новой версии берём с проверкой свежести (cache:"no-cache" → сервер отвечает 304, если файл не менялся),
+     и вставляем прямо в страницу. Так телефон не держит старые v2.css/v2.js из кэша после обновления. */
+  function get(u){
+    return fetch(u, {cache:"no-cache", credentials:"same-origin"})
+      .then(function(r){ if(!r.ok) throw new Error(u + " HTTP " + r.status); return r.text(); });
+  }
+  function safe(js){ return String(js).replace(/<\/script/gi, "<\\/script"); }
+  Promise.all([get("/index.html"), get("/v2/v2-head.js"), get("/v2/v2.css"), get("/v2/v2.js")])
+    .then(function(a){
+      var h = a[0], headJs = a[1], css = a[2], js = a[3];
       if(h.indexOf("</body>") < 0) throw new Error("bad page");
-      var head = '<base href="/"><meta name="robots" content="noindex, nofollow"><script src="/v2/v2-head.js?v=' + V + '"><\/script>';
+      var head = '<base href="/"><meta name="robots" content="noindex, nofollow"><script>' + safe(headJs) + '<\/script>';
       h = h.replace(/<head(\s[^>]*)?>/i, function(m){ return m + head; });
-      h = h.replace("</head>", '<link rel="stylesheet" href="/v2/v2.css?v=' + V + '"></head>');
+      h = h.replace("</head>", function(){ return '<style id="v2css">' + String(css).replace(/<\/style/gi, "<\\/style") + '</style></head>'; });
       var i = h.lastIndexOf("</body>");
-      h = h.slice(0, i) + '<script src="/v2/v2.js?v=' + V + '"><\/script>' + h.slice(i);
+      h = h.slice(0, i) + '<script>' + safe(js) + '<\/script>' + h.slice(i);
       document.open(); document.write(h); document.close();
     })
     .catch(fail);
