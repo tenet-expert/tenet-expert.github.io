@@ -81,3 +81,10 @@ def main():
 
 if __name__ == "__main__":
     main()
+    # «Цены ТО» (patch_to_prices.py): новый раздел, запускается после opsboard, чтобы пункт меню не затёрся.
+    try:
+        import runpy as _to_rp
+        if (ROOT / "patch_to_prices.py").exists():
+            _to_rp.run_path(str(ROOT / "patch_to_prices.py"), run_name="__main__")
+    except Exception as _to_e:
+        print("to-prices: skipped:", _to_e)
