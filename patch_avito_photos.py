@@ -12,7 +12,7 @@ from pathlib import Path
 import shutil
 
 ROOT = Path(__file__).resolve().parent
-TAG = '<script src="avito-photos.js?v=9"></script>'
+TAG = '<script src="avito-photos.js?v=10"></script>'
 MARKER = "avito-photos.js"
 
 
@@ -25,6 +25,7 @@ def ensure_script(html: str) -> str:
     html = html.replace('<script src="avito-photos.js?v=6"></script>', TAG)
     html = html.replace('<script src="avito-photos.js?v=7"></script>', TAG)
     html = html.replace('<script src="avito-photos.js?v=8"></script>', TAG)
+    html = html.replace('<script src="avito-photos.js?v=9"></script>', TAG)
     if MARKER in html:
         return html
     if "</body>" in html:
