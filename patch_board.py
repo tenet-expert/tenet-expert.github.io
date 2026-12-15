@@ -573,12 +573,8 @@ JS = r'''
       };
       const allHead=["Менеджер","Всего","ТД","% ТД","Контракт","% в контракт","Оценка","E-credit"];
       const rowAll=p=>`<tr${trAttr(p)}><td>${who(p)}</td><td>${shareNum(tdBase(p), tdBase(total), p)}</td><td>${shareNum(p.td, total.td, p)}</td><td>${convCell(p, x=>x.td||0, tdBase, "td")}</td><td>${shareNum(p.contract, total.contract, p)}</td><td>${convCell(p, x=>x.contract||0, tdBase, "conv")}</td><td>${ratioCell(p, x=>x.service, 70)}</td><td>${ratioCell(p, x=>x.ecredit, 60)}</td></tr>`;
-      const issueFromVisit=p=>{
-        if(p.issue==null || p.callContract==null || p.webContract==null) return null;
-        return Math.max(0,(p.issue||0)-(p.callContract||0)-(p.webContract||0));
-      };
-      const visitHead=["Менеджер","Визит","Контракт с визита","Конв. с визита","Выдачи с визита"];
-      const rowVisit=p=>`<tr${trAttr(p)}><td>${who(p)}</td><td>${shareNum(p.visit, total.visit, p)}</td><td>${shareNum(fromVisit(p), fromVisit(total), p)}</td><td>${convCell(p, fromVisit, x=>x.visit, "visit")}</td><td>${shareNum(issueFromVisit(p), issueFromVisit(total), p)}</td></tr>`;
+      const visitHead=["Менеджер","Визит","Контракт с визита","Конв. с визита"];
+      const rowVisit=p=>`<tr${trAttr(p)}><td>${who(p)}</td><td>${shareNum(p.visit, total.visit, p)}</td><td>${shareNum(fromVisit(p), fromVisit(total), p)}</td><td>${convCell(p, fromVisit, x=>x.visit, "visit")}</td></tr>`;
       const callHead=["Менеджер","Звонки","Визит со звонка","% в визит","Контракт со звонка","% в контракт"];
       const webHead=["Менеджер","Интернет","Визит с инт.","% в визит","Контракт с инт.","% в контракт"];
       const rowCall=p=>`<tr${trAttr(p)}><td>${who(p)}</td><td>${shareNum(p.call, total.call, p)}</td><td>${shareNum(p.callVisit, total.callVisit, p)}</td><td>${convCell(p, x=>x.callVisit, x=>x.call, "callv")}</td><td>${shareNum(p.callContract, total.callContract, p)}</td><td>${convCell(p, x=>x.callContract, x=>x.call, "conv")}</td></tr>`;

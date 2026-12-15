@@ -566,7 +566,7 @@ function opsFrepSecondary(d){
   function fh(full, mob){ return "<span class=\"ops-fh-d\">" + full + "</span><span class=\"ops-fh-m\">" + mob + "</span>"; }
   function pc(a, b){ return b ? (Math.round(a / b * 1000) / 10).toFixed(1).replace(".", ",") + "%" : "—"; }
   function cell(v, sub){ return "<td>" + v + (sub ? "<small>" + sub + "</small>" : "") + "</td>"; }
-  var head = "<tr><th>" + fh("Менеджер", "Мен.") + "</th><th>" + fh("Визиты после звонка", "Виз. после зв.") + "</th><th>" + fh("Визиты после интернета", "Виз. после инт.") + "</th><th>" + fh("Контракты после звонка", "Контр. после зв.") + "</th><th>" + fh("Контракты после интернета", "Контр. после инт.") + "</th><th>" + fh("Контракты после визита", "Контр. после виз.") + "</th><th>" + fh("Выдачи после звонка / интернета / визита", "Выдачи по каналам") + "</th><th>" + fh("Выдачи с визита", "Выд. с виз.") + "</th><th>Оценки</th><th>Кредиты</th></tr>";
+  var head = "<tr><th>" + fh("Менеджер", "Мен.") + "</th><th>" + fh("Визиты после звонка", "Виз. после зв.") + "</th><th>" + fh("Визиты после интернета", "Виз. после инт.") + "</th><th>" + fh("Контракты после звонка", "Контр. после зв.") + "</th><th>" + fh("Контракты после интернета", "Контр. после инт.") + "</th><th>" + fh("Контракты после визита", "Контр. после виз.") + "</th><th>" + fh("Выдачи после звонка / интернета / визита", "Выдачи по каналам") + "</th><th>Оценки</th><th>Кредиты</th></tr>";
   var iss = {};
   (d.rows || []).forEach(function(x){ iss[x.name] = x.issue; });
   function issOf(r, tot){
@@ -586,9 +586,8 @@ function opsFrepSecondary(d){
       cell(r.meetWeb, pc(r.meetWeb, r.web) + " от " + r.web + " заяв.") +
       cell(r.contrCall, r.meetCall ? pc(r.contrCall, r.meetCall) + " от визитов" : "") +
       cell(r.contrWeb, r.meetWeb ? pc(r.contrWeb, r.meetWeb) + " от визитов" : "") +
-      cell(r.contrVis, "из " + r.contr + " контр.") +
+      cell(ifv(r, tot), (function(){ var i = issOf(r, tot); return i == null ? "" : "из " + i + " выд."; })()) +
       "<td class=\"ops-na\">в отчёте нет</td>" +
-      cell(ifv(r, tot), (function(){ var i = issOf(r, tot); return i == null ? "" : i + " выд. − " + r.contrCall + " − " + r.contrWeb; })()) +
       "<td>" + r.appr + "</td><td>" + r.ecredit + "</td></tr>";
   }
   var body = s.rows.map(function(r){ return tr(r, false); }).join("") + tr(Object.assign({ name: "Итого " + d.label }, s.totals), true);
@@ -596,7 +595,7 @@ function opsFrepSecondary(d){
   return "<div class=\"ops-sec\"><h3>" + opsEsc(s.title || "Вторичный трафик") + " · " + opsEsc(d.label) + "</h3>" +
     "<p class=\"ops-sec-sub\">Источник: " + opsEsc(s.source || "отчёт 1С «Воронка продаж»") + ". Новые показатели, которых не было в отчёте воронки.</p>" +
     "<div class=\"ops-wrap\"><table class=\"ops-table ops-stable\"><thead>" + head + "</thead><tbody>" + body + "</tbody></table></div>" +
-    "<p class=\"ops-note\">Визиты после звонка = «Встречи по звонкам», после интернета = «Встречи по заявкам». Контракты после визита = контракты всего − по заявкам − по звонкам. Оценки = «Оценка авто клиента», кредиты = «E-credit». Выдачи в отчёте 1С не разбиты по каналам, поэтому выдачи после звонка, интернета и визита не рассчитаны. «Выдачи с визита» = выдачи менеджера по воронке (столбец «Факт» в Leaderboard) − контракт со звонка − контракт с интернета, не меньше 0. Звонки и интернет-заявки (база для долей) взяты из этого же отчёта 1С.</p>" + link + "</div>";
+    "<p class=\"ops-note\">Визиты после звонка = «Встречи по звонкам», после интернета = «Встречи по заявкам». Контракты = выдачи. Контракты после визита = выдачи менеджера по воронке (столбец «Факт» в Leaderboard) − контракт со звонка − контракт с интернета, не меньше 0. Оценки = «Оценка авто клиента», кредиты = «E-credit». Выдачи в отчёте 1С не разбиты по каналам, поэтому выдачи после звонка, интернета и визита не рассчитаны. Звонки и интернет-заявки (база для долей) взяты из этого же отчёта 1С.</p>" + link + "</div>";
 }
 function opsFrepLinks(){
   var f = opsFrep(); if (!f) return "";
