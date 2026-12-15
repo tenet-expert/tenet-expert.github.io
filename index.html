@@ -1530,6 +1530,9 @@ html{scroll-padding-top:84px}
   .tune-table{width:max-content;min-width:720px;table-layout:auto}
   .tune-table th,.tune-table td{white-space:nowrap;word-break:normal}
   .fleet-wrap,.lb-scroll{overflow:visible;max-width:100%}
+  /* pt452b: блок «Визит первичный» с новой колонкой «Выдачи с визита» — на узком экране прокрутка вбок, иначе колонка обрезается */
+  .lb-block.e,.lb-block.e .lb-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .lb-block.e .lb-scroll .lb-rep{width:max-content;min-width:100%;table-layout:auto}
   .fleet-sheet,.lb-mini{width:100%;table-layout:fixed}
   .fleet-sheet th,.fleet-sheet td,.lb-mini th,.lb-mini td{white-space:normal;word-break:break-word}
   .check-row{align-items:flex-start}
