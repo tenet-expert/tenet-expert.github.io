@@ -333,6 +333,19 @@ PAIRS += [
      '["T4L / L6",[["Автошины Triangle TRIN PL01 225/60 R18 104R липучка",11500,46000,"2"],["Автошина 225/60 R18 Pirelli Formula 104T XL Ice TL (шип.)",15500,62000,"3"]]]'),
 ]
 
+
+# Drive 14.12.2026 10:17 Samara (сверка 15.12): T7 R19 / L6 Pirelli Formula 19 500/78 000 ×2 (было 18 500/74 000 ×8),
+# +LING LONG GREEN MAX WINTER GRIP 2 18 500/74 000 ×3, +Goodride SW628 лип 14 000/56 000 ×2;
+# T4L / L6 +NORDMAN 7 SUV 16 500/66 000 ×2; T4 R17 / L4 Triangle IcelynX → Viatti Bosco Nordico V-523 13 500/54 000 ×2
+PAIRS += [
+    ('["T7 R19 / L6",[["Pirelli Formula 225/55 R19 103T XL Ice TL, шип.",18500,74000,"8"]]]',
+     '["T7 R19 / L6",[["Pirelli Formula 225/55 R19 103T XL Ice TL, шип.",19500,78000,"2"],["Автошина 225/55 R19 LING LONG GREEN MAX WINTER GRIP 2 103T шип",18500,74000,"3"],["Автошина Goodride 225/55R19 99H SW628 TL (липучка)",14000,56000,"2"]]]'),
+    ('["T4L / L6",[["Автошины Triangle TRIN PL01 225/60 R18 104R липучка",11500,46000,"2"],["Автошина 225/60 R18 Pirelli Formula 104T XL Ice TL (шип.)",15500,62000,"3"]]]',
+     '["T4L / L6",[["Автошины Triangle TRIN PL01 225/60 R18 104R липучка",11500,46000,"2"],["Автошина 225/60 R18 Pirelli Formula 104T XL Ice TL (шип.)",15500,62000,"3"],["Автошина 225/60 R18 NORDMAN 7 SUV 104T шип XL",16500,66000,"2"]]]'),
+    ('["T4 R17 / L4",[["Triangle 215/60R17 100T XL IcelynX TI501 TL M+S 3PMSF (шип.)",12500,50000,"2"]]]',
+     '["T4 R17 / L4",[["Автошина 215/60 R17 Viatti 96T Bosco Nordico V-523 TL шип",13500,54000,"2"]]]'),
+]
+
 def patch(path: Path) -> bool:
     if not path.exists():
         return False
