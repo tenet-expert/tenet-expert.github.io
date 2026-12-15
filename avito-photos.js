@@ -3,7 +3,9 @@
    В чек-лист попадают только машины в наличии (салон или склад) по stock.json
    и window.__dutyStock (тот же STOCK, что на сайте, включая TENET+).
    Статус way и машины, которых нет в складе, не показываются.
-   Блоки upload_error и check_set в чек-лист не выводятся; файл не меняется.
+   Блоки upload_error и check_set (папка на Drive уже есть) в чек-лист не выводятся
+   вообще, в том числе свёрнутым блоком. Файл photos-needed.json не меняется.
+   У съёмки в заголовке и у каждой группы стоит пометка +ВИДЕО.
    TENET+ (Назарян, Бикулов, Ковалев) видит только L4/L6, остальные — прочие группы.
    Папки старого T4 (в названии T4, не T4L) для модели T4L не считаются комплектом:
    если из-за такой папки стадия check_set, в чек-листе это съёмка, ссылка на папку не показывается. */
@@ -299,7 +301,7 @@
           var folder = folderOf(g);
           return {
             id: id,
-            title: rowTitle(g),
+            title: rowTitle(g) + (stage === "shoot" ? " +ВИДЕО" : ""),
             vins: cars.map(function(c){ return c && c.vin ? String(c.vin) : ""; }).filter(Boolean),
             states: cars.map(function(c){
               var vin = c && c.vin ? String(c.vin) : "";
@@ -357,6 +359,8 @@
       ".cl-avito-note{margin:0;padding:0 12px 8px;font:500 11px/1.35 Inter,Arial,sans-serif;color:#7a7166}",
       ".cl-avito-list{display:block}",
       ".cl-avito-sec{padding:8px 12px 4px;border-top:1px solid #eadfcf;background:#fff}",
+      ".cl-avito-video{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#c81e2b;color:#fff;font:800 12px/1.2 Inter,Arial,sans-serif;letter-spacing:.04em;vertical-align:1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}",
+      ".cl-sec-title .cl-avito-video{font-size:13px;margin-left:8px;padding:2px 7px}",
       ".cl-avito-sec h3{margin:0;font:800 12px/1.3 Inter,Arial,sans-serif;color:#1c1a17}",
       ".cl-avito-sec.shoot h3{color:#1b5e20}",
       ".cl-avito-sec.verify h3{color:#8a5a00}",
@@ -453,9 +457,22 @@
     }).join("");
   }
 
+  function videoMark(title){
+    return /\s\+ВИДЕО$/.test(String(title || ""));
+  }
+
+  function titleName(title){
+    return String(title || "").replace(/\s*\+ВИДЕО$/, "");
+  }
+
+  function videoBadge(){
+    return ' <span class="cl-avito-video">+ВИДЕО</span>';
+  }
+
   function rowHtml(row, check){
     var on = !!(check && row.on);
-    var body = "<span class=\"cl-avito-main\"><b>" + esc(row.title) + "</b><span class=\"cl-avito-vins\">" + vinHtml(row) + "</span>" +
+    var video = row.stage === "shoot" || videoMark(row.title);
+    var body = "<span class=\"cl-avito-main\"><b>" + esc(titleName(row.title)) + (video ? videoBadge() : "") + "</b><span class=\"cl-avito-vins\">" + vinHtml(row) + "</span>" +
       (row.reason ? "<span class=\"cl-avito-reason\">" + esc(row.reason) + "</span>" : "") + "</span>";
     var box = check
       ? "<label class=\"cl-avito-row" + (on ? " is-on" : "") + "\">" +
@@ -503,8 +520,9 @@
           "<p class=\"cl-avito-lead\">" + esc(b.lead) + "</p>" +
           "<div class=\"cl-avito-body\">" + body + "</div></details>";
       }
+      var shootHead = b.stage === "shoot" && b.rows.length ? videoBadge() : "";
       return "<section class=\"cl-avito-sec " + esc(b.stage) + "\">" +
-        "<h3>" + esc(b.title) + "</h3>" +
+        "<h3>" + esc(b.title) + shootHead + "</h3>" +
         "<span class=\"cl-avito-countline\">" + esc(b.count) + "</span>" +
         "<p class=\"cl-avito-lead\">" + esc(b.lead) + "</p>" + body + "</section>";
     }).join("");
@@ -576,7 +594,7 @@
     sec.className = "cl-sec cl-avito";
     sec.id = "avitoPhotos";
     sec.innerHTML =
-      '<h2 class="cl-sec-title">Фото для Авито</h2>' +
+      '<h2 class="cl-sec-title"><span>Фото для Авито <span class="cl-avito-video">+ВИДЕО</span></span></h2>' +
       '<div class="cl-avito-card">' +
         '<div class="cl-avito-head"><span>В наличии</span><span class="cl-avito-count" id="avitoPhotosCount"></span></div>' +
         '<p class="cl-avito-note" id="avitoPhotosNote"></p>' +
