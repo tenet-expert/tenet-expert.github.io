@@ -718,6 +718,8 @@ input,textarea{width:100%;background:#fff;border:1px solid var(--border);color:v
 .cl-sq.bad{border-color:#c62828}
 .cl-sq.ok.on{background:#2e7d32;border-color:#2e7d32;color:#fff}
 .cl-sq.bad.on{background:#c62828;border-color:#c62828;color:#fff}
+.cl-sq.cl-body{width:auto;min-height:26px;height:auto;padding:4px 8px;color:#2e4a32;font:700 12px/1.2 Inter,Arial,sans-serif}
+.cl-sq.cl-body.bad{color:#7f1d1d}
 .cl-item.is-ok{background:#e8f5e9}
 .cl-item.is-bad{background:#ff8a80;box-shadow:inset 0 0 0 1.5px #b71c1c}
 .cl-item{justify-content:space-between}
@@ -829,6 +831,9 @@ input,textarea{width:100%;background:#fff;border:1px solid var(--border);color:v
   .cl-item.is-bad .cl-lab{color:#fff!important}
   .cl-sq.ok.on{background:#2e7d32!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .cl-sq.bad.on{background:#7f0000!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cl-sq.cl-body{color:#2e4a32!important;width:auto!important;height:auto!important;padding:0.4mm 1.2mm!important}
+  .cl-sq.cl-body.bad{color:#7f1d1d!important}
+  .cl-sq.cl-body.ok.on,.cl-sq.cl-body.bad.on{color:#fff!important}
   .cl-fuel.is-low{background:#e53935!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .cl-fuel.is-low .cl-fuel-top,.cl-fuel.is-low b{color:#fff!important}
   html,body,.wrap,#app{height:auto!important;overflow:visible!important}
@@ -12052,9 +12057,8 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
     const DUTY_CARS=DUTY_CARS_TENET;
     function dutyCars(){ return dutyIsPlus()?DUTY_CARS_PLUS:DUTY_CARS_TENET; }
     function dutyTri(v){
-      if(v==="ok" || v==="bad") return v;
-      if(v===true || v==="true") return "ok";
-      if(v==="no") return "bad";
+      if(v==="ok" || v==="чистый" || v===true || v==="true") return "ok";
+      if(v==="bad" || v==="грязный" || v==="no") return "bad";
       return "";
     }
     function dutyOk(v){ return dutyTri(v)==="ok"; }
@@ -12117,7 +12121,8 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
       const prog=dutyCount(d);
       const pct=prog.tot?Math.round(prog.on*100/prog.tot):0;
       const cards=cars.map(car=>{
-        const body=d[car.id+"_body"]||"";
+        const rawBody=d[car.id+"_body"];
+        const body=(rawBody==="чистый"||rawBody==="ok"||rawBody===true||rawBody==="true")?"чистый":(rawBody==="грязный"||rawBody==="no")?"грязный":"";
         return `<article class="cl-car">
           <h3>${car.title}</h3>
           ${dutyItem(car.id+"_wash","Омывающая", d[car.id+"_wash"])}
@@ -12125,14 +12130,14 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
           ${dutyItem(car.id+"_err","Нет ошибок", d[car.id+"_err"])}
           ${dutyItem(car.id+"_dust","Нет пыли", d[car.id+"_dust"])}
           ${dutyItem(car.id+"_trunk","Багажник", d[car.id+"_trunk"])}
-          <label class="cl-item" style="display:block">Кузов
-            <select data-duty="${car.id}_body">
-              <option value="" ${body?"":"selected"}>—</option>
-              <option value="ok" ${body==="ok"?"selected":""}>чистый</option>
-              <option value="pm" ${body==="pm"?"selected":""}>±</option>
-              <option value="no" ${body==="no"?"selected":""}>грязный</option>
-            </select>
-          </label>
+          <div class="cl-item${body==="чистый"?" is-ok":body==="грязный"?" is-bad":""}">
+            <span class="cl-lab">Кузов</span>
+            <span class="cl-pair">
+              <button type="button" class="cl-sq cl-body ok${body==="чистый"?" on":""}" data-duty-pick="${car.id}_body" data-val="чистый">чистый</button>
+              <button type="button" class="cl-sq cl-body bad${body==="грязный"?" on":""}" data-duty-pick="${car.id}_body" data-val="грязный">грязный</button>
+            </span>
+            <input type="hidden" data-duty="${car.id}_body" value="${body}" />
+          </div>
           <div class="cl-nums">
             <label>Пробег<input data-duty="${car.id}_km" inputmode="numeric" value="${escape(d[car.id+"_km"]||"")}" /></label>
             <label>Топливо %<input data-duty="${car.id}_fuel" inputmode="numeric" value="${escape(d[car.id+"_fuel"]||"")}" /></label>
@@ -12403,8 +12408,8 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
             const cur=hid?hid.value:"";
             const next=cur===val?"":val;
             if(hid) hid.value=next;
-            row.classList.toggle("is-ok", next==="ok");
-            row.classList.toggle("is-bad", next==="bad");
+            row.classList.toggle("is-ok", next==="ok"||next==="чистый");
+            row.classList.toggle("is-bad", next==="bad"||next==="грязный");
             row.querySelectorAll(".cl-sq").forEach(b=>b.classList.toggle("on", b.getAttribute("data-val")===next));
             persist();
           });

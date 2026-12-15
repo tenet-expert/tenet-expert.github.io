@@ -12,7 +12,8 @@
       const prog=dutyCount(d);
       const pct=prog.tot?Math.round(prog.on*100/prog.tot):0;
       const cards=cars.map(car=>{
-        const body=d[car.id+"_body"]||"";
+        const rawBody=d[car.id+"_body"];
+        const body=(rawBody==="чистый"||rawBody==="ok"||rawBody===true||rawBody==="true")?"чистый":(rawBody==="грязный"||rawBody==="no")?"грязный":"";
         return `<article class="cl-car">
           <h3>${car.title}</h3>
           ${dutyItem(car.id+"_wash","Омывающая", d[car.id+"_wash"])}
@@ -20,14 +21,14 @@
           ${dutyItem(car.id+"_err","Нет ошибок", d[car.id+"_err"])}
           ${dutyItem(car.id+"_dust","Нет пыли", d[car.id+"_dust"])}
           ${dutyItem(car.id+"_trunk","Багажник", d[car.id+"_trunk"])}
-          <label class="cl-item" style="display:block">Кузов
-            <select data-duty="${car.id}_body">
-              <option value="" ${body?"":"selected"}>—</option>
-              <option value="ok" ${body==="ok"?"selected":""}>чистый</option>
-              <option value="pm" ${body==="pm"?"selected":""}>±</option>
-              <option value="no" ${body==="no"?"selected":""}>грязный</option>
-            </select>
-          </label>
+          <div class="cl-item${body==="чистый"?" is-ok":body==="грязный"?" is-bad":""}">
+            <span class="cl-lab">Кузов</span>
+            <span class="cl-pair">
+              <button type="button" class="cl-sq cl-body ok${body==="чистый"?" on":""}" data-duty-pick="${car.id}_body" data-val="чистый">чистый</button>
+              <button type="button" class="cl-sq cl-body bad${body==="грязный"?" on":""}" data-duty-pick="${car.id}_body" data-val="грязный">грязный</button>
+            </span>
+            <input type="hidden" data-duty="${car.id}_body" value="${body}" />
+          </div>
           <div class="cl-nums">
             <label>Пробег<input data-duty="${car.id}_km" inputmode="numeric" value="${escape(d[car.id+"_km"]||"")}" /></label>
             <label>Топливо %<input data-duty="${car.id}_fuel" inputmode="numeric" value="${escape(d[car.id+"_fuel"]||"")}" /></label>
