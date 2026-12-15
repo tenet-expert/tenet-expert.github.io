@@ -5564,18 +5564,18 @@ async function pingTelegram(body){
       {name:"Кокуркин",call:1,web:0,visit:0,callVisit:null,callContract:0,webVisit:null,webContract:0},
       {name:"Без менеджера",call:0,web:4,visit:1,callVisit:null,callContract:0,webVisit:null,webContract:0}
     ];
-    /* Декабрь 01–13.12.2026 · ОП T — из отчёта воронки по выгрузкам 1С (бот). null — показателя нет в отчёте (контракты, оценки, e-credit, визиты со звонка/интернета), показывается «—». */
+    /* Декабрь 01–13.12.2026 · ОП T — из отчёта воронки по выгрузкам 1С (бот). Вторичный трафик (callVisit/webVisit/callContract/webContract), контракты, оценки (service) и e-credit — из отчёта 1С «Воронка продаж» за 01–13.12 (pt450u), по ноябрьским правилам нижних блоков. null — показателя нет, показывается «—». */
     const BOARD_DEC_LABEL = "01–13.12";
     const BOARD_DEC_T = [
-      {name:"Ахмадуллин",call:9,web:3,visit:8,td:10,issue:4},
-      {name:"Лавров",call:3,web:4,visit:1,td:0,issue:2},
-      {name:"Тальков",call:12,web:12,visit:5,td:8,issue:2},
-      {name:"Сидоров",call:8,web:9,visit:1,td:6,issue:4},
-      {name:"Спицын",call:3,web:2,visit:3,td:5,issue:3},
-      {name:"Волкодаев",call:4,web:14,visit:9,td:6,issue:1},
-      {name:"Демьянов",call:13,web:4,visit:7,td:6,issue:3},
-      {name:"Рандин",call:10,web:13,visit:10,td:7,issue:2},
-      {name:"Базарнов",call:5,web:9,visit:8,td:4,issue:2}
+      {name:"Ахмадуллин",call:9,web:3,visit:8,td:10,issue:4,callVisit:1,webVisit:0,callContract:1,webContract:1,contract:4,service:2,ecredit:3},
+      {name:"Лавров",call:3,web:4,visit:1,td:0,issue:2,callVisit:2,webVisit:0,callContract:0,webContract:0,contract:1,service:1,ecredit:0},
+      {name:"Тальков",call:12,web:12,visit:5,td:8,issue:2,callVisit:6,webVisit:0,callContract:0,webContract:0,contract:1,service:5,ecredit:3},
+      {name:"Сидоров",call:8,web:9,visit:1,td:6,issue:4,callVisit:2,webVisit:3,callContract:2,webContract:2,contract:4,service:2,ecredit:1},
+      {name:"Спицын",call:3,web:2,visit:3,td:5,issue:3,callVisit:1,webVisit:0,callContract:1,webContract:0,contract:3,service:1,ecredit:1},
+      {name:"Волкодаев",call:4,web:14,visit:9,td:6,issue:1,callVisit:0,webVisit:2,callContract:0,webContract:0,contract:1,service:11,ecredit:1},
+      {name:"Демьянов",call:13,web:4,visit:7,td:6,issue:3,callVisit:0,webVisit:0,callContract:0,webContract:0,contract:3,service:3,ecredit:0},
+      {name:"Рандин",call:10,web:13,visit:10,td:7,issue:2,callVisit:0,webVisit:2,callContract:0,webContract:1,contract:1,service:0,ecredit:0},
+      {name:"Базарнов",call:5,web:9,visit:8,td:4,issue:2,callVisit:1,webVisit:0,callContract:0,webContract:1,contract:3,service:2,ecredit:0},
     ];
     const BOARD_DEC_OTHER = [
       {name:"Остальные",call:0,web:4,visit:2,td:0,issue:0}
@@ -5585,7 +5585,7 @@ async function pingTelegram(body){
       const p=boardBlank();
       Object.assign(p, o);
       p.traffic=(p.visit||0)+(p.call||0)+(p.web||0);
-      ["reserve","cancel","contract","service","ecredit","callVisit","webVisit","callContract","webContract"].forEach(k=>{ p[k]=null; });
+      ["reserve","cancel","contract","service","ecredit","callVisit","webVisit","callContract","webContract"].forEach(k=>{ if(o[k]==null) p[k]=null; });
       return p;
     }
     function boardDecRank(){
@@ -5596,7 +5596,7 @@ async function pingTelegram(body){
       other.name="Другие"; other.other=true; other.people=people;
       people.forEach(x=>{
         ["traffic","visit","call","web","td","issue"].forEach(k=>{ other[k]=(other[k]||0)+(x[k]||0); });
-        ["reserve","cancel","contract","service","ecredit","callVisit","webVisit","callContract","webContract"].forEach(k=>{ other[k]=null; });
+        ["reserve","cancel","contract","service","ecredit","callVisit","webVisit","callContract","webContract"].forEach(k=>{ other[k]=(x[k]==null)?null:(other[k]||0)+x[k]; });
       });
       list.push(other);
       return {list};
@@ -5887,7 +5887,8 @@ async function pingTelegram(body){
         return s;
       };
       const total=people.reduce(boardAcc, boardBlank());
-      if(boardMode==="month" && boardTeam!=="plus"){ ["contract","cancel","reserve","service","ecredit","callVisit","webVisit","callContract","webContract"].forEach(k=>{ total[k]=null; }); }
+      if(boardMode==="month" && boardTeam!=="plus"){ ["cancel","reserve"].forEach(k=>{ total[k]=null; }); }
+      if(boardMode==="month" && boardTeam!=="plus"){ const core0=mains.reduce(boardAcc, boardBlank()); ["contract","service","ecredit","callVisit","webVisit","callContract","webContract"].forEach(k=>{ if(total[k]==null && core0[k]!=null) total[k]=core0[k]; }); }
       total.name="Итого";
       const core=mains.reduce(boardAcc, boardBlank());
       const dec=boardMode==="month" && boardTeam!=="plus";
@@ -5975,7 +5976,7 @@ async function pingTelegram(body){
       const planNote=dec?`План декабря предварительный: личный план — 10, план отдела — ${planN}. Тест-драйвы — план 25 шт. на менеджера.`:`Личный план — 10, Спицын — 5. Общий — ${planN}.`;
       const thead=h=>`<thead><tr>${h.map(x=>`<th${(x==="Факт"||x==="Конв. в контракт")?' class="lb-key"':""}>${x}</th>`).join("")}</tr></thead>`;
       const monthNote=boardMode==="month"
-        ?"Декабрь, 01–13.12, ОП T: данные из отчёта воронки по выгрузкам 1С. ТД — по водителю в путевом листе («Тест-драйв» + «Движение клиента»). Контракты, действующие, расторжения, оценки и e-credit в отчёте не считаются — там «—». Прогноз — по выдачам на 13 из 31 дня. «Другие» — строка «Остальные» отчёта. ОП T+ пока не обновляется."
+        ?"Декабрь, 01–13.12, ОП T: данные из отчёта воронки по выгрузкам 1С. ТД — по водителю в путевом листе («Тест-драйв» + «Движение клиента»). Действующие контракты и расторжения в отчёте не считаются — там «—». Контракты, визиты и контракты со звонка и с интернета, оценки и e-credit — из отчёта 1С «Воронка продаж» за 01–13.12 (вторичный трафик); «Контракт с визита» = контракты − со звонка − с интернета, не меньше 0. Выдачи по каналам в отчёте 1С не разбиты. Прогноз — по выдачам на 13 из 31 дня. «Другие» — строка «Остальные» отчёта. ОП T+ пока не обновляется."
         :"Октябрь — итог месяца (TENET + Chery, один отдел): контракт = выдача + расторжение. Тест-драйвы — журнал поездок, 1 клиент = 1 ТД. Оценка — CM.Expert, 1 телефон = 1 оценка. Визиты со звонка и интернета и e-credit — из воронки.";
       return `<p class="eyebrow" style="margin:0 0 4px">${escape(per.sub)}</p><h2 style="margin:0 0 10px">${escape(per.title)}</h2>
         <div class="lb-blocks">

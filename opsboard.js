@@ -270,6 +270,16 @@ function opsEnsureCss(){
     "@media(max-width:560px){.ops-table.ops-ftable th,.ops-table.ops-ftable td{padding-left:1px;padding-right:1px}.ops-table.ops-ftable td:not(:first-child){font-size:10px}}",
     ".ops-ftable th:first-child,.ops-ftable td:first-child{text-align:left}",
     ".ops-ftable tr.ops-tot td{font-weight:700;border-top:2px solid #d8cdb8}",
+    ".ops-sec{margin-top:16px;padding-top:12px;border-top:1px solid #efe6d6}",
+    ".ops-sec h3{margin:0 0 4px;font-size:17px}",
+    ".ops-sec-sub{margin:0 0 8px;font-size:12px;color:var(--muted)}",
+    ".ops-table.ops-stable{min-width:640px;font-size:12px}",
+    ".ops-table.ops-stable th,.ops-table.ops-stable td{text-align:center;padding:5px 4px}",
+    ".ops-table.ops-stable th{white-space:normal;line-height:1.15;letter-spacing:0}",
+    ".ops-stable th:first-child,.ops-stable td:first-child{text-align:left;white-space:nowrap}",
+    ".ops-stable td small{display:block;font-size:10px;color:var(--muted);font-weight:400}",
+    ".ops-stable td.ops-na{color:var(--muted);font-size:11px;white-space:normal}",
+    ".ops-stable tr.ops-tot td{font-weight:700;border-top:2px solid #d8cdb8}",
     ".ops-fpdf{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}",
     ".ops-fpdf-btn{font-size:13px;padding:6px 12px}",
     "@media(max-width:560px){.ops-ftiles{grid-template-columns:repeat(4,minmax(0,1fr))}.ops-ftable{font-size:10.5px}.ops-ftable th,.ops-ftable td{padding:4px 3px}}",
@@ -549,6 +559,30 @@ function opsFrepTable(d){
   }).join("");
   var tot = "<tr class=\"ops-tot\"><td>" + opsEsc(d.label) + "</td><td>" + t.vis + "</td><td>" + t.calls + "</td><td>" + t.web + "</td><td>" + t.leads + "</td><td>" + t.td + "</td><td>" + t.issue + "</td><td" + opsConvCls(t.conv) + ">" + opsFrepPct(t.conv) + "</td></tr>";
   return "<div class=\"ops-wrap\"><table class=\"ops-table ops-ftable\"><thead>" + head + "</thead><tbody>" + rows + tot + "</tbody></table></div>" + opsConvLegend();
+}
+/* pt450u: «Вторичный трафик» 01–13.12 из отчёта 1С «Воронка продаж» (ops-config.json → funnelReport.depts.t.secondary). */
+function opsFrepSecondary(d){
+  var s = d && d.secondary; if (!s || !s.rows) return "";
+  function fh(full, mob){ return "<span class=\"ops-fh-d\">" + full + "</span><span class=\"ops-fh-m\">" + mob + "</span>"; }
+  function pc(a, b){ return b ? (Math.round(a / b * 1000) / 10).toFixed(1).replace(".", ",") + "%" : "—"; }
+  function cell(v, sub){ return "<td>" + v + (sub ? "<small>" + sub + "</small>" : "") + "</td>"; }
+  var head = "<tr><th>" + fh("Менеджер", "Мен.") + "</th><th>" + fh("Визиты после звонка", "Виз. после зв.") + "</th><th>" + fh("Визиты после интернета", "Виз. после инт.") + "</th><th>" + fh("Контракты после звонка", "Контр. после зв.") + "</th><th>" + fh("Контракты после интернета", "Контр. после инт.") + "</th><th>" + fh("Контракты после визита", "Контр. после виз.") + "</th><th>" + fh("Выдачи после звонка / интернета / визита", "Выдачи по каналам") + "</th><th>Оценки</th><th>Кредиты</th></tr>";
+  function tr(r, tot){
+    return "<tr" + (tot ? " class=\"ops-tot\"" : "") + "><td>" + opsEsc(r.name) + "</td>" +
+      cell(r.meetCall, pc(r.meetCall, r.calls) + " от " + r.calls + " зв.") +
+      cell(r.meetWeb, pc(r.meetWeb, r.web) + " от " + r.web + " заяв.") +
+      cell(r.contrCall, r.meetCall ? pc(r.contrCall, r.meetCall) + " от визитов" : "") +
+      cell(r.contrWeb, r.meetWeb ? pc(r.contrWeb, r.meetWeb) + " от визитов" : "") +
+      cell(r.contrVis, "из " + r.contr + " контр.") +
+      "<td class=\"ops-na\">в отчёте нет</td>" +
+      "<td>" + r.appr + "</td><td>" + r.ecredit + "</td></tr>";
+  }
+  var body = s.rows.map(function(r){ return tr(r, false); }).join("") + tr(Object.assign({ name: "Итого " + d.label }, s.totals), true);
+  var link = s.pdf ? "<div class=\"ops-fpdf\"><a class=\"btn ivory ops-fpdf-btn\" href=\"" + opsEsc(s.pdf) + "\" target=\"_blank\" rel=\"noopener\">Вторичный трафик " + opsEsc(d.label) + " · PDF</a></div>" : "";
+  return "<div class=\"ops-sec\"><h3>" + opsEsc(s.title || "Вторичный трафик") + " · " + opsEsc(d.label) + "</h3>" +
+    "<p class=\"ops-sec-sub\">Источник: " + opsEsc(s.source || "отчёт 1С «Воронка продаж»") + ". Новые показатели, которых не было в отчёте воронки.</p>" +
+    "<div class=\"ops-wrap\"><table class=\"ops-table ops-stable\"><thead>" + head + "</thead><tbody>" + body + "</tbody></table></div>" +
+    "<p class=\"ops-note\">Визиты после звонка = «Встречи по звонкам», после интернета = «Встречи по заявкам». Контракты после визита = контракты всего − по заявкам − по звонкам. Оценки = «Оценка авто клиента», кредиты = «E-credit». Выдачи в отчёте 1С не разбиты по каналам, поэтому выдачи после звонка, интернета и визита не рассчитаны. Звонки и интернет-заявки (база для долей) взяты из этого же отчёта 1С.</p>" + link + "</div>";
 }
 function opsFrepLinks(){
   var f = opsFrep(); if (!f) return "";
@@ -1210,7 +1244,7 @@ function opsViewFunnel(){
     var fd = opsFrepDept();
     var rbar = "<p class=\"ops-asof ops-asof-big\">Воронка: " + opsEsc(opsFrepAsOf()) + "</p><div class=\"ops-bar\">" + opsChip("period", "cur", "Этот месяц · " + OPS_MONTHS[+curKey.slice(5) - 1], OPS.period === "cur") + opsChip("period", "prev", "Прошлый · " + OPS_MONTHS[+prevKey.slice(5) - 1], OPS.period === "prev") + "</div>" + opsFrepTabs();
     var rbody = "<section class=\"card ops-card\"><h2>" + opsEsc(fd.label) + " · " + opsEsc(opsFrep().periodLabel) + "</h2>" + opsFrepTiles(fd) + opsFrepTable(fd) +
-      opsFrepLinks() +
+      opsFrepLinks() + opsFrepSecondary(fd) +
       "<p class=\"ops-note\">Источник: отчёт воронки бота воронки за " + opsEsc(opsFrep().periodLabel) + ".2026, только ОП T (ОП T+ пока не ведём). Обращения = визиты + звонки + интернет. Конверсия = выдачи / обращения. «Остальные» — записи менеджеров вне состава отдела, отнесённые к отделу по модели." + (fd.planIssue ? " План декабря предварительный: выдачи отдела " + fd.planIssue + (fd.planTd ? ", тест-драйвы " + fd.planTd + " шт. на менеджера (в ячейке «ТД» — факт / план)" : "") + "." : "") + "</p></section>";
     return "<div class=\"ops\">" + head + rbar + rbody + "</div>";
   }

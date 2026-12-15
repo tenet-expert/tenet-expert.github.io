@@ -208,7 +208,143 @@
             "conv": 0.0
           }
         ],
-        "pdf": "reports/funnel/2026-12-01_13/funnel_OP_T_01-13_12_2026.pdf"
+        "pdf": "reports/funnel/2026-12-01_13/funnel_OP_T_01-13_12_2026.pdf",
+        "secondary": {
+          "title": "Вторичный трафик",
+          "source": "отчёт 1С «Воронка продаж» за 01–13.12.2026",
+          "rows": [
+            {
+              "name": "Рандин",
+              "calls": 10,
+              "web": 12,
+              "meetCall": 0,
+              "meetWeb": 2,
+              "contrCall": 0,
+              "contrWeb": 1,
+              "contr": 1,
+              "contrVis": 0,
+              "appr": 0,
+              "ecredit": 0
+            },
+            {
+              "name": "Тальков",
+              "calls": 11,
+              "web": 10,
+              "meetCall": 6,
+              "meetWeb": 0,
+              "contrCall": 0,
+              "contrWeb": 0,
+              "contr": 1,
+              "contrVis": 1,
+              "appr": 5,
+              "ecredit": 3
+            },
+            {
+              "name": "Ахмадуллин",
+              "calls": 8,
+              "web": 2,
+              "meetCall": 1,
+              "meetWeb": 0,
+              "contrCall": 1,
+              "contrWeb": 1,
+              "contr": 4,
+              "contrVis": 2,
+              "appr": 2,
+              "ecredit": 3
+            },
+            {
+              "name": "Волкодаев",
+              "calls": 4,
+              "web": 11,
+              "meetCall": 0,
+              "meetWeb": 2,
+              "contrCall": 0,
+              "contrWeb": 0,
+              "contr": 1,
+              "contrVis": 1,
+              "appr": 11,
+              "ecredit": 1
+            },
+            {
+              "name": "Демьянов",
+              "calls": 13,
+              "web": 4,
+              "meetCall": 0,
+              "meetWeb": 0,
+              "contrCall": 0,
+              "contrWeb": 0,
+              "contr": 3,
+              "contrVis": 3,
+              "appr": 3,
+              "ecredit": 0
+            },
+            {
+              "name": "Базарнов",
+              "calls": 5,
+              "web": 7,
+              "meetCall": 1,
+              "meetWeb": 0,
+              "contrCall": 0,
+              "contrWeb": 1,
+              "contr": 3,
+              "contrVis": 2,
+              "appr": 2,
+              "ecredit": 0
+            },
+            {
+              "name": "Сидоров",
+              "calls": 8,
+              "web": 8,
+              "meetCall": 2,
+              "meetWeb": 3,
+              "contrCall": 2,
+              "contrWeb": 2,
+              "contr": 4,
+              "contrVis": 0,
+              "appr": 2,
+              "ecredit": 1
+            },
+            {
+              "name": "Спицын",
+              "calls": 3,
+              "web": 2,
+              "meetCall": 1,
+              "meetWeb": 0,
+              "contrCall": 1,
+              "contrWeb": 0,
+              "contr": 3,
+              "contrVis": 2,
+              "appr": 1,
+              "ecredit": 1
+            },
+            {
+              "name": "Лавров",
+              "calls": 3,
+              "web": 4,
+              "meetCall": 2,
+              "meetWeb": 0,
+              "contrCall": 0,
+              "contrWeb": 0,
+              "contr": 1,
+              "contrVis": 1,
+              "appr": 1,
+              "ecredit": 0
+            }
+          ],
+          "totals": {
+            "calls": 65,
+            "web": 60,
+            "meetCall": 13,
+            "meetWeb": 7,
+            "contrCall": 4,
+            "contrWeb": 5,
+            "contr": 21,
+            "contrVis": 12,
+            "appr": 27,
+            "ecredit": 9
+          },
+          "pdf": "reports/funnel/2026-12-01_13/funnel_OP_T_secondary_01-13_12_2026.pdf"
+        }
       }
     }
   }
