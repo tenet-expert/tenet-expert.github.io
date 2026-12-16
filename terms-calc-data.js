@@ -39,9 +39,9 @@
       {model:"T4L",trim:"Active 4WD",price:"2 450 нал, 2 350 ТИ"},
       {model:"T4L",trim:"Prime 4WD",price:"2 550 нал, 2 450 ТИ"},
       {model:"T7",trim:"Active 2WD",price:"2 450 нал, 2 350 ТИ"},
-      {model:"T7",trim:"Prime 2WD",price:"2 550 нал, 2 450 ТИ"},
-      {model:"T7",trim:"Active 4WD",price:"2 600 нал, 2 500 ТИ"},
-      {model:"T7",trim:"Prime 4WD",price:"2 800 нал, 2 700 ТИ"},
+      {model:"T7",trim:"Prime 2WD",price:"2 600 нал, 2 500 ТИ"},
+      {model:"T7",trim:"Active 4WD",price:"2 700 нал, 2 600 ТИ"},
+      {model:"T7",trim:"Prime 4WD",price:"2 900 нал, 2 800 ТИ"},
       {model:"T8",trim:"Active 2WD",price:"2 800 нал, 2 700 ТИ"},
       {model:"T8",trim:"Prime 4WD",price:"3 200 нал, 3 100 ТИ"},
       {model:"T8",trim:"Ultra 4WD",price:"3 300 нал, 3 200 ТИ"},
@@ -61,9 +61,9 @@
       t4la4:{cash:2450000,ti:2350000},
       t4lp4:{cash:2550000,ti:2450000},
       t7a:{cash:2450000,ti:2350000},
-      t7p:{cash:2550000,ti:2450000},
-      t7a4:{cash:2600000,ti:2500000},
-      t7p4:{cash:2800000,ti:2700000},
+      t7p:{cash:2600000,ti:2500000},
+      t7a4:{cash:2700000,ti:2600000},
+      t7p4:{cash:2900000,ti:2800000},
       t8a:{cash:2800000,ti:2700000},
       t8p4:{cash:3200000,ti:3100000},
       t8u4:{cash:3300000,ti:3200000},
@@ -104,14 +104,14 @@
       return pangoBetter(trimPrice, camp);
     }
 
-    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. T7 Актив 4WD в «Без границ» 2 700 000 / 2 600 000 (t7a4), как спец. */
+    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. 16.12.2026: T7 Прайм 2WD 2 600 000 / 2 500 000, Актив 4WD 2 700 000 / 2 600 000, Прайм 4WD 2 900 000 / 2 800 000 — как спец. */
     const TERMS_BG_UNTIL = "2026-12-31";
     const TERMS_BG = [
       {model:"T4L",trim:"Актив 4WD",price:"2 450 нал, 2 350 ТИ"},
       {model:"T4L",trim:"Прайм 4WD",price:"2 550 нал, 2 450 ТИ"},
-      {model:"T7",trim:"Актив 4WD",price:"2 600 нал, 2 500 ТИ"},
-      {model:"T7",trim:"Прайм 2WD",price:"2 550 нал, 2 450 ТИ"},
-      {model:"T7",trim:"Прайм 4WD",price:"2 800 нал, 2 700 ТИ"},
+      {model:"T7",trim:"Актив 4WD",price:"2 700 нал, 2 600 ТИ"},
+      {model:"T7",trim:"Прайм 2WD",price:"2 600 нал, 2 500 ТИ"},
+      {model:"T7",trim:"Прайм 4WD",price:"2 900 нал, 2 800 ТИ"},
       {model:"T8",trim:"Актив 2WD 5 мест",price:"2 800 нал, 2 700 ТИ"},
       {model:"T8",trim:"Прайм 2WD 5 мест",price:"2 900 нал, 2 800 ТИ"},
       {model:"T8",trim:"Прайм 4WD 7 мест",price:"3 200 нал, 3 100 ТИ"},
@@ -123,9 +123,9 @@
     const PANGO_BG = {
       t4la4:{cash:2450000,ti:2350000},
       t4lp4:{cash:2550000,ti:2450000},
-      t7a4:{cash:2600000,ti:2500000},
-      t7p:{cash:2550000,ti:2450000},
-      t7p4:{cash:2800000,ti:2700000},
+      t7a4:{cash:2700000,ti:2600000},
+      t7p:{cash:2600000,ti:2500000},
+      t7p4:{cash:2900000,ti:2800000},
       t8a:{cash:2800000,ti:2700000},
       t8p:{cash:2900000,ti:2800000},
       t8p4:{cash:3200000,ti:3100000},
@@ -245,7 +245,7 @@
       {id:"otp", name:"ОТП", fee:30000}
     ];
     const KM_BANK_MONTHS = {
-      sber:[12,24,36,48,60,72,84,96,108,120],
+      sber:[12,24,36,48,60,72,84],
       sovcom:[12,24,36,48,60,72,84],
       alfa:[12,24,36,48,60,72,84,96],
       otp:[12,24,36,48,60,72,84,96],

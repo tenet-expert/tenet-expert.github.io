@@ -478,23 +478,24 @@ def ensure_pango_rates(text):
 def pin_t7_prime_spec(text):
     """24.11.2026: T7 Прайм в «Спец» равен «Без границ».
     T7 Актив 2WD в «Без границ» нет.
-    03.12.2026: T7 Актив 4WD в «Без границ» равен спецу: 2 600 000 / 2 500 000 (t7a4).
-    T7 Прайм 2WD 2 550 / 2 450 и Прайм 4WD 2 800 / 2 700 без изменений."""
+    03.12.2026: T7 Актив 4WD в «Без границ» равен спецу.
+    16.12.2026 (pt459u): спец = «Без границ»: T7 Прайм 2WD 2 600 / 2 500, Актив 4WD 2 700 / 2 600,
+    Прайм 4WD 2 900 / 2 800 (нал / ТИ, тыс.). Было 2 550 / 2 450, 2 600 / 2 500, 2 800 / 2 700."""
     sp = span(text, "PANGO_FIX")
     if sp:
         block = text[sp[0]:sp[1]]
-        block2 = re.sub(r"t7p:\{cash:\d+,ti:\d+\}", "t7p:{cash:2550000,ti:2450000}", block, count=1)
-        block2 = re.sub(r"t7a4:\{cash:\d+,ti:\d+\}", "t7a4:{cash:2600000,ti:2500000}", block2, count=1)
+        block2 = re.sub(r"t7p:\{cash:\d+,ti:\d+\}", "t7p:{cash:2600000,ti:2500000}", block, count=1)
+        block2 = re.sub(r"t7a4:\{cash:\d+,ti:\d+\}", "t7a4:{cash:2700000,ti:2600000}", block2, count=1)
         if "t7p4:" not in block2:
             if re.search(r"t7a4:\{cash:\d+,ti:\d+\}", block2):
                 block2 = re.sub(
                     r"(t7a4:\{cash:\d+,ti:\d+\})",
-                    r"\1,\n      t7p4:{cash:2800000,ti:2700000}",
+                    r"\1,\n      t7p4:{cash:2900000,ti:2800000}",
                     block2,
                     count=1,
                 )
         else:
-            block2 = re.sub(r"t7p4:\{cash:\d+,ti:\d+\}", "t7p4:{cash:2800000,ti:2700000}", block2, count=1)
+            block2 = re.sub(r"t7p4:\{cash:\d+,ti:\d+\}", "t7p4:{cash:2900000,ti:2800000}", block2, count=1)
         if block2 != block:
             text = text[:sp[0]] + block2 + text[sp[1]:]
             print("terms sync: pin T7 Prime spec = borderless")
@@ -504,19 +505,19 @@ def pin_t7_prime_spec(text):
     block = text[sp[0]:sp[1]]
     block2 = re.sub(
         r'(\{model:"T7",trim:"(?:Prime 2WD|Прайм 2WD)",price:")[^"]+("\})',
-        r"\g<1>2 550 нал, 2 450 ТИ\2",
+        r"\g<1>2 600 нал, 2 500 ТИ\2",
         block,
         count=1,
     )
     block2 = re.sub(
         r'(\{model:"T7",trim:"(?:Active 4WD|Актив 4WD)",price:")[^"]+("\})',
-        r"\g<1>2 600 нал, 2 500 ТИ\2",
+        r"\g<1>2 700 нал, 2 600 ТИ\2",
         block2,
         count=1,
     )
     if not re.search(r'model:"T7",trim:"(?:Prime 4WD|Прайм 4WD)"', block2):
-        row_en = '{model:"T7",trim:"Prime 4WD",price:"2 800 нал, 2 700 ТИ"}'
-        row_ru = '{model:"T7",trim:"Прайм 4WD",price:"2 800 нал, 2 700 ТИ"}'
+        row_en = '{model:"T7",trim:"Prime 4WD",price:"2 900 нал, 2 800 ТИ"}'
+        row_ru = '{model:"T7",trim:"Прайм 4WD",price:"2 900 нал, 2 800 ТИ"}'
         if '{model:"T7",trim:"Active 4WD"' in block2:
             block2 = re.sub(
                 r'(\{model:"T7",trim:"Active 4WD",price:"[^"]+"\})',
@@ -645,10 +646,16 @@ def _reorder_t4l_term_rows(block):
     return block[:start] + new + block[end:]
 
 
+SPEC_OLD_TD = '          function numTd(field,val){\n            const d=val?ch[field]:"";\n            const cls=d==="down"?"num spec-down":d==="up"?"num spec-up":"num";\n            return `<td class="${cls}">${val?escape(val):"—"}</td>`;\n          }'
+SPEC_NEW_TD = '          function numTd(field,val){\n            const d=val?ch[field]:"";\n            const cls=d==="down"?"num spec-down":d==="up"?"num spec-up":"num";\n            let note="";\n            if(d && Array.isArray(ch.w)){/*spec-was 16.12.2026: на сколько изменилось и что было*/\n              const now=String(val).replace(/\\s/g,"").match(/\\d+/g)||[];\n              const n0=Number(now[0]), n1=Number(now[1]);\n              if(n0&&n1){\n                const sg=x=>(x>0?"+":x<0?"−":"±")+Math.abs(x);\n                const fx=x=>String(x).replace(/\\B(?=(\\d{3})+(?!\\d))/g," ");\n                const d0=n0-ch.w[0], d1=n1-ch.w[1];\n                const dd=d0===d1?`${sg(d0)} тыс.`:`${sg(d0)} нал / ${sg(d1)} ТИ тыс.`;\n                note=`<small class="spec-was">${d==="up"?"▲":"▼"} ${dd} · было ${fx(ch.w[0])} / ${fx(ch.w[1])}</small>`;\n              }\n            }\n            return `<td class="${cls}">${val?escape(val):"—"}${note}</td>`;\n          }'
+
+
 def pin_spec_today(text):
     """03.12.2026: T4L 4WD в спец и «Без границ»; T7 Актив 4WD и T9 новые цены;
     цвет подорожания/подешевления в обеих таблицах.
-    Порядок T4L в таблице: 2WD (Актив, Прайм), затем 4WD (Актив 4WD, Прайм 4WD). Не откатывать синком."""
+    Порядок T4L в таблице: 2WD (Актив, Прайм), затем 4WD (Актив 4WD, Прайм 4WD). Не откатывать синком.
+    16.12.2026 (pt459u/pt460u): T7 Прайм 2WD 2 600/2 500, Актив 4WD 2 700/2 600, Прайм 4WD 2 900/2 800
+    в спец и «Без границ»; SPEC_TODAY_CH = только эти три (красным, рядом «▲ +N тыс. · было …»)."""
     # --- PANGO_FIX ---
     sp = span(text, "PANGO_FIX")
     if sp:
@@ -656,9 +663,9 @@ def pin_spec_today(text):
         pins = {
             "t4la4": (2350000, 2250000),
             "t4lp4": (2450000, 2350000),
-            "t7a4": (2600000, 2500000),
-            "t7p": (2550000, 2450000),
-            "t7p4": (2800000, 2700000),
+            "t7a4": (2700000, 2600000),
+            "t7p": (2600000, 2500000),
+            "t7p4": (2900000, 2800000),
             "tt9p": (3400000, 3300000),
             "tt9u": (3700000, 3600000),
             "tt9u7": (3800000, 3700000),
@@ -717,9 +724,9 @@ def pin_spec_today(text):
                 m = matches[-1]
                 block2 = block2[:m.end()] + ",\n      " + row + block2[m.end():]
         block2 = _reorder_t4l_term_rows(block2)
-        block2, _ = _pin_inv_rows(block2, "T7", ["Active 4WD", "Актив 4WD"], "2 600 нал, 2 500 ТИ")
-        block2, _ = _pin_inv_rows(block2, "T7", ["Prime 2WD", "Прайм 2WD"], "2 550 нал, 2 450 ТИ")
-        block2, _ = _pin_inv_rows(block2, "T7", ["Prime 4WD", "Прайм 4WD"], "2 800 нал, 2 700 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T7", ["Active 4WD", "Актив 4WD"], "2 700 нал, 2 600 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T7", ["Prime 2WD", "Прайм 2WD"], "2 600 нал, 2 500 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T7", ["Prime 4WD", "Прайм 4WD"], "2 900 нал, 2 800 ТИ")
         block2, _ = _pin_inv_rows(block2, "T9", ["Prime 5 мест 4WD", "Прайм 5 мест"], "3 400 нал, 3 300 ТИ")
         block2, _ = _pin_inv_rows(block2, "T9", ["Ultra 5 мест 4WD", "Ультра 5 мест"], "3 700 нал, 3 600 ТИ")
         block2, _ = _pin_inv_rows(block2, "T9", ["Ultra 7 мест 4WD", "Ультра 7 мест"], "3 800 нал, 3 700 ТИ")
@@ -743,9 +750,9 @@ def pin_spec_today(text):
             block2, _ = _pin_inv_rows(block2, "T4L", ["Актив 4WD"], "2 350 нал, 2 250 ТИ")
             block2, _ = _pin_inv_rows(block2, "T4L", ["Прайм 4WD"], "2 450 нал, 2 350 ТИ")
         block2 = _reorder_t4l_term_rows(block2)
-        block2, _ = _pin_inv_rows(block2, "T7", ["Актив 4WD", "Active 4WD"], "2 600 нал, 2 500 ТИ")
-        block2, _ = _pin_inv_rows(block2, "T7", ["Прайм 2WD", "Prime 2WD"], "2 550 нал, 2 450 ТИ")
-        block2, _ = _pin_inv_rows(block2, "T7", ["Прайм 4WD", "Prime 4WD"], "2 800 нал, 2 700 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T7", ["Актив 4WD", "Active 4WD"], "2 700 нал, 2 600 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T7", ["Прайм 2WD", "Prime 2WD"], "2 600 нал, 2 500 ТИ")
+        block2, _ = _pin_inv_rows(block2, "T7", ["Прайм 4WD", "Prime 4WD"], "2 900 нал, 2 800 ТИ")
         block2, _ = _pin_inv_rows(block2, "T9", ["Прайм 5 мест", "Prime 5 мест 4WD"], "3 400 нал, 3 300 ТИ")
         block2, _ = _pin_inv_rows(block2, "T9", ["Ультра 5 мест", "Ultra 5 мест 4WD"], "3 700 нал, 3 600 ТИ")
         block2, _ = _pin_inv_rows(block2, "T9", ["Ультра 7 мест", "Ultra 7 мест 4WD"], "3 800 нал, 3 700 ТИ")
@@ -760,9 +767,9 @@ def pin_spec_today(text):
         pins = {
             "t4la4": (2350000, 2250000),
             "t4lp4": (2450000, 2350000),
-            "t7a4": (2600000, 2500000),
-            "t7p": (2550000, 2450000),
-            "t7p4": (2800000, 2700000),
+            "t7a4": (2700000, 2600000),
+            "t7p": (2600000, 2500000),
+            "t7p4": (2900000, 2800000),
             "tt9p": (3400000, 3300000),
             "tt9u": (3700000, 3600000),
             "tt9u7": (3800000, 3700000),
@@ -785,11 +792,10 @@ def pin_spec_today(text):
 
     # --- SPEC_TODAY_CH ---
     spec_ch = (
-        '    const SPEC_TODAY_CH = { /* 03.12.2026 */\n'
-        '      "l4|стайл":{a:"down",b:"down"}, "l4|элегант":{a:"down",b:"down"}, "l6|элегант":{a:"down",b:"down"},\n'
-        '      "l6|ультра 4wd":{a:"up"},\n'
-        '      "t7|актив 4wd":{a:"down",b:"down"},\n'
-        '      "t9|прайм 5 мест":{a:"down",b:"down"}, "t9|ультра 5 мест":{a:"down",b:"down"}, "t9|ультра 7 мест":{a:"down",b:"down"}\n'
+        '    const SPEC_TODAY_CH = { /* 16.12.2026: T7 спец и «Без границ» подорожали; w = было (нал, ТИ, тыс.) */\n'
+        '      "t7|прайм 2wd":{a:"up",b:"up",w:[2550,2450]},\n'
+        '      "t7|актив 4wd":{a:"up",b:"up",w:[2600,2500]},\n'
+        '      "t7|прайм 4wd":{a:"up",b:"up",w:[2800,2700]}\n'
         '    };\n'
     )
     if "const SPEC_TODAY_CH" not in text:
@@ -799,7 +805,7 @@ def pin_spec_today(text):
             print("terms sync: insert SPEC_TODAY_CH")
     else:
         text, n = re.subn(
-            r"    const SPEC_TODAY_CH = \{ /\* 03\.12\.2026 \*/.*?    \};\n",
+            r"    const SPEC_TODAY_CH = \{ /\*.*?\*/\n.*?    \};\n",
             spec_ch,
             text,
             count=1,
@@ -817,7 +823,19 @@ def pin_spec_today(text):
         '          function numTd(field,val){\n'
         '            const d=val?ch[field]:"";\n'
         '            const cls=d==="down"?"num spec-down":d==="up"?"num spec-up":"num";\n'
-        '            return `<td class="${cls}">${val?escape(val):"—"}</td>`;\n'
+        '            let note="";\n'
+        '            if(d && Array.isArray(ch.w)){/*spec-was 16.12.2026: на сколько изменилось и что было*/\n'
+        '              const now=String(val).replace(/\\s/g,"").match(/\\d+/g)||[];\n'
+        '              const n0=Number(now[0]), n1=Number(now[1]);\n'
+        '              if(n0&&n1){\n'
+        '                const sg=x=>(x>0?"+":x<0?"−":"±")+Math.abs(x);\n'
+        '                const fx=x=>String(x).replace(/\\B(?=(\\d{3})+(?!\\d))/g," ");\n'
+        '                const d0=n0-ch.w[0], d1=n1-ch.w[1];\n'
+        '                const dd=d0===d1?`${sg(d0)} тыс.`:`${sg(d0)} нал / ${sg(d1)} ТИ тыс.`;\n'
+        '                note=`<small class="spec-was">${d==="up"?"▲":"▼"} ${dd} · было ${fx(ch.w[0])} / ${fx(ch.w[1])}</small>`;\n'
+        '              }\n'
+        '            }\n'
+        '            return `<td class="${cls}">${val?escape(val):"—"}${note}</td>`;\n'
         '          }\n'
         '          return `<tr><td>${escape(r.trim)}</td>${numTd("a",r.a)}${numTd("b",r.b)}</tr>`;\n'
         '        }).join("");'
@@ -825,6 +843,9 @@ def pin_spec_today(text):
     if old_rows in text:
         text = text.replace(old_rows, new_rows, 1)
         print("terms sync: pin specPairTable colouring")
+    elif SPEC_OLD_TD in text:
+        text = text.replace(SPEC_OLD_TD, SPEC_NEW_TD, 1)
+        print("terms sync: pin spec-was notes (16.12.2026)")
     elif "numTd(" not in text and "function specPairTable(" in text:
         print("terms sync: WARNING specPairTable colouring anchor missing")
 
@@ -867,12 +888,17 @@ def pin_spec_today(text):
         + "\n.spec-table td.num.spec-down{color:#1b7a32;font-weight:700}"
         + "\n.spec-table td.num.spec-up{color:#c62828;font-weight:700}"
     )
+    css_was = ".spec-table td.num small.spec-was{display:block;margin-top:2px;font-size:11px;line-height:1.25;font-weight:700;white-space:normal}"
+    css_up = ".spec-table td.num.spec-up{color:#c62828;font-weight:700}"
     if "td.num.spec-down" not in text:
         if css_num in text:
             text = text.replace(css_num, css_add, 1)
             print("terms sync: insert spec-down/spec-up CSS")
         else:
             print("terms sync: WARNING CSS .num rule not found")
+    if "spec-was{" not in text and css_up in text:
+        text = text.replace(css_up, css_up + "\n" + css_was, 1)
+        print("terms sync: insert spec-was CSS")
     return text
 
 def pin_hide_yield_and_subtitle(text):
@@ -995,6 +1021,25 @@ def pin_otp_bank(text):
     return text
 
 
+def pin_sber_max84(text):
+    """16.12.2026 (pt459u): «Сбер ДИРЕКТ 9-10 лет больше нет, оставляем сбер мах 7 лет».
+    Сбер в KM_BANK_MONTHS — только 12–84 мес. Канон ещё держит 96/108/120 у Сбера; синк вернул бы их.
+    Сроки других банков (Альфа, Т-Банк, ОТП 96 и т. д.) не трогаем. Ставки KM_BANK_RATES не режем:
+    kmBankRate берёт ставку по индексу срока, лишние колонки Сбера просто не используются."""
+    sp = span(text, "KM_BANK_MONTHS")
+    if not sp:
+        return text
+    blk = text[sp[0]:sp[1]]
+    def _cut(m):
+        vals = [v for v in re.findall(r"\d+", m.group(1)) if int(v) <= 84]
+        return "sber:[" + ",".join(vals) + "]"
+    nb = re.sub(r"\bsber:\[([^\]]*)\]", _cut, blk, count=1)
+    if nb != blk:
+        print("terms sync: pin Сбер максимум 84 мес (7 лет)")
+        text = text[:sp[0]] + nb + text[sp[1]:]
+    return text
+
+
 def pin_otp_plus_l6(text):
     """11.12.2026 (pt411u): ОТП Директ для Tenet Plus L6 («Tenet Plus Директ», с 04.12.2026).
     Таблица otp.plusL6 живёт в terms-calc-data.js этого репозитория. Если синк или
@@ -1102,6 +1147,7 @@ def ensure_local(text):
     text = pin_bank_dms(text)
     text = pin_bank_rates(text)
     text = pin_otp_bank(text)
+    text = pin_sber_max84(text)
     text = pin_otp_plus_l6(text)
     try:
         import patch_km_fix

@@ -476,6 +476,7 @@ input,textarea{width:100%;background:#fff;border:1px solid var(--border);color:v
 .terms-spec .spec-table .num{white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
 .spec-table td.num.spec-down{color:#1b7a32;font-weight:700}
 .spec-table td.num.spec-up{color:#c62828;font-weight:700}
+.spec-table td.num small.spec-was{display:block;margin-top:2px;font-size:11px;line-height:1.25;font-weight:700;white-space:normal}
 .terms-spec .spec-table .spec-cap{font-size:18px;font-weight:800;letter-spacing:-.02em;text-transform:none;padding:10px 12px 6px;overflow:visible;white-space:nowrap}
 .terms-spec .spec-brand-tenet .spec-cap{color:#8a5a10}
 .terms-spec .spec-brand-plus .spec-cap{color:#1e5c24}
@@ -6352,9 +6353,9 @@ async function pingTelegram(body){
       {model:"T4L",trim:"Active 4WD",price:"2 450 нал, 2 350 ТИ"},
       {model:"T4L",trim:"Prime 4WD",price:"2 550 нал, 2 450 ТИ"},
       {model:"T7",trim:"Active 2WD",price:"2 450 нал, 2 350 ТИ"},
-      {model:"T7",trim:"Prime 2WD",price:"2 550 нал, 2 450 ТИ"},
-      {model:"T7",trim:"Active 4WD",price:"2 600 нал, 2 500 ТИ"},
-      {model:"T7",trim:"Prime 4WD",price:"2 800 нал, 2 700 ТИ"},
+      {model:"T7",trim:"Prime 2WD",price:"2 600 нал, 2 500 ТИ"},
+      {model:"T7",trim:"Active 4WD",price:"2 700 нал, 2 600 ТИ"},
+      {model:"T7",trim:"Prime 4WD",price:"2 900 нал, 2 800 ТИ"},
       {model:"T8",trim:"Active 2WD",price:"2 800 нал, 2 700 ТИ"},
       {model:"T8",trim:"Prime 4WD",price:"3 200 нал, 3 100 ТИ"},
       {model:"T8",trim:"Ultra 4WD",price:"3 300 нал, 3 200 ТИ"},
@@ -6376,9 +6377,9 @@ async function pingTelegram(body){
       t4la4:{cash:2450000,ti:2350000},
       t4lp4:{cash:2550000,ti:2450000},
       t7a:{cash:2450000,ti:2350000},
-      t7p:{cash:2550000,ti:2450000},
-      t7a4:{cash:2600000,ti:2500000},
-      t7p4:{cash:2800000,ti:2700000},
+      t7p:{cash:2600000,ti:2500000},
+      t7a4:{cash:2700000,ti:2600000},
+      t7p4:{cash:2900000,ti:2800000},
       t8a:{cash:2800000,ti:2700000},
       t8p4:{cash:3200000,ti:3100000},
       t8u4:{cash:3300000,ti:3200000},
@@ -6413,14 +6414,14 @@ async function pingTelegram(body){
       return pangoBetter(trimPrice, camp);
     }
 
-    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. T7 Актив 4WD в «Без границ» 2 700 000 / 2 600 000 (t7a4), как спец. */
+    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. 16.12.2026: T7 Прайм 2WD 2 600 000 / 2 500 000, Актив 4WD 2 700 000 / 2 600 000, Прайм 4WD 2 900 000 / 2 800 000 — как спец. */
     const TERMS_BG_UNTIL = "2026-12-31";
     const TERMS_BG = [
       {model:"T4L",trim:"Актив 4WD",price:"2 450 нал, 2 350 ТИ"},
       {model:"T4L",trim:"Прайм 4WD",price:"2 550 нал, 2 450 ТИ"},
-      {model:"T7",trim:"Актив 4WD",price:"2 600 нал, 2 500 ТИ"},
-      {model:"T7",trim:"Прайм 2WD",price:"2 550 нал, 2 450 ТИ"},
-      {model:"T7",trim:"Прайм 4WD",price:"2 800 нал, 2 700 ТИ"},
+      {model:"T7",trim:"Актив 4WD",price:"2 700 нал, 2 600 ТИ"},
+      {model:"T7",trim:"Прайм 2WD",price:"2 600 нал, 2 500 ТИ"},
+      {model:"T7",trim:"Прайм 4WD",price:"2 900 нал, 2 800 ТИ"},
       {model:"T8",trim:"Актив 2WD 5 мест",price:"2 800 нал, 2 700 ТИ"},
       {model:"T8",trim:"Прайм 2WD 5 мест",price:"2 900 нал, 2 800 ТИ"},
       {model:"T8",trim:"Прайм 4WD 7 мест",price:"3 200 нал, 3 100 ТИ"},
@@ -6432,9 +6433,9 @@ async function pingTelegram(body){
     const PANGO_BG = {
       t4la4:{cash:2450000,ti:2350000},
       t4lp4:{cash:2550000,ti:2450000},
-      t7a4:{cash:2600000,ti:2500000},
-      t7p:{cash:2550000,ti:2450000},
-      t7p4:{cash:2800000,ti:2700000},
+      t7a4:{cash:2700000,ti:2600000},
+      t7p:{cash:2600000,ti:2500000},
+      t7p4:{cash:2900000,ti:2800000},
       t8a:{cash:2800000,ti:2700000},
       t8p:{cash:2900000,ti:2800000},
       t8p4:{cash:3200000,ti:3100000},
@@ -6570,7 +6571,7 @@ async function pingTelegram(body){
       {id:"otp", name:"ОТП", fee:30000}
     ];
     const KM_BANK_MONTHS = {
-      sber:[12,24,36,48,60,72,84,96,108,120],
+      sber:[12,24,36,48,60,72,84],
       sovcom:[12,24,36,48,60,72,84],
       alfa:[12,24,36,48,60,72,84,96],
       otp:[12,24,36,48,60,72,84,96],
@@ -7633,11 +7634,10 @@ async function pingTelegram(body){
         return `<article class="term-card term-group"><b>${escape(model)}</b>${body}</article>`;
       }).join("");
     }
-    const SPEC_TODAY_CH = { /* 03.12.2026 */
-      "l4|стайл":{a:"down",b:"down"}, "l4|элегант":{a:"down",b:"down"}, "l6|элегант":{a:"down",b:"down"},
-      "l6|ультра 4wd":{a:"up"},
-      "t7|актив 4wd":{a:"down",b:"down"},
-      "t9|прайм 5 мест":{a:"down",b:"down"}, "t9|ультра 5 мест":{a:"down",b:"down"}, "t9|ультра 7 мест":{a:"down",b:"down"}
+    const SPEC_TODAY_CH = { /* 16.12.2026: T7 спец и «Без границ» подорожали; w = было (нал, ТИ, тыс.) */
+      "t7|прайм 2wd":{a:"up",b:"up",w:[2550,2450]},
+      "t7|актив 4wd":{a:"up",b:"up",w:[2600,2500]},
+      "t7|прайм 4wd":{a:"up",b:"up",w:[2800,2700]}
     };
     function specFold(model, trim){
       const m=String(model||"").toLowerCase().replace(/ё/g,"е").trim();
@@ -7699,7 +7699,19 @@ async function pingTelegram(body){
           function numTd(field,val){
             const d=val?ch[field]:"";
             const cls=d==="down"?"num spec-down":d==="up"?"num spec-up":"num";
-            return `<td class="${cls}">${val?escape(val):"—"}</td>`;
+            let note="";
+            if(d && Array.isArray(ch.w)){/*spec-was 16.12.2026: на сколько изменилось и что было*/
+              const now=String(val).replace(/\s/g,"").match(/\d+/g)||[];
+              const n0=Number(now[0]), n1=Number(now[1]);
+              if(n0&&n1){
+                const sg=x=>(x>0?"+":x<0?"−":"±")+Math.abs(x);
+                const fx=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+                const d0=n0-ch.w[0], d1=n1-ch.w[1];
+                const dd=d0===d1?`${sg(d0)} тыс.`:`${sg(d0)} нал / ${sg(d1)} ТИ тыс.`;
+                note=`<small class="spec-was">${d==="up"?"▲":"▼"} ${dd} · было ${fx(ch.w[0])} / ${fx(ch.w[1])}</small>`;
+              }
+            }
+            return `<td class="${cls}">${val?escape(val):"—"}${note}</td>`;
           }
           return `<tr><td>${escape(r.trim)}</td>${numTd("a",r.a)}${numTd("b",r.b)}</tr>`;
         }).join("");
