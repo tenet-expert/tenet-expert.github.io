@@ -346,6 +346,14 @@ PAIRS += [
      '["T4 R17 / L4",[["Автошина 215/60 R17 Viatti 96T Bosco Nordico V-523 TL шип",13500,54000,"2"]]]'),
 ]
 
+
+# Drive 15.12.2026 16:47 Samara (сверка 16.12): T7 R19 / L6 LING LONG GREEN MAX WINTER GRIP 2 в наличии 4 (было 3),
+# +Linglong Green-Max Winter Ice I-15 SUV 225/55 R19 лип 12 500/50 000 ×2
+PAIRS += [
+    ('["T7 R19 / L6",[["Pirelli Formula 225/55 R19 103T XL Ice TL, шип.",19500,78000,"2"],["Автошина 225/55 R19 LING LONG GREEN MAX WINTER GRIP 2 103T шип",18500,74000,"3"],["Автошина Goodride 225/55R19 99H SW628 TL (липучка)",14000,56000,"2"]]]',
+     '["T7 R19 / L6",[["Pirelli Formula 225/55 R19 103T XL Ice TL, шип.",19500,78000,"2"],["Автошина 225/55 R19 LING LONG GREEN MAX WINTER GRIP 2 103T шип",18500,74000,"4"],["Автошина Goodride 225/55R19 99H SW628 TL (липучка)",14000,56000,"2"],["Автошина Linglong Green-Max Winter Ice I-15 SUV 225/55 R19 99T (липучка)",12500,50000,"2"]]]'),
+]
+
 def patch(path: Path) -> bool:
     if not path.exists():
         return False
