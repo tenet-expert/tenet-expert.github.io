@@ -1,9 +1,141 @@
 {
- "generated": "2026-12-15T14:20:02+00:00",
- "stock_updated": "15.12.2026 17:13 MSK",
+ "generated": "2026-12-16T04:33:08+00:00",
+ "stock_updated": "16.12.2026 07:27 MSK",
  "window_days": 14,
- "snapshots": 66,
+ "snapshots": 62,
  "events": [
+  {
+   "ts": "2026-12-16T08:32:54+04:00",
+   "updated": "16.12.2026 07:27 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDXGB32B9TE141244",
+   "model": "t8",
+   "trim": "Актив 5 мест 2WD",
+   "color": "Светло-серый",
+   "text": "В пути: T8 Актив 5 мест 2WD"
+  },
+  {
+   "ts": "2026-12-16T08:32:54+04:00",
+   "updated": "16.12.2026 07:27 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDXGB32B8TE132809",
+   "model": "t8",
+   "trim": "Актив 5 мест 2WD",
+   "color": "Тёмно-зелёный",
+   "text": "В пути: T8 Актив 5 мест 2WD"
+  },
+  {
+   "ts": "2026-12-16T08:32:54+04:00",
+   "updated": "16.12.2026 07:27 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDXGB32B4TE141183",
+   "model": "t8",
+   "trim": "Актив 5 мест 2WD",
+   "color": "Светло-серый",
+   "text": "В пути: T8 Актив 5 мест 2WD"
+  },
+  {
+   "ts": "2026-12-16T08:32:54+04:00",
+   "updated": "16.12.2026 07:27 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDXGB32B2TE132837",
+   "model": "t8",
+   "trim": "Актив 5 мест 2WD",
+   "color": "Тёмно-зелёный",
+   "text": "В пути: T8 Актив 5 мест 2WD"
+  },
+  {
+   "ts": "2026-12-16T08:32:54+04:00",
+   "updated": "16.12.2026 07:27 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDELB31B9TE167707",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Красный",
+   "text": "В пути: T4L Актив"
+  },
+  {
+   "ts": "2026-12-16T08:32:54+04:00",
+   "updated": "16.12.2026 07:27 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDELB31B5TE168112",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Белый",
+   "text": "В пути: T4L Актив"
+  },
+  {
+   "ts": "2026-12-16T08:32:54+04:00",
+   "updated": "16.12.2026 07:27 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDELB31B5TE168109",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Белый",
+   "text": "В пути: T4L Актив"
+  },
+  {
+   "ts": "2026-12-16T08:32:54+04:00",
+   "updated": "16.12.2026 07:27 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDELB31B1TE168107",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Белый",
+   "text": "В пути: T4L Актив"
+  },
+  {
+   "ts": "2026-12-16T08:32:54+04:00",
+   "updated": "16.12.2026 07:27 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDELB31B1TE167930",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Белый",
+   "text": "В пути: T4L Актив"
+  },
+  {
+   "ts": "2026-12-16T08:32:54+04:00",
+   "updated": "16.12.2026 07:27 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDELB31B0TE168051",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Белый",
+   "text": "В пути: T4L Актив"
+  },
+  {
+   "ts": "2026-12-16T08:32:54+04:00",
+   "updated": "16.12.2026 07:27 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDEFD32B9TE167664",
+   "model": "t7",
+   "trim": "Прайм 4WD",
+   "color": "Сине-зелёный",
+   "text": "В пути: T7 Прайм 4WD"
+  },
+  {
+   "ts": "2026-12-16T08:32:54+04:00",
+   "updated": "16.12.2026 07:27 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDEFD32B2TE166534",
+   "model": "t7",
+   "trim": "Прайм 4WD",
+   "color": "Сине-зелёный",
+   "text": "В пути: T7 Прайм 4WD"
+  },
   {
    "ts": "2026-12-15T18:19:47+04:00",
    "updated": "15.12.2026 17:13 MSK",
@@ -997,76 +1129,6 @@
    "trim": "Прайм 4WD",
    "color": "Серый",
    "text": "Бронь: T7 Прайм 4WD"
-  },
-  {
-   "ts": "2026-12-01T18:26:30+04:00",
-   "updated": "01.12.2026 17:20 MSK",
-   "type": "arrived",
-   "cat": "stock",
-   "vin": "EDXDC24B2TG053356",
-   "model": "a8",
-   "trim": "2.0T 8AT Ultra",
-   "color": "Серый",
-   "text": "Пришёл в салон: A8 2.0T 8AT Ultra"
-  },
-  {
-   "ts": "2026-12-01T18:26:30+04:00",
-   "updated": "01.12.2026 17:20 MSK",
-   "type": "reserved",
-   "cat": "stock",
-   "vin": "EDEFB32B9TE146383",
-   "model": "t7",
-   "trim": "Прайм",
-   "color": "Светло-серый",
-   "text": "Бронь: T7 Прайм"
-  },
-  {
-   "ts": "2026-12-01T17:44:31+04:00",
-   "updated": "",
-   "type": "terms",
-   "cat": "spec",
-   "vin": "",
-   "model": "",
-   "trim": "",
-   "color": "",
-   "text": "ТУ: продлить TENET «Без границ» до 31.12.2026",
-   "sha": "01d1d57"
-  },
-  {
-   "ts": "2026-12-01T15:18:42+04:00",
-   "updated": "",
-   "type": "terms",
-   "cat": "spec",
-   "vin": "",
-   "model": "",
-   "trim": "",
-   "color": "",
-   "text": "ТУ: L6 Ultra 4WD только спец, без «Выбора»",
-   "sha": "0d6ff16"
-  },
-  {
-   "ts": "2026-12-01T15:00:31+04:00",
-   "updated": "",
-   "type": "terms",
-   "cat": "spec",
-   "vin": "",
-   "model": "",
-   "trim": "",
-   "color": "",
-   "text": "ТУ: «Выбор» T+ равен спецу; спец L6 Ultra 4WD 2 800 / 2 700",
-   "sha": "e3c0540"
-  },
-  {
-   "ts": "2026-12-01T14:47:34+04:00",
-   "updated": "",
-   "type": "terms",
-   "cat": "spec",
-   "vin": "",
-   "model": "",
-   "trim": "",
-   "color": "",
-   "text": "ТУ: спец TENET Plus и «Выбор» на декабрь 2026",
-   "sha": "9a6e56d"
   }
  ]
 }
