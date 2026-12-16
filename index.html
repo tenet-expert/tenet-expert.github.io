@@ -2843,7 +2843,7 @@ var OPS_RAIL = [
   ["calc", "calc", "Калькулятор", "", "Продажи"],
   ["fleetcalc", "calcf", "Калькулятор ФЛИТ", "", "Продажи"],
   ["offer", "file", "Коммерческое предложение", "", "Продажи"],
-  ["tune", "wrench", "Тюнинг и резина", "", "Продажи"],
+  ["tune", "wrench", "Тюнинг и сервис", "", "Продажи"],
   ["docs", "folder", "Документы", "", "Документы"],
   ["epts", "doc", "Заказ ЭПТС", "", "Документы"],
   ["gibdd", "shield", "Проверки ГИБДД", "", "Документы"],
@@ -6292,7 +6292,7 @@ async function pingTelegram(body){
         ["epts","Э","Заказ ЭПТС","Гарантийное письмо: VIN, PDF и отправка"],
         ["duty","Ч","Чек-лист дежурного","Тест-драйв, ДЦ и демо"],
         ["vydacha","ЧВ","Чек-лист выдачи","Выдача нового автомобиля: TENET и TENET+"],
-        ["tune","Т","Тюнинг и резина","Допоборудование и зимняя резина"],
+        ["tune","Т","Тюнинг и сервис","Тюнинг, резина, детейлинг и ТО"],
         ["docs","D","Документы","Прайсы, PDF и материалы моделей"],
         ["gibdd","Г","Проверки ГИБДД","ФССП, залоги, банкроты"],
         ["home","A","Аттестация","Тесты, рейтинг, справочник и аргументаторы"]
@@ -10816,13 +10816,25 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
     }
     function tune(){
       if(needAuth()) return login();
-      if(tuneTab!=="do" && tuneTab!=="chery" && tuneTab!=="debt") tuneTab="chery";
-      const tabs=[["do","Тюнинг"],["chery","Резина"],["debt","Должники"]];
+      if(view==="toprices"){ tuneTab="to"; view="tune"; try{ state.section="tune"; save(); }catch(e){} }
+      if(!["do","chery","detail","to","debt"].includes(tuneTab)) tuneTab="do";
+      const tabs=[["do","Тюнинг"],["chery","Резина"],["detail","Детейлинг"],["to","ТО"],["debt","Должники"]];
       const bar=tabs.map(([id,l])=>`<button type="button" class="btn ${tuneTab===id?"ivory":"ghost"}" data-tune="${id}">${l}</button>`).join("");
-      const body=tuneTab==="do"?tuneDoHtml():tuneTab==="debt"?tuneDebtHtml():tuneRubberHtml(tuneTab);
-      return banner("Тюнинг и резина","Прайс тюнинг и файл «Резина Чери»","TENET")+`
+      const body=tuneTab==="do"?tuneDoHtml():tuneTab==="debt"?tuneDebtHtml():tuneTab==="detail"?tuneDetailHtml():tuneTab==="to"?tuneToHtml():tuneRubberHtml(tuneTab);
+      return banner("Тюнинг и сервис","Тюнинг, резина, детейлинг и ТО","TENET")+`
         <div class="tune-tabs">${bar}</div>
         ${body}`;
+    }
+    /* pt466u: раздел «Тюнинг и сервис» — подразделы Тюнинг, Резина, Детейлинг, ТО (+ прежние «Должники»). */
+    function tuneToRedirect(){ tuneTab="to"; view="tune"; try{ state.section="tune"; save(); }catch(e){} return tune(); }
+    function tuneToHtml(){
+      if(typeof toPrices!=="function") return `<div class="card"><p class="tune-note">Цены ТО временно недоступны.</p></div>`;
+      const html=String(toPrices()||"");
+      /* убираем только шапку-баннер бывшей вкладки «Цены ТО»; остальное содержимое как было */
+      return html.replace(/^<div class="banner">[\s\S]*?<\/div><\/div>/, "");
+    }
+    function tuneDetailHtml(){
+      return `<div class="card"><p class="eyebrow">Детейлинг</p><h3 style="margin:4px 0 8px">Детейлинг</h3><p class="tune-note">Раздел пока не заполнен.</p></div>`;
     }
 
     const DOC_BYTES = {"docs/a8-argumentator.pdf":4477479,"docs/a8-price.html":3361,"docs/a8-rivals-price.html":3872,"docs/fleet-policy-081026.pdf":552580,"docs/t4l-argumentator.pdf":12294640,"docs/t4l-price.html":4005,"docs/t4l-product.pdf":811616,"docs/t4l-rivals-price.html":5591,"docs/t4l-training.pdf":12613033,"docs/t7-argumentator.pdf":3729790,"docs/t7-price.html":5173,"docs/t7-pricelist.pdf":857852,"docs/t7-rivals-price.html":4561,"docs/t8-argumentator-5seat.pdf":10664280,"docs/t8-argumentator-7seat.pdf":12419962,"docs/t8-price.html":3649,"docs/t8-rivals-price.html":5308,"docs/t8-training.pdf":41226799,"docs/t9-argumentator.pdf":18110345,"docs/t9-price.html":3976,"docs/t9-rivals-price.html":4556};
