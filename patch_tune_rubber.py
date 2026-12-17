@@ -354,6 +354,14 @@ PAIRS += [
      '["T7 R19 / L6",[["Pirelli Formula 225/55 R19 103T XL Ice TL, шип.",19500,78000,"2"],["Автошина 225/55 R19 LING LONG GREEN MAX WINTER GRIP 2 103T шип",18500,74000,"4"],["Автошина Goodride 225/55R19 99H SW628 TL (липучка)",14000,56000,"2"],["Автошина Linglong Green-Max Winter Ice I-15 SUV 225/55 R19 99T (липучка)",12500,50000,"2"]]]'),
 ]
 
+
+# Drive 16.12.2026 16:02 Samara (сверка 17.12): T4L / L6 +TRIANGLE TI501 IceLynX 225/60 R18 шип 14 000/56 000 ×3,
+# Pirelli Formula в наличии 1 (было 3), NORDMAN 7 SUV в наличии 1 (было 2)
+PAIRS += [
+    ('["T4L / L6",[["Автошины Triangle TRIN PL01 225/60 R18 104R липучка",11500,46000,"2"],["Автошина 225/60 R18 Pirelli Formula 104T XL Ice TL (шип.)",15500,62000,"3"],["Автошина 225/60 R18 NORDMAN 7 SUV 104T шип XL",16500,66000,"2"]]]',
+     '["T4L / L6",[["Автошины Triangle TRIN PL01 225/60 R18 104R липучка",11500,46000,"2"],["Автошина 225/60 R18 TRIANGLE TI501 IceLynX 104T XL (шип.)",14000,56000,"3"],["Автошина 225/60 R18 Pirelli Formula 104T XL Ice TL (шип.)",15500,62000,"1"],["Автошина 225/60 R18 NORDMAN 7 SUV 104T шип XL",16500,66000,"1"]]]'),
+]
+
 def patch(path: Path) -> bool:
     if not path.exists():
         return False
