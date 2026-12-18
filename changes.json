@@ -1,9 +1,53 @@
 {
- "generated": "2026-12-17T04:30:45+00:00",
- "stock_updated": "17.12.2026 07:25 MSK",
+ "generated": "2026-12-18T04:32:43+00:00",
+ "stock_updated": "18.12.2026 07:26 MSK",
  "window_days": 14,
- "snapshots": 60,
+ "snapshots": 56,
  "events": [
+  {
+   "ts": "2026-12-18T08:32:15+04:00",
+   "updated": "18.12.2026 07:26 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDXGD34B6TE158283",
+   "model": "t8",
+   "trim": "Прайм 7 мест 4WD",
+   "color": "Тёмно-зелёный",
+   "text": "В пути: T8 Прайм 7 мест 4WD"
+  },
+  {
+   "ts": "2026-12-18T08:32:15+04:00",
+   "updated": "18.12.2026 07:26 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDELB31B9TE159297",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Чёрный",
+   "text": "В пути: T4L Актив"
+  },
+  {
+   "ts": "2026-12-18T08:32:15+04:00",
+   "updated": "18.12.2026 07:26 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDELB31B3TE167217",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Чёрный",
+   "text": "В пути: T4L Актив"
+  },
+  {
+   "ts": "2026-12-18T08:32:15+04:00",
+   "updated": "18.12.2026 07:26 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDELB31B0TE168714",
+   "model": "t4l",
+   "trim": "Прайм",
+   "color": "Красный",
+   "text": "В пути: T4L Прайм"
+  },
   {
    "ts": "2026-12-16T18:17:14+04:00",
    "updated": "16.12.2026 17:11 MSK",
@@ -962,118 +1006,6 @@
    "trim": "Прайм",
    "color": "Светло-серый",
    "text": "Ушёл со склада: T7 Прайм"
-  },
-  {
-   "ts": "2026-12-03T18:14:44+04:00",
-   "updated": "03.12.2026 17:09 MSK",
-   "type": "reserved",
-   "cat": "stock",
-   "vin": "EDEFD32B6TE152796",
-   "model": "t7",
-   "trim": "Прайм 4WD",
-   "color": "Серый",
-   "text": "Бронь: T7 Прайм 4WD"
-  },
-  {
-   "ts": "2026-12-03T18:14:44+04:00",
-   "updated": "03.12.2026 17:09 MSK",
-   "type": "reserved",
-   "cat": "stock",
-   "vin": "EDEFD32B0TE152678",
-   "model": "t7",
-   "trim": "Прайм 4WD",
-   "color": "Светло-серый",
-   "text": "Бронь: T7 Прайм 4WD"
-  },
-  {
-   "ts": "2026-12-03T13:11:20+04:00",
-   "updated": "03.12.2026 12:04 MSK",
-   "type": "reserved",
-   "cat": "stock",
-   "vin": "EDEFB32BXTE150023",
-   "model": "t7",
-   "trim": "Прайм",
-   "color": "Чёрный",
-   "text": "Бронь: T7 Прайм"
-  },
-  {
-   "ts": "2026-12-03T13:11:20+04:00",
-   "updated": "03.12.2026 12:04 MSK",
-   "type": "unreserved",
-   "cat": "stock",
-   "vin": "EDEFB32B2TE136648",
-   "model": "t7",
-   "trim": "Прайм",
-   "color": "Белый",
-   "text": "Бронь снята: T7 Прайм"
-  },
-  {
-   "ts": "2026-12-03T10:51:23+04:00",
-   "updated": "",
-   "type": "terms",
-   "cat": "spec",
-   "vin": "",
-   "model": "",
-   "trim": "",
-   "color": "",
-   "text": "Цены T4L 4WD, T7 и T9 обновлены",
-   "sha": "9a36930"
-  },
-  {
-   "ts": "2026-12-03T10:37:21+04:00",
-   "updated": "",
-   "type": "terms",
-   "cat": "spec",
-   "vin": "",
-   "model": "",
-   "trim": "",
-   "color": "",
-   "text": "Спецпредложение и «Выбор» T+ L4/L6 обновлены",
-   "sha": "08e65e3"
-  },
-  {
-   "ts": "2026-12-03T08:46:00+04:00",
-   "updated": "03.12.2026 07:34 MSK",
-   "type": "gone",
-   "cat": "stock",
-   "vin": "EDXFD32B2TE042710",
-   "model": "t7",
-   "trim": "Актив 4WD",
-   "color": "Белый",
-   "text": "Ушёл со склада: T7 Актив 4WD"
-  },
-  {
-   "ts": "2026-12-03T08:46:00+04:00",
-   "updated": "03.12.2026 07:34 MSK",
-   "type": "gone",
-   "cat": "stock",
-   "vin": "EDELB31B0TE116838",
-   "model": "t4l",
-   "trim": "Актив",
-   "color": "Чёрный",
-   "text": "Ушёл со склада: T4L Актив"
-  },
-  {
-   "ts": "2026-12-03T08:46:00+04:00",
-   "updated": "03.12.2026 07:34 MSK",
-   "type": "gone",
-   "cat": "stock",
-   "vin": "EDEHD24B2TE122100",
-   "model": "t9",
-   "trim": "Ультра 4WD",
-   "color": "Чёрный",
-   "text": "Ушёл со склада: T9 Ультра 4WD"
-  },
-  {
-   "ts": "2026-12-03T08:46:00+04:00",
-   "updated": "03.12.2026 07:34 MSK",
-   "type": "gone",
-   "cat": "stock",
-   "vin": "EDEFD32B5TE102522",
-   "model": "t7",
-   "trim": "Прайм 4WD",
-   "color": "Белый",
-   "text": "Ушёл со склада: T7 Прайм 4WD"
   }
  ]
 }
