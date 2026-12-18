@@ -9285,8 +9285,36 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
       if(!el) return id==="ofTi"||id==="ofCr";
       return !!el.checked;
     }
+    // КП: к фамилии менеджера добавляется имя (имена — из графика сайта и зарплатных списков; если имени нет, остаётся фамилия)
+    const OFFER_MGR_NAMES = {
+      "леонтьев":"Александр", "спицын":"Александр", "ахмадуллин":"Тимур", "демьянов":"Глеб",
+      "лавров":"Михаил", "сидоров":"Вадим", "тальков":"Сергей", "волкодаев":"Сергей",
+      "велиджанов":"Артем", "коропец":"Темур", "рандин":"Иван", "базарнов":"Роман",
+      "бикулов":"Камиль", "назарян":"Карен", "ковалев":"Сергей", "павлова":"Оксана",
+      "кокуркин":"Виктор", "извеков":"Андрей", "хорошунов":"Максим", "елчин":"Михаил",
+      "жукавина":"Елена", "мясоедова":"Надежда", "неськина":"Юлия", "шатун":"Татьяна"
+    };
+    function offerMgrFull(raw){
+      const src=String(raw||"").replace(/\s+/g," ").trim();
+      if(!src) return src;
+      const low=s=>String(s||"").toLowerCase().replace(/ё/g,"е");
+      const parts=src.split(" ");
+      const keyOf=p=>low(p).replace(/[^а-яa-z-]/g,"");
+      let idx=-1, key="";
+      for(let i=0;i<parts.length;i++){ const k=keyOf(parts[i]); if(OFFER_MGR_NAMES[k]){ idx=i; key=k; break; } }
+      if(idx<0) return src;
+      const first=OFFER_MGR_NAMES[key];
+      let sur=parts[idx];
+      if(sur===sur.toLowerCase()) sur=sur.charAt(0).toUpperCase()+sur.slice(1);
+      const rest=parts.filter((p,i)=>i!==idx);
+      const fi=rest.findIndex(p=>low(p)===low(first));
+      if(fi>=0) rest.splice(fi,1);
+      return [sur, first].concat(rest).join(" ");
+    }
     function offerMgr(){
-      return (typeof state!=="undefined" && state.display) ? state.display : "отдел продаж";
+      const raw=(typeof state!=="undefined" && state.display) ? state.display : "";
+      if(!raw) return "отдел продаж";
+      try{ return offerMgrFull(raw)||raw; }catch(e){ return raw; }
     }
     function offerCopy(id){
       const el=document.getElementById(id);
