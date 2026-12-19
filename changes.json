@@ -1,9 +1,20 @@
 {
- "generated": "2026-12-19T04:43:19+00:00",
- "stock_updated": "19.12.2026 07:30 MSK",
+ "generated": "2026-12-19T14:18:05+00:00",
+ "stock_updated": "19.12.2026 17:06 MSK",
  "window_days": 14,
- "snapshots": 51,
+ "snapshots": 48,
  "events": [
+  {
+   "ts": "2026-12-19T18:17:35+04:00",
+   "updated": "19.12.2026 17:06 MSK",
+   "type": "reserved",
+   "cat": "stock",
+   "vin": "EDELB31B1TE161318",
+   "model": "t4l",
+   "trim": "Прайм",
+   "color": "Светло-серый",
+   "text": "Бронь: T4L Прайм"
+  },
   {
    "ts": "2026-12-18T18:36:20+04:00",
    "updated": "18.12.2026 17:13 MSK",
