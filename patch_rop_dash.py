@@ -15,7 +15,7 @@ RAIL_NEW = '  ["hub", "home", "Кабинет", "", "Главное"],\n  ["ropd
 HUB_OLD = '        ...(typeof isRop==="function"&&isRop()?[["issue","В","График выдач","Слоты оформителей — в общий график"]]:[]),'
 HUB_NEW = (
     '        ...(typeof isRop==="function"&&isRop()?['
-    '["ropdash","Д","Дашборд","Копия сайта в стиле дашборда"],'
+    '["ropdash","Д","Дашборд","Склад, воронка и план"],'
     '["issue","В","График выдач","Слоты оформителей — в общий график"]'
     ']:[]),'
 )
@@ -98,6 +98,12 @@ def copy_assets(site: Path):
         src = ROOT / name
         if src.exists():
             shutil.copyfile(src, site / name)
+    dash = ROOT / "dash"
+    if dash.is_dir():
+        (site / "dash").mkdir(parents=True, exist_ok=True)
+        for src in dash.iterdir():
+            if src.is_file():
+                shutil.copyfile(src, site / "dash" / src.name)
     for name in ("style.css", "gate.js"):
         src = ROOT / "v63" / name
         if src.exists():

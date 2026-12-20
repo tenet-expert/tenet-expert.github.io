@@ -1,4 +1,4 @@
-/* ROP-ENTRY · пункт «Дашборд» на основном сайте только открывает копию v63/. Сам основной сайт не перестилизовывается. */
+/* ROP-ENTRY · пункт «Дашборд» на основном сайте открывает отдельный экран dash/. Сам основной сайт не перестилизовывается. */
 (function(){
   function rop(){
     try { return typeof isRop === "function" && !!isRop(); } catch (e) { return false; }
@@ -9,7 +9,7 @@
     ev.preventDefault();
     ev.stopPropagation();
     if (!rop()) return;
-    location.href = "v63/";
+    location.href = "dash/";
   }
   document.addEventListener("click", goCopy, true);
 })();
