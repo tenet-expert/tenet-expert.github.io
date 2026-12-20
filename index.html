@@ -7634,11 +7634,8 @@ async function pingTelegram(body){
         return `<article class="term-card term-group"><b>${escape(model)}</b>${body}</article>`;
       }).join("");
     }
-    const SPEC_TODAY_CH = { /* 16.12.2026: T7 спец и «Без границ» подорожали; 20.12.2026: спец T7 Актив 2WD 2 500 / 2 400 (было 2 450 / 2 350); w = было (нал, ТИ, тыс.) */
-      "t7|актив 2wd":{a:"up",b:"up",w:[2450,2350]},
-      "t7|прайм 2wd":{a:"up",b:"up",w:[2550,2450]},
-      "t7|актив 4wd":{a:"up",b:"up",w:[2600,2500]},
-      "t7|прайм 4wd":{a:"up",b:"up",w:[2800,2700]}
+    const SPEC_TODAY_CH = { /* 20.12.2026: спец T7 Актив 2WD 2 500 / 2 400 (было 2 450 / 2 350); прежние пометки 16.12 сняты; w = было (нал, ТИ, тыс.) */
+      "t7|актив 2wd":{a:"up",b:"up",w:[2450,2350]}
     };
     function specFold(model, trim){
       const m=String(model||"").toLowerCase().replace(/ё/g,"е").trim();
