@@ -1831,7 +1831,6 @@ body:has(.sched-page) .wrap{max-width:1180px;}
 
 </style>
 <link rel="stylesheet" href="/design/design.css?v=04dcb5f11e"><!--DESIGN-CSS-->
-<link rel="stylesheet" href="rop-dash.css?v=rop3"><!--ROP-DASH-CSS-->
 </head>
 <body>
   <div class="wrap">
@@ -4459,7 +4458,6 @@ if(!window.__schedListen){
 }
 </script>
   <script src="duty-to.js?v=2"></script>
-  <script src="rop-dash.js?v=rop2"></script><!--ROP-DASH-->
   <script>
     const PRICE = { date: "08.10.2026", active: 2344000, prime: 2494000, delta: 150000 };
     const PASS = 80, EXPERT = 90, QSEC = 30, PRACTICE_N = 12;
@@ -5267,8 +5265,8 @@ async function pingTelegram(body){
       else if(attest) items=[["hub","Кабинет"],["home","Аттестация"],["rate","Рейтинг"],["study","Справочник"],["quiz","Тест"]];
       else {
         items=[["hub","Кабинет"],["home","Аттестация"]];
-        const extra={terms:"Условия",calc:"Калькулятор",fleetcalc:"Калькулятор ФЛИТ",stock:"Склад",docs:"Документы",epts:"ЭПТС",duty:"Чек-лист",vydacha:"Чек-лист выдачи",gibdd:"ГИБДД",offer:"КП",tune:"Тюнинг",senior:"Старший",board:"Рейтинг",boardrep:"Отчёт",sched:"График",issue:"Выдачи",ropdash:"Дашборд",news:"Что нового",funnel:"Воронка",bonus:"Мой бонус"};
-        if(extra[active] && (active!=="issue" || (typeof isRop==="function" && isRop())) && (active!=="ropdash" || (typeof isRop==="function" && isRop()))) items.push([active, extra[active]]);
+        const extra={terms:"Условия",calc:"Калькулятор",fleetcalc:"Калькулятор ФЛИТ",stock:"Склад",docs:"Документы",epts:"ЭПТС",duty:"Чек-лист",vydacha:"Чек-лист выдачи",gibdd:"ГИБДД",offer:"КП",tune:"Тюнинг",senior:"Старший",board:"Рейтинг",boardrep:"Отчёт",sched:"График",issue:"Выдачи",news:"Что нового",funnel:"Воронка",bonus:"Мой бонус"};
+        if(extra[active] && (active!=="issue" || (typeof isRop==="function" && isRop()))) items.push([active, extra[active]]);
       }
       if(active!=="login"){
         [["stock","Склад"],["calc","Калькулятор"]].forEach(pair=>{
@@ -6029,7 +6027,7 @@ async function pingTelegram(body){
         nav(view==="play"?"quiz":view);
         const map={login,hub,board,boardrep,home,study,quiz:brief,play,rate,hist:rate,review,terms,calc,stock,docs,epts,duty,gibdd,offer,tune,senior,sched,issue};
         if(typeof opsViewNews==="function") map.news=opsViewNews; if(typeof opsViewFunnel==="function") map.funnel=opsViewFunnel; if(typeof opsViewBonus==="function") map.bonus=opsViewBonus;
-        if(typeof vydacha==="function") map.vydacha=vydacha; if(typeof ropDashView==="function") map.ropdash=ropDashView; if(typeof fleetCalcView==="function") map.fleetcalc=fleetCalcView;
+        if(typeof vydacha==="function") map.vydacha=vydacha; if(typeof fleetCalcView==="function") map.fleetcalc=fleetCalcView;
         const fn=map[view]||hub;
         const root=document.getElementById("app");
         if(root) root.innerHTML=fn();
@@ -6281,7 +6279,7 @@ async function pingTelegram(body){
       const hi=hour<12?"Доброе утро":hour<18?"Добрый день":"Добрый вечер";
       const examHint=hasExam1()?(expertLocked()?"Аттестация закреплена экспертом.":"Аттестация №1 сдана."):"Аттестация №1 ещё впереди.";
       const cards=[
-        ...(typeof isRop==="function"&&isRop()?[["ropdash","Д","Дашборд","Эксперимент: склад, воронка и план"],["issue","В","График выдач","Слоты оформителей — в общий график"]]:[]),
+        ...(typeof isRop==="function"&&isRop()?[["ropdash","Д","Дашборд","Копия сайта в стиле дашборда"],["issue","В","График выдач","Слоты оформителей — в общий график"]]:[]),
         ["sched","Гр","График сотрудников","Октябрь: смены, дежурства, собрание"],
         ["calc","%","Калькулятор","Платёж и калькулятор КМ от 10.09"],
         ["board","L","Leaderboard","Трафик, контракты и выдача отдела"],
@@ -13568,7 +13566,6 @@ async function confirmCloud(rec){
         view="calc"; state.section="calc"; try{save();}catch(e){} render();
       }
     });
-    if (typeof ropDashInstall === "function") ropDashInstall();
     try { render(); }
     catch(e){
       const root=document.getElementById("app");
@@ -14246,5 +14243,6 @@ async function confirmCloud(rec){
 
 </script><!--/FLEET-KP-->
 <script src="/design/design.js?v=ad9c479cc0" defer></script><!--DESIGN-JS-->
+<script src="rop-entry.js?v=v63"></script><!--ROP-ENTRY-->
 </body>
 </html>
