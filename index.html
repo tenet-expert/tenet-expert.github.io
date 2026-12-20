@@ -6352,7 +6352,7 @@ async function pingTelegram(body){
       {model:"T4L",trim:"Prime",price:"2 350 нал, 2 300 ТИ"},
       {model:"T4L",trim:"Active 4WD",price:"2 450 нал, 2 350 ТИ"},
       {model:"T4L",trim:"Prime 4WD",price:"2 550 нал, 2 450 ТИ"},
-      {model:"T7",trim:"Active 2WD",price:"2 450 нал, 2 350 ТИ"},
+      {model:"T7",trim:"Active 2WD",price:"2 500 нал, 2 400 ТИ"},
       {model:"T7",trim:"Prime 2WD",price:"2 600 нал, 2 500 ТИ"},
       {model:"T7",trim:"Active 4WD",price:"2 700 нал, 2 600 ТИ"},
       {model:"T7",trim:"Prime 4WD",price:"2 900 нал, 2 800 ТИ"},
@@ -6376,7 +6376,7 @@ async function pingTelegram(body){
       t4lp:{cash:2350000,ti:2300000},
       t4la4:{cash:2450000,ti:2350000},
       t4lp4:{cash:2550000,ti:2450000},
-      t7a:{cash:2450000,ti:2350000},
+      t7a:{cash:2500000,ti:2400000},
       t7p:{cash:2600000,ti:2500000},
       t7a4:{cash:2700000,ti:2600000},
       t7p4:{cash:2900000,ti:2800000},
@@ -7634,7 +7634,8 @@ async function pingTelegram(body){
         return `<article class="term-card term-group"><b>${escape(model)}</b>${body}</article>`;
       }).join("");
     }
-    const SPEC_TODAY_CH = { /* 16.12.2026: T7 спец и «Без границ» подорожали; w = было (нал, ТИ, тыс.) */
+    const SPEC_TODAY_CH = { /* 16.12.2026: T7 спец и «Без границ» подорожали; 20.12.2026: спец T7 Актив 2WD 2 500 / 2 400 (было 2 450 / 2 350); w = было (нал, ТИ, тыс.) */
+      "t7|актив 2wd":{a:"up",b:"up",w:[2450,2350]},
       "t7|прайм 2wd":{a:"up",b:"up",w:[2550,2450]},
       "t7|актив 4wd":{a:"up",b:"up",w:[2600,2500]},
       "t7|прайм 4wd":{a:"up",b:"up",w:[2800,2700]}
