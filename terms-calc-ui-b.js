@@ -421,9 +421,9 @@ select.km-term:hover{border-color:#b7a894}
 select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(200,30,43,.16)}
 </style>`+banner("Калькулятор","КМ и платёж · база "+TERMS_DATE,"TENET")+`
         <p class="lead">${pShow?"Три расчёта рядом: директ, флит с субсидией бренда и спеццена PANGO.":"Сначала комплектация. Кредит и СЖ открываются галочкой «Кредит»."}</p>
-        <div class="km-stage${pShow?" km-4":useLoan&&showSplit?" km-3":""}">
+        <div class="km-stage${mtPlain?"":pShow?" km-4":useLoan&&showSplit?" km-3":""}"><!--t4lmt-credit-side-->
         <div class="km-chips">${kmChipGroups(m.id)}</div>
-        <div class="km-layout${pShow?" km-4":useLoan&&showSplit?" km-3":""}">
+        <div class="km-layout${mtPlain?"":pShow?" km-4":useLoan&&showSplit?" km-3":""}">
           <div class="card km-disc">
             <p class="eyebrow">Калькулятор КМ · ${escape(m.name)}</p>
             ${ropUser?`<label class="check-row"><input id="kmRop" type="checkbox" ${ropOn?"checked":""} onchange="kmRopFlag=this.checked;try{localStorage.setItem('tenet-km-rop',this.checked?'1':'0')}catch(e){};view='calc';if(typeof render==='function')render();" /> <span>РОП</span></label>`:""}
@@ -449,7 +449,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
               ?`<label class="field" style="max-width:none"><span>Каско расширенное, ₽${noKM&&!mtPlain?" · минимум "+rub(cascoMin):""}</span><input id="kmPack" inputmode="numeric" value="${pack}" /></label>`
               :`<label class="field" style="max-width:none"><span>КАСКО, ₽${noKM&&!mtPlain?" · минимум "+rub(cascoMin):""}</span><input id="kmCasco" inputmode="numeric" value="${casco}" /></label>`}
             ${!noKM&&prio?`<div class="note-box">Приоритетный VIN ${escape(kmVin)}. ${lo===hi?"Фикс "+lo:("Коридор "+lo+" … "+hi)} тыс.</div>`:""}
-            ${useLoan&&!showSplit&&!pShow?`<p class="eyebrow" style="margin-top:12px">Первый взнос</p>
+            ${useLoan&&(mtPlain||(!showSplit&&!pShow))?`<p class="eyebrow" style="margin-top:12px">Первый взнос</p>
               <div class="down-mode">
                 <button type="button" class="chip ${downMode==="sum"?"on":""}" data-down-mode="sum">Сумма, ₽</button>
                 <button type="button" class="chip ${downMode!=="sum"?"on":""}" data-down-mode="pct">Проценты</button>
@@ -462,7 +462,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
               <label class="field" style="max-width:none"><span>Срок, мес.</span><select id="cMonths" class="km-term">${kmTermOptions(months)}</select></label>`:""}
             <button type="button" class="btn ivory" id="kmToOffer" style="margin-top:16px;width:100%">Сформировать КП</button>
           </div>
-          ${(useLoan&&showSplit)||pShow?`<div class="km-credit"><div class="card km-pv">
+          ${!mtPlain&&((useLoan&&showSplit)||pShow)?`<div class="km-credit"><div class="card km-pv">
           <p class="eyebrow">Первый взнос</p>
           <div class="km-pv-row">
             <div class="down-mode">
@@ -534,14 +534,14 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
           </div>`}
         </div>
         </div>
-        <div class="${(useLoan&&showSplit)||pShow?"km-bottom":""}">
+        <div class="${!mtPlain&&((useLoan&&showSplit)||pShow)?"km-bottom":""}">
           ${mtPlain||(selected&&selected.invoice&&_pg)?"":`<div class="card dc-result ${ok?"ok":"bad"}"><!--spec-no-km-->
             ${noKM?"":`<p class="eyebrow">КМ без НДС${selected&&selected.invoice&&_pg?" · спеццена":""}</p>
             <div class="calc-out">${rub(Math.round((selected&&selected.invoice&&_pg?pKm:km)/1000)*1000)} ₽</div>
             <p class="calc-note">${(m.id==="l6e"||m.id==="l6u"||m.id==="l6u4")&&typeof kmFixPair==="function"?("КМ "+kmFixPair(kmVin, prio, m)+" · "):""}${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · сейчас ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} тыс. · ${(selected&&selected.invoice&&_pg?pOk:ok)?(lo===hi?"на фиксе":"в коридоре"):"вне коридора"}</p>`}
             <div class="note-box">${selected&&selected.invoice&&_pg?`Спеццена <b>${rub(pFix)} ₽</b> · скидка от РРЦ ${rub(pDiscount)}<br/>Маржа 1С ${rub(Math.round(pMargin))} · бонус ${rub(Math.round(pBonus))} · доход на железе ${rub(Math.round(pIron))}<br/>Каско 80 000 + GAP/ДМС ${rub(pCard)} внутри PANGO${useTi?" · возмещение трейд-ин "+rub(pTiBack):""}`:`Цена авто <b>${rub(Math.round(carPrice))} ₽</b> · клиенту с Д/О <b>${rub(Math.round(client))} ₽</b><br/>Скидка ${rub(Math.round(discount))} · маржа 1С ${rub(Math.round(margin))}<br/>Бонус ${rub(Math.round(bonus))} (${Math.round(m.bonus*100)}%) · доход на железе ${rub(Math.round(iron))}<br/>НДС ${m.vat===1.22?"22%":"20%"}${mtPlain?"":` · сбор ${Math.round(m.fee*100)}% от цены авто`}${prio?" · приоритет":""}`}</div>
           </div>`}
-          ${(useLoan&&showSplit)||pShow?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}
+          ${!mtPlain&&((useLoan&&showSplit)||pShow)?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}
         </div>`;
     }
     function calcVinBar(){
