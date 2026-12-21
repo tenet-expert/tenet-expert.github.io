@@ -1185,13 +1185,13 @@ def ensure_local(text):
             text = patch_km_fix.pin_t4l_direct_fee_spec(text)
     except Exception as e:
         print("terms sync: t4l direct fee/spec pin skipped:", e)
-    # 21.12.2026: T4 MT, сбор 6%. После month_start (fee 0.01) и после пина T4L.
+    # 21.12.2026: T4L МТ, сбор 6%. После month_start (fee 0.01) и после пина T4L.
     try:
         import patch_km_fix
-        if hasattr(patch_km_fix, "pin_t4_mt"):
-            text = patch_km_fix.pin_t4_mt(text)
+        if hasattr(patch_km_fix, "pin_t4l_mt"):
+            text = patch_km_fix.pin_t4l_mt(text)
     except Exception as e:
-        print("terms sync: t4 mt pin skipped:", e)
+        print("terms sync: t4l mt pin skipped:", e)
     return text
 
 
