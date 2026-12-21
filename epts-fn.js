@@ -10,7 +10,7 @@
     const EPTS_TO_WORK="Ekaterina.Bulatetskaya@tenet.ru";
     const EPTS_TO_WEEKEND="team.elpts@chery.ru";
     const EPTS_PLUS_TO="Anastasiia.Klimanova@agr.auto";
-    const EPTS_PLUS_CC=["Alexey.Dmitriev@tenet.ru","Ejukavina@vip-avto.ru","credit@vip-avto.ru","aleontiev@chery-vipauto.ru"];
+    const EPTS_PLUS_CC=["Alexey.Dmitriev@tenet.ru","Ejukavina@vip-avto.ru","credit@vip-avto.ru","aleontiev@chery-vipauto.ru","Tshatun@vipavto-tenetplus.ru","Nikita.Ivon@tenet.ru"];
     const EPTS_PREFIX=[
       ["EDELB31","t4l"],["EDEEB31","t4l"],
       ["EDEFB32","t7"],["EDXFB32","t7"],["EDEFD32","t7"],["EDXFD32","t7"],
