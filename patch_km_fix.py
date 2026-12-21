@@ -1461,24 +1461,24 @@ def pin_t4l_direct_fee_spec(text):
     return text
 
 
-T4LMT_ROW = '{id:"t4lmt",brand:"TENET",name:"T4L МТ",stock:"t4l",rrc:2199000,dealer:2049000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50}'
+T4LMT_ROW = '{id:"t4lmt",brand:"TENET",name:"T4L МТ",stock:"t4l",rrc:2199000,dealer:2049000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0,kmMin:0,kmMax:0,prioMin:0,prioMax:0,noKM:true}'
 T4LMT_NUMS = {
     "rrc": 2199000, "dealer": 2049000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0,
-    "bonus": 0, "vat": 1.22, "fee": 0.06, "kmMin": 0, "kmMax": 50, "prioMin": 0, "prioMax": 50,
+    "bonus": 0, "vat": 1.22, "fee": 0, "kmMin": 0, "kmMax": 0, "prioMin": 0, "prioMax": 0,
 }
 
 
 def pin_t4l_mt(text):
-    """21.12.2026: T4L МТ в калькуляторе. РРЦ 2 199 000, инвойс 2 049 000, бонус 0, сбор 6%, КМ 0/50.
-    pin_km_month_start ставит всем TENET сбор 1%, поэтому 6% возвращаем после него.
-    Строку держим и если синк канона её ещё не привёз. Складская «1.5T MT Line» идёт в t4lmt, не в t4la."""
+    """21.12.2026: T4L МТ в калькуляторе. РРЦ 2 199 000, инвойс 2 049 000, бонус 0.
+    Сбора и КМ нет: pin_km_month_start иначе ставит TENET сбор 1% и КМ 0/50 и снимает noKM.
+    Строку держим первой в T4L и если синк канона её ещё не привёз. Флит T9 на МТ не подставляем."""
     sp = _span(text, "KM_MODELS")
     if sp:
         block = text[sp[0]:sp[1]]
         block = re.sub(r'\n\s*\{id:"t4mt"[^}]*\},?', "", block)
         m = re.search(r'\{id:"t4lmt"[^}]*\}', block)
         if not m:
-            loc = re.search(r'\{id:"t4lp"[^}]*\}', block)
+            loc = re.search(r'\{id:"t4p"[^}]*\}', block)
             if loc:
                 block = block[:loc.end()] + ",\n      " + T4LMT_ROW + block[loc.end():]
             else:
@@ -1498,6 +1498,8 @@ def pin_t4l_mt(text):
                     row = row[:-1] + ",%s:%s}" % (k, v)
             if 'name:"T4L MT"' in row:
                 row = row.replace('name:"T4L MT"', 'name:"T4L МТ"', 1)
+            if "noKM:true" not in row:
+                row = row[:-1] + ",noKM:true}"
             if 'stock:"t4l"' not in row:
                 if "stock:" in row:
                     row = re.sub(r'stock:"[^"]*"', 'stock:"t4l"', row, count=1)
@@ -1505,6 +1507,13 @@ def pin_t4l_mt(text):
                     row = row[:-1] + ',stock:"t4l"}'
             if row != m.group(0):
                 block = block[:m.start()] + row + block[m.end():]
+        mt = re.search(r'\n\s*\{id:"t4lmt"[^}]*\},?', block)
+        la = re.search(r'\n\s*\{id:"t4la"', block)
+        if mt and la and mt.start() > la.start():
+            row_mt = mt.group(0).strip().rstrip(",")
+            block = block[:mt.start()] + block[mt.end():]
+            la = re.search(r'\n\s*\{id:"t4la"', block)
+            block = block[:la.start()] + "\n      " + row_mt + "," + block[la.start():]
         # после снятия t4mt у последней строки KM_MODELS не должно остаться висячей запятой
         lines = block.split("\n")
         for k in range(len(lines) - 1, -1, -1):
@@ -1555,6 +1564,25 @@ def pin_t4l_mt(text):
     if old_rrc in text and rrc_at >= 0 and 'id="t4lmt"' not in text[rrc_at:rrc_at+1800]:
         text = text.replace(old_rrc, new_rrc, 1)
         print("km-fix: pin stockRrc T4L MT")
+    old_fleet = 'function fleetOf(id){\n      return FLEET_BFS[id] || FLEET_BFS.t9u;\n    }'
+    new_fleet = 'function fleetOf(id){\n      if(id==="t4lmt") return null;/*t4lmt-no-fleet: флита для МТ нет, T9 не подставляем*/\n      return FLEET_BFS[id] || FLEET_BFS.t9u;\n    }'
+    if old_fleet in text:
+        text = text.replace(old_fleet, new_fleet)
+        print("km-fix: pin fleetOf T4L MT")
+    if "mtPlain||(selected&&selected.invoice" not in text and '${selected&&selected.invoice&&_pg?"":`<div class="card dc-result' in text:
+        text = text.replace(
+            '${selected&&selected.invoice&&_pg?"":`<div class="card dc-result',
+            '${mtPlain||(selected&&selected.invoice&&_pg)?"":`<div class="card dc-result',
+            1,
+        )
+        print("km-fix: pin hide KM card T4L MT")
+    if 'function calcFleet(m){\n      if(m && m.id==="t4lmt")' not in text and "function calcFleet(m){\n      const f=fleetOf(m.id);" in text:
+        text = text.replace(
+            "function calcFleet(m){\n      const f=fleetOf(m.id);",
+            "function calcFleet(m){\n      if(m && m.id===\"t4lmt\") return calcKm();/*t4lmt-no-fleet*/\n      const f=fleetOf(m.id);",
+            1,
+        )
+        print("km-fix: pin calcFleet T4L MT")
     return text
 
 
