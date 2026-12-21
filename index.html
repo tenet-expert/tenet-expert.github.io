@@ -1838,9 +1838,11 @@ body:has(.sched-page) .wrap{max-width:1180px;}
 .model-row .card[data-model="w2t4l"]::before,.models .card[data-model="w2t4l"]::before{background-image:url("cars/t4l.jpg");}
 .model-row .card[data-model="w2t7"]::before,.models .card[data-model="w2t7"]::before{background-image:url("cars/t7.jpg");}
 .model-row .card[data-model="w2t8"]::before,.models .card[data-model="w2t8"]::before{background-image:url("cars/t8.jpg");}
-.model-row .card[data-model="w2tt9"]::before,.models .card[data-model="w2tt9"]::before{background-image:url("cars/t9.jpg");}
-.model-row .card[data-model="w2ta8"]::before,.models .card[data-model="w2ta8"]::before{background-image:url("cars/a8.jpg");}
-.model-row .card[data-model="w2safe"]::before,.model-row .card[data-model="w2tech"]::before,.model-row .card[data-model="w2dvs"]::before{background:linear-gradient(145deg,#f4efe6,#e4d3b0);}
+.model-row .card[data-model="w2tt9"]::before,.models .card[data-model="w2tt9"]::before{background-image:url("cars/tenet_t9.jpg");background-position:center center;}
+.model-row .card[data-model="w2ta8"]::before,.models .card[data-model="w2ta8"]::before{background-image:url("cars/tenet_a8.jpg");background-position:center center;}
+.model-row .card[data-model="w2safe"]::before,.models .card[data-model="w2safe"]::before{background-image:url("cars/block_safety.jpg");background-position:center center;}
+.model-row .card[data-model="w2tech"]::before,.models .card[data-model="w2tech"]::before{background-image:url("cars/block_tech.jpg");background-position:center center;}
+.model-row .card[data-model="w2dvs"]::before,.models .card[data-model="w2dvs"]::before{background-image:url("cars/block_dvs_kpp.jpg");background-position:center center;}
 
 </style>
 <link rel="stylesheet" href="/design/design.css?v=04dcb5f11e"><!--DESIGN-CSS-->
@@ -12618,7 +12620,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
     function home(){
       if(!state.surname) return login();
       const m=MODELS[model]||MODELS.t4l;
-      return banner(m.name, "Прайс-ориентир "+PRICE.date, m.brand)+`
+      return banner(m.name, Number(state.attestWave||2)===1 ? "Прайс-ориентир "+PRICE.date : "Прайс-ориентир 01.12.2026", m.brand)+`
         <p class="lead">Вы вошли как <b>${escape(state.display)}</b>. ${homeLeadText()}</p>
         <button class="btn ghost" id="logout">Сменить фамилию</button>
         <div class="wave-tabs"><button class="chip ${Number(state.attestWave||2)===1?"on":""}" data-wave="1" type="button">Волна #1</button><button class="chip ${Number(state.attestWave||2)!==1?"on":""}" data-wave="2" type="button">Волна #2</button></div>

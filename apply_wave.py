@@ -13,10 +13,27 @@ CSS = """
 .model-row .card[data-model="w2t4l"]::before,.models .card[data-model="w2t4l"]::before{background-image:url("cars/t4l.jpg");}
 .model-row .card[data-model="w2t7"]::before,.models .card[data-model="w2t7"]::before{background-image:url("cars/t7.jpg");}
 .model-row .card[data-model="w2t8"]::before,.models .card[data-model="w2t8"]::before{background-image:url("cars/t8.jpg");}
-.model-row .card[data-model="w2tt9"]::before,.models .card[data-model="w2tt9"]::before{background-image:url("cars/t9.jpg");}
-.model-row .card[data-model="w2ta8"]::before,.models .card[data-model="w2ta8"]::before{background-image:url("cars/a8.jpg");}
-.model-row .card[data-model="w2safe"]::before,.model-row .card[data-model="w2tech"]::before,.model-row .card[data-model="w2dvs"]::before{background:linear-gradient(145deg,#f4efe6,#e4d3b0);}
+.model-row .card[data-model="w2tt9"]::before,.models .card[data-model="w2tt9"]::before{background-image:url("cars/tenet_t9.jpg");background-position:center center;}
+.model-row .card[data-model="w2ta8"]::before,.models .card[data-model="w2ta8"]::before{background-image:url("cars/tenet_a8.jpg");background-position:center center;}
+.model-row .card[data-model="w2safe"]::before,.models .card[data-model="w2safe"]::before{background-image:url("cars/block_safety.jpg");background-position:center center;}
+.model-row .card[data-model="w2tech"]::before,.models .card[data-model="w2tech"]::before{background-image:url("cars/block_tech.jpg");background-position:center center;}
+.model-row .card[data-model="w2dvs"]::before,.models .card[data-model="w2dvs"]::before{background-image:url("cars/block_dvs_kpp.jpg");background-position:center center;}
 """
+
+OLD_CARD_CSS = (
+    '.model-row .card[data-model="w2tt9"]::before,.models .card[data-model="w2tt9"]::before{background-image:url("cars/t9.jpg");}\n'
+    '.model-row .card[data-model="w2ta8"]::before,.models .card[data-model="w2ta8"]::before{background-image:url("cars/a8.jpg");}\n'
+    '.model-row .card[data-model="w2safe"]::before,.model-row .card[data-model="w2tech"]::before,.model-row .card[data-model="w2dvs"]::before{background:linear-gradient(145deg,#f4efe6,#e4d3b0);}'
+)
+NEW_CARD_CSS = (
+    '.model-row .card[data-model="w2tt9"]::before,.models .card[data-model="w2tt9"]::before{background-image:url("cars/tenet_t9.jpg");background-position:center center;}\n'
+    '.model-row .card[data-model="w2ta8"]::before,.models .card[data-model="w2ta8"]::before{background-image:url("cars/tenet_a8.jpg");background-position:center center;}\n'
+    '.model-row .card[data-model="w2safe"]::before,.models .card[data-model="w2safe"]::before{background-image:url("cars/block_safety.jpg");background-position:center center;}\n'
+    '.model-row .card[data-model="w2tech"]::before,.models .card[data-model="w2tech"]::before{background-image:url("cars/block_tech.jpg");background-position:center center;}\n'
+    '.model-row .card[data-model="w2dvs"]::before,.models .card[data-model="w2dvs"]::before{background-image:url("cars/block_dvs_kpp.jpg");background-position:center center;}'
+)
+BANNER_OLD = 'return banner(m.name, "Прайс-ориентир "+PRICE.date, m.brand)+`'
+BANNER_NEW = 'return banner(m.name, Number(state.attestWave||2)===1 ? "Прайс-ориентир "+PRICE.date : "Прайс-ориентир 01.12.2026", m.brand)+`'
 
 PAIR_77 = 'return {key, name:(a&&a.name)||(b&&b.name)||name, was:(key==="лавров"&&modelId==="t4l")?77:(a?a.percent:null), now:(key==="лавров"&&modelId==="t4l")?(b?b.percent:(a&&Number(a.percent)!==77?a.percent:null)):(b?b.percent:null)};'
 PAIR_PLAIN = 'return {key, name:(a&&a.name)||(b&&b.name)||name, was:a?a.percent:null, now:b?b.percent:null};'
@@ -132,6 +149,10 @@ def patch(text: str) -> str:
             text = text.replace(PAIR_77, PAIR_PLAIN)
         if 'data-model="w2t4l"' not in text and "</style>" in text:
             text = text.replace("</style>", CSS + "\n</style>", 1)
+        if OLD_CARD_CSS in text:
+            text = text.replace(OLD_CARD_CSS, NEW_CARD_CSS, 1)
+        if BANNER_OLD in text:
+            text = text.replace(BANNER_OLD, BANNER_NEW, 1)
         return text
     if 'src="wave2-banks.js' not in text:
         text = text.replace(
@@ -207,6 +228,10 @@ def patch(text: str) -> str:
         text = text.replace(handler, wave_handler, 1)
     if PAIR_77 in text:
         text = text.replace(PAIR_77, PAIR_PLAIN)
+    if OLD_CARD_CSS in text:
+        text = text.replace(OLD_CARD_CSS, NEW_CARD_CSS, 1)
+    if BANNER_OLD in text:
+        text = text.replace(BANNER_OLD, BANNER_NEW, 1)
     return text
 
 

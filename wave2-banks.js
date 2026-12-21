@@ -535,11 +535,11 @@
     w2t4l: {id:"w2t4l", brand:"TENET", name:"T4L", rivals:"Jolion, X50+, CS35PLUS, J6, M6, C5", examN:0, img:"cars/t4l.jpg", wave:2},
     w2t7:  {id:"w2t7", brand:"TENET", name:"T7", rivals:"Cityray, Jolion, H3, Dashing, X70", examN:0, img:"cars/t7.jpg", wave:2},
     w2t8:  {id:"w2t8", brand:"TENET", name:"T8", rivals:"Atlas, F7, H7, X70 Plus, CS75 PRO", examN:0, img:"cars/t8.jpg", wave:2},
-    w2tt9: {id:"w2tt9", brand:"TENET", name:"T9", rivals:"Monjaro, JETOUR T1, VOLGA K50", examN:0, img:"cars/t9.jpg", wave:2},
-    w2ta8: {id:"w2ta8", brand:"TENET", name:"A8", rivals:"Preface", examN:0, img:"cars/a8.jpg", wave:2},
-    w2safe:{id:"w2safe", brand:"Блок", name:"Безопасность", rivals:"ABS, ESC, ассистенты", examN:0, img:"cars/t4l.jpg", wave:2},
-    w2tech:{id:"w2tech", brand:"Блок", name:"Технологии", rivals:"Кузов, подвеска, рулевое", examN:0, img:"cars/t7.jpg", wave:2},
-    w2dvs: {id:"w2dvs", brand:"Блок", name:"ДВС и КПП", rivals:"Двигатель и коробки", examN:0, img:"cars/t8.jpg", wave:2}
+    w2tt9: {id:"w2tt9", brand:"TENET", name:"T9", rivals:"Monjaro, JETOUR T1, VOLGA K50", examN:0, img:"cars/tenet_t9.jpg", wave:2},
+    w2ta8: {id:"w2ta8", brand:"TENET", name:"A8", rivals:"Preface", examN:0, img:"cars/tenet_a8.jpg", wave:2},
+    w2safe:{id:"w2safe", brand:"Блок", name:"Безопасность", rivals:"ABS, ESC, ассистенты", examN:0, img:"cars/block_safety.jpg", wave:2},
+    w2tech:{id:"w2tech", brand:"Блок", name:"Технологии", rivals:"Кузов, подвеска, рулевое", examN:0, img:"cars/block_tech.jpg", wave:2},
+    w2dvs: {id:"w2dvs", brand:"Блок", name:"ДВС и КПП", rivals:"Двигатель и коробки", examN:0, img:"cars/block_dvs_kpp.jpg", wave:2}
   };
   Object.keys(window.WAVE2_BANKS).forEach(function(id){
     if(window.WAVE2_MODELS[id]) window.WAVE2_MODELS[id].examN = window.WAVE2_BANKS[id].length;
