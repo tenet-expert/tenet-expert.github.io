@@ -1461,8 +1461,68 @@ def pin_t4l_direct_fee_spec(text):
     return text
 
 
+T4MT_ROW = '{id:"t4mt",brand:"TENET",name:"T4 MT",stock:"t4",rrc:2199000,dealer:2049000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50}'
+T4MT_NUMS = {
+    "rrc": 2199000, "dealer": 2049000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0,
+    "bonus": 0, "vat": 1.22, "fee": 0.06, "kmMin": 0, "kmMax": 50, "prioMin": 0, "prioMax": 50,
+}
+
+
+def pin_t4_mt(text):
+    """21.12.2026: T4 MT в калькуляторе. РРЦ 2 199 000, инвойс 2 049 000, бонус 0, сбор 6%, КМ 0/50.
+    pin_km_month_start ставит всем TENET сбор 1%, поэтому 6% возвращаем после него.
+    Строку держим и если синк канона её ещё не привёз."""
+    sp = _span(text, "KM_MODELS")
+    if sp:
+        block = text[sp[0]:sp[1]]
+        m = re.search(r'\{id:"t4mt"[^}]*\}', block)
+        if not m:
+            loc = re.search(r'\{id:"t4lp4"[^}]*\}', block) or re.search(r'\{id:"t4p"[^}]*\}', block)
+            if loc:
+                block = block[:loc.end()] + ",\n      " + T4MT_ROW + block[loc.end():]
+            else:
+                close = block.rfind("]")
+                if close >= 0:
+                    prefix = block[:close].rstrip()
+                    if not prefix.endswith(","):
+                        prefix += ","
+                    block = prefix + "\n      " + T4MT_ROW + "\n    ];"
+            m = re.search(r'\{id:"t4mt"[^}]*\}', block)
+        if m:
+            row = m.group(0)
+            for k, v in T4MT_NUMS.items():
+                if re.search(r"\b" + k + r":-?\d+(?:\.\d+)?", row):
+                    row = re.sub(r"\b" + k + r":-?\d+(?:\.\d+)?", "%s:%s" % (k, v), row, count=1)
+                else:
+                    row = row[:-1] + ",%s:%s}" % (k, v)
+            if 'stock:"t4"' not in row:
+                if "stock:" in row:
+                    row = re.sub(r'stock:"[^"]*"', 'stock:"t4"', row, count=1)
+                else:
+                    row = row[:-1] + ',stock:"t4"}'
+            if row != m.group(0):
+                block = block[:m.start()] + row + block[m.end():]
+        if block != text[sp[0]:sp[1]]:
+            text = text[:sp[0]] + block + text[sp[1]:]
+            print("km-fix: pin T4 MT t4mt")
+    text2 = text.replace('if(id==="t4p") return "T4";', 'if(id==="t4p"||id==="t4mt") return "T4";')
+    if text2 != text:
+        print("km-fix: pin kmLineOf T4 MT")
+        text = text2
+    fit = '      if(id==="t4mt") return t.includes("mt") || t.includes("мт");\n      if(id==="t4p") return !(t.includes("mt") || t.includes("мт"));\n'
+    if 'if(id==="t4mt")' not in text and 'if(id==="t4la") return t.includes("актив")' in text:
+        text = text.replace('      if(id==="t4la") return t.includes("актив")', fit + '      if(id==="t4la") return t.includes("актив")', 1)
+        print("km-fix: pin kmTrimFit T4 MT")
+    old_id = 'if(car.model==="t4") return "t4p";'
+    new_id = 'if(car.model==="t4") return (t.includes("mt")||t.includes("мт"))?"t4mt":"t4p";'
+    if old_id in text:
+        text = text.replace(old_id, new_id)
+        print("km-fix: pin kmIdFromCar T4 MT")
+    return text
+
+
 def apply(text):
-    return pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))))))))
+    return pin_t4_mt(pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text)))))))))))))))))
 
 
 def main():
