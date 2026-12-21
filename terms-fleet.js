@@ -163,6 +163,7 @@
       return v==="EDXGD34B2TE109064" || v==="EDXGB32B0TE110108";
     }
     function fleetOf(id){
+      if(id==="t4lmt") return null;/*t4lmt-no-fleet: флита для МТ нет, T9 не подставляем*/
       return FLEET_BFS[id] || FLEET_BFS.t9u;
     }
     function fleetPayRows(list, payKey, overKey, months){
