@@ -278,7 +278,8 @@
       });
       const inn=cars.filter(c=>c.status==="in");
       const way=cars.filter(c=>c.status==="way");
-      const recs=kmPrioRecRows(m, carPrice!=null?carPrice:m.rrc, downPct!=null?downPct:20, months!=null?months:60, extras||0, deal);
+      const hideRec=!!(m&&m.id==="t4lmt");/*t4lmt-no-rec: у механики нет блока «Рекомендуем»*/
+      const recs=hideRec?[]:kmPrioRecRows(m, carPrice!=null?carPrice:m.rrc, downPct!=null?downPct:20, months!=null?months:60, extras||0, deal);
       const hereVins=new Set(cars.map(c=>c.vin));
       const recVins=new Set(recs.map(r=>r.c.vin));
       const recOther=recs.filter(r=>!hereVins.has(r.c.vin));

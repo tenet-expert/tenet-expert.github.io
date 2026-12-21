@@ -1584,6 +1584,59 @@ def pin_t4l_mt(text):
         )
         print("km-fix: pin calcFleet T4L MT")
     text = pin_t4l_mt_calc(text)
+    text = pin_t4l_mt_side(text)
+    return text
+
+
+def pin_t4l_mt_side(text):
+    """У T4L МТ нет «Рекомендуем»: на его месте остаётся кредитный блок, склад комплектации ниже.
+    Сборка подменяет kmSideList из terms-calc-ui-a.js и calcKm из terms-calc-ui-b.js."""
+    old_recs = '      const recs=kmPrioRecRows(m, carPrice!=null?carPrice:m.rrc, downPct!=null?downPct:20, months!=null?months:60, extras||0, deal);'
+    new_recs = (
+        '      const hideRec=!!(m&&m.id==="t4lmt");/*t4lmt-no-rec: у механики нет блока «Рекомендуем»*/\n'
+        '      const recs=hideRec?[]:kmPrioRecRows(m, carPrice!=null?carPrice:m.rrc, downPct!=null?downPct:20, months!=null?months:60, extras||0, deal);'
+    )
+    if "t4lmt-no-rec" not in text and old_recs in text:
+        text = text.replace(old_recs, new_recs, 1)
+        print("km-fix: pin T4L MT hide recommend")
+    start = text.find("    function calcKm(){")
+    end = text.find("\n    function calc(", start)
+    if start < 0 or end < 0:
+        return text
+    fn = text[start:end]
+    orig = fn
+    repls = (
+        (
+            '<div class="km-stage${pShow?" km-4":useLoan&&showSplit?" km-3":""}">',
+            '<div class="km-stage${mtPlain?"":pShow?" km-4":useLoan&&showSplit?" km-3":""}"><!--t4lmt-credit-side-->',
+        ),
+        (
+            '<div class="km-layout${pShow?" km-4":useLoan&&showSplit?" km-3":""}">',
+            '<div class="km-layout${mtPlain?"":pShow?" km-4":useLoan&&showSplit?" km-3":""}">',
+        ),
+        (
+            '${useLoan&&!showSplit&&!pShow?`<p class="eyebrow" style="margin-top:12px">Первый взнос</p>',
+            '${useLoan&&(mtPlain||(!showSplit&&!pShow))?`<p class="eyebrow" style="margin-top:12px">Первый взнос</p>',
+        ),
+        (
+            '${(useLoan&&showSplit)||pShow?`<div class="km-credit"><div class="card km-pv">',
+            '${!mtPlain&&((useLoan&&showSplit)||pShow)?`<div class="km-credit"><div class="card km-pv">',
+        ),
+        (
+            '<div class="${(useLoan&&showSplit)||pShow?"km-bottom":""}">',
+            '<div class="${!mtPlain&&((useLoan&&showSplit)||pShow)?"km-bottom":""}">',
+        ),
+        (
+            '${(useLoan&&showSplit)||pShow?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}',
+            '${!mtPlain&&((useLoan&&showSplit)||pShow)?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}',
+        ),
+    )
+    for old, new in repls:
+        if old in fn and new not in fn:
+            fn = fn.replace(old, new, 1)
+    if fn != orig:
+        print("km-fix: pin T4L MT credit beside calculator")
+        text = text[:start] + fn + text[end:]
     return text
 
 
