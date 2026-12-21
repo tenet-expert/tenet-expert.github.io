@@ -1829,6 +1829,21 @@ body:has(.sched-page) .wrap{max-width:1180px;}
   .terms-col>.terms-top{grid-template-columns:1fr 1fr}
 }
 
+
+/* wave-attest-v1 */
+.wave-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px;}
+.wave-tabs .chip{cursor:pointer;}
+.rate-board.wave2-board{grid-template-columns:repeat(3,minmax(0,1fr));}
+.rate-board .rate-person b{font-size:12px;}
+.model-row .card[data-model="w2t4l"]::before,.models .card[data-model="w2t4l"]::before{background-image:url("cars/t4l.jpg");}
+.model-row .card[data-model="w2t7"]::before,.models .card[data-model="w2t7"]::before{background-image:url("cars/t7.jpg");}
+.model-row .card[data-model="w2t8"]::before,.models .card[data-model="w2t8"]::before{background-image:url("cars/t8.jpg");}
+.model-row .card[data-model="w2tt9"]::before,.models .card[data-model="w2tt9"]::before{background-image:url("cars/tenet_t9.jpg");background-position:center center;}
+.model-row .card[data-model="w2ta8"]::before,.models .card[data-model="w2ta8"]::before{background-image:url("cars/tenet_a8.jpg");background-position:center center;}
+.model-row .card[data-model="w2safe"]::before,.models .card[data-model="w2safe"]::before{background-image:url("cars/block_safety.jpg");background-position:center center;}
+.model-row .card[data-model="w2tech"]::before,.models .card[data-model="w2tech"]::before{background-image:url("cars/block_tech.jpg");background-position:center center;}
+.model-row .card[data-model="w2dvs"]::before,.models .card[data-model="w2dvs"]::before{background-image:url("cars/block_dvs_kpp.jpg");background-position:center center;}
+
 </style>
 <link rel="stylesheet" href="/design/design.css?v=04dcb5f11e"><!--DESIGN-CSS-->
 </head>
@@ -4456,6 +4471,8 @@ if(!window.__schedListen){
   });
 }
 </script>
+  <script src="wave1-results.js?v=1"></script>
+  <script src="wave2-banks.js?v=1"></script>
   <script src="duty-to.js?v=2"></script>
   <script>
     const PRICE = { date: "08.10.2026", active: 2344000, prime: 2494000, delta: 150000 };
@@ -4791,6 +4808,7 @@ if(!window.__schedListen){
       a8:  {id:"a8", brand:"CHERY", name:"Arrizo 8", rivals:"Preface, UNI-V", examN:31, img:"cars/a8.jpg"},
       plus:{id:"plus", brand:"TENET PLUS", name:"L4 / L6", rivals:"T4L, T7", examN:27, img:"cars/t4l.jpg"}
     };
+    if(window.WAVE2_MODELS){ Object.keys(WAVE2_MODELS).forEach(id=>{ MODELS[id]=WAVE2_MODELS[id]; }); }
     const PRICE_ROWS = [
       {model:"t4l", brand:"TENET", name:"T4L Актив 2WD", motor:"1.5 147 DCT6", price:2344000},
       {model:"t4l", brand:"TENET", name:"T4L Прайм 2WD", motor:"1.5 147 DCT6", price:2494000},
@@ -4828,6 +4846,7 @@ if(!window.__schedListen){
     const QBY = {t4l:null, t7:T7_Q, t8:T8_Q, t9:T9_Q, a8:A8_Q, plus:PLUS_Q};
 
     QBY.t4l = T4L_Q;
+    if(window.WAVE2_BANKS){ Object.keys(WAVE2_BANKS).forEach(id=>{ QBY[id]=WAVE2_BANKS[id]; }); }
     const KEY = "tenet-academy-v3";
     const state = load();
     state.seenStudy = state.seenStudy || {};
@@ -4835,7 +4854,10 @@ if(!window.__schedListen){
     state.runs = state.runs || {};
     let view = (state.surname && state.authed) ? (state.section || "hub") : "login";
     let rateModel = state.model || "t4l";
-    let model = state.model || "t4l";
+    let model = state.model || "w2t4l";
+    state.attestWave = Number(state.attestWave||2)===1 ? 1 : 2;
+    if(state.attestWave===2 && String(model).indexOf("w2")!==0) model="w2t4l";
+    if(state.attestWave===1 && String(model).indexOf("w2")===0) model="t4l";
     let paper = [], idx = 0, selected = [], locked = false, done = false, closing = false, savingCloud = false, cloudVerified = false;
     let correct = 0, missed = [], byCat = {}, answers = [];
     let elapsed = 0, left = QSEC, mode = "exam", examSession = 1, tick = null, studyTab = "tech", pinErr = "";
@@ -4939,7 +4961,7 @@ if(!window.__schedListen){
       const pad=b64+"====".slice((b64.length%4)||4);
       return JSON.parse(decodeURIComponent(escape(atob(pad))));
     }
-    function bank(){ return QBY[model] || T4L_Q; }
+    function bank(){ return QBY[model] || (window.WAVE2_BANKS&&WAVE2_BANKS[model]) || T4L_Q; }
     function examN(){ return (MODELS[model]||MODELS.t4l).examN; }
     function lockKey(sn, md, exam){ return norm(sn)+"|"+(md||model)+"|e"+(exam||1); }
     function localExam(n){ return state.locks[lockKey(state.surname, model, n)]; }
@@ -4978,11 +5000,11 @@ if(!window.__schedListen){
       }
       return {surname:sn, display:rem.display||state.display, model:rem.model||model, exam:rem.exam||1, status:"running", paper:[], idx:0, answers:[], qDeadline:0, startedAt:Date.now(), broken:true};
     }
-    function canExam1(){ return Boolean(state.surname) && !hasExam1() && !userRun(); }
+    function canExam1(){ return Boolean(state.surname) && Number(state.attestWave||2)!==1 && !hasExam1() && !userRun(); }
     function canExam2(){ return Boolean(state.surname) && needsRetake() && readyMaterials() && pin2() && !userRun(); }
     function inExam(){ return mode==="exam" && !done && paper.length>0; }
-    function canPractice(){ return hasExam1() && (expertLocked() || pin2() || hasExam2()); }
-    function canStudy(){ return hasExam1(); }
+    function canPractice(){ return Number(state.attestWave||2)===1 || (hasExam1() && (expertLocked() || pin2() || hasExam2())); }
+    function canStudy(){ return Number(state.attestWave||2)===1 || hasExam1(); }
     function withTimeout(promise, ms){
       return Promise.race([promise, new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")), ms))]);
     }
@@ -12598,10 +12620,12 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
     function home(){
       if(!state.surname) return login();
       const m=MODELS[model]||MODELS.t4l;
-      return banner(m.name, "Прайс-ориентир "+PRICE.date, m.brand)+`
+      return banner(m.name, Number(state.attestWave||2)===1 ? "Прайс-ориентир "+PRICE.date : "Прайс-ориентир 01.12.2026", m.brand)+`
         <p class="lead">Вы вошли как <b>${escape(state.display)}</b>. ${homeLeadText()}</p>
         <button class="btn ghost" id="logout">Сменить фамилию</button>
-        <div class="model-row">${Object.values(MODELS).filter(x=>x.id!=="t7l"&&x.id!=="t4"&&x.id!=="tt9").map(x=>`
+        <div class="wave-tabs"><button class="chip ${Number(state.attestWave||2)===1?"on":""}" data-wave="1" type="button">Волна #1</button><button class="chip ${Number(state.attestWave||2)!==1?"on":""}" data-wave="2" type="button">Волна #2</button></div>
+        <p class="lead">${Number(state.attestWave||2)===1?"Первая волна: старые банки можно посмотреть в справочнике и тренировке. Новые сдачи идут во вторую волну.":"Новая волна: модели T4L, T7, T8, T9, A8 и блоки Безопасность, Технологии, ДВС и КПП."}</p>
+        <div class="model-row">${Object.values(MODELS).filter(x=>Number(state.attestWave||2)===1 ? (window.WAVE1_VIEW_IDS||[]).indexOf(x.id)>=0 && x.id!=="plus" : (window.WAVE2_MODEL_IDS||[]).indexOf(x.id)>=0).map(x=>`
           <button class="card model-card ${x.id===model?"is-on":""}" data-model="${x.id}" type="button">
             <div class="txt">
               <div class="eyebrow">${x.brand}</div>
@@ -12841,7 +12865,8 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
       return `<p class="eyebrow">${m.brand} · справочник</p>
         <h2 class="study-title">${m.name}</h2>
         <p class="study-sub">${m.rivals}</p>
-        <div class="study-pick">${Object.values(MODELS).filter(x=>x.id!=="t7l"&&x.id!=="t4"&&x.id!=="tt9").filter(x=>x.id!=="t7l").map(x=>`<button class="chip ${x.id===model?"on":""}" data-model="${x.id}">${x.name}</button>`).join("")}</div>
+        <div class="wave-tabs"><button class="chip ${Number(state.attestWave||2)===1?"on":""}" data-wave="1" type="button">Волна #1</button><button class="chip ${Number(state.attestWave||2)!==1?"on":""}" data-wave="2" type="button">Волна #2</button></div>
+        <div class="study-pick">${Object.values(MODELS).filter(x=>Number(state.attestWave||2)===1 ? (window.WAVE1_VIEW_IDS||[]).indexOf(x.id)>=0 && x.id!=="plus" : (window.WAVE2_MODEL_IDS||[]).indexOf(x.id)>=0).map(x=>`<button class="chip ${x.id===model?"on":""}" data-model="${x.id}">${x.name}</button>`).join("")}</div>
         <div class="tabs">${tabs.map(([id,l])=>`<button class="${studyTab===id?"on":""}" data-tab="${id}">${l}</button>`).join("")}</div>
         ${body}
         <p style="color:var(--muted);font-size:13px;margin-top:10px;line-height:1.45">${needsRetake()?"Просмотр засчитан для допуска к пересдаче.":expertLocked()?"Справочник открыт. Тренировки по желанию.":"Справочник открыт после аттестации."} PDF — вкладка «Материалы», «Открыть» / «Скачать».</p>
@@ -12925,12 +12950,18 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
           :`<button class="btn ivory" id="nextQ">${idx+1>=paper.length?"Результат":"Дальше"}</button>`}</div>`;
     }
 
+
         function rate(){
       if(!state.surname) return login();
-      const local=Object.values(state.locks||{});
-      const all=[...remoteLocks, ...local].filter(r=>r && r.surname);
+      const wave = Number(state.attestWave||2)===1 ? 1 : 2;
+      const frozen = (window.WAVE1_RESULTS||[]).slice();
+      const live = [...remoteLocks, ...Object.values(state.locks||{})].filter(r=>r && r.surname);
+      const all = wave===1 ? frozen : live.filter(r=>String(r.model||"").indexOf("w2")===0);
+      const cols = wave===1
+        ? (window.WAVE1_MODEL_IDS||["t4l","t7","t8","t9","a8"]).map(id=>MODELS[id]).filter(Boolean)
+        : (window.WAVE2_MODEL_IDS||[]).map(id=>MODELS[id]).filter(Boolean);
       function bestMap(examNo, modelId){
-        const rows=all.filter(r=>r && !r.type && r.percent!=null && Number(r.exam||1)===examNo && (r.model||"t4l")===modelId && r.status!=="running");
+        const rows=all.filter(r=>r && !r.type && r.percent!=null && Number(r.exam||1)===examNo && (r.model||"")===modelId && r.status!=="running");
         const map={};
         rows.forEach(r=>{
           const k=staffKey(r.surname||r.display);
@@ -12941,7 +12972,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
       function pair(key, name, modelId){
         const a=bestMap(1, modelId)[key];
         const b=bestMap(2, modelId)[key];
-        return {key, name:(a&&a.name)||(b&&b.name)||name, was:(key==="лавров"&&modelId==="t4l")?77:(a?a.percent:null), now:(key==="лавров"&&modelId==="t4l")?(b?b.percent:(a&&Number(a.percent)!==77?a.percent:null)):(b?b.percent:null)};
+        return {key, name:(a&&a.name)||(b&&b.name)||name, was:a?a.percent:null, now:b?b.percent:null};
       }
       function pctCell(v){
         if(v==null) return `<span class="pct">—</span>`;
@@ -12950,7 +12981,8 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
       }
       function personRow(p, wait){
         const extra=wait && p.was==null && p.now==null ? `<p>ещё не сдавал</p>` : "";
-        if(!wait && ((p.was===100 && p.now==null) || (p.now===100 && p.was==null))){ return `<div class="rate-person is-100"><div><b>${escape(p.name)}</b></div><span class="pct ok span2">100%</span></div>`; } return `<div class="rate-person"><div><b>${escape(p.name)}</b>${extra}</div>${pctCell(p.was)}${pctCell(p.now)}</div>`;
+        if(!wait && ((p.was===100 && p.now==null) || (p.now===100 && p.was==null))){ return `<div class="rate-person is-100"><div><b>${escape(p.name)}</b></div><span class="pct ok span2">100%</span></div>`; }
+        return `<div class="rate-person"><div><b>${escape(p.name)}</b>${extra}</div>${pctCell(p.was)}${pctCell(p.now)}</div>`;
       }
       function modelCol(m){
         const staffRows=STAFF.map((key,i)=>pair(key, STAFF_SHOW[i], m.id));
@@ -12967,7 +12999,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
         }).sort((a,b)=>(b.was||0)-(a.was||0) || a.name.localeCompare(b.name,"ru"));
         const firsts=staffRows.filter(p=>p.was!=null).map(p=>Number(p.was));
         const avg=firsts.length?Math.round(firsts.reduce((s,v)=>s+v,0)/firsts.length):null;
-        const avgCls=avg==null?"":(avg>=(typeof EXPERT==="number"?EXPERT:90)?" ok":avg<(typeof PASS==="number"?PASS:70)?" low":"");
+        const avgCls=avg==null?"":(avg>=EXPERT?" ok":avg<PASS?" low":"");
         const avgRow=avg==null?"":`<div class="rate-avg"><div><b>Средний по отделу</b></div><span class="pct${avgCls}">${avg}%</span><span class="pct">—</span></div>`;
         return `<div class="rate-col">
           <div class="eyebrow">${m.brand}</div>
@@ -12975,12 +13007,11 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
           <div class="rate-head"><span>состав</span><span>было</span><span>стало</span></div>
           ${taken.length?taken.map(p=>personRow(p,false)).join(""):""}
           ${wait.map(p=>personRow(p,true)).join("")}
-          ${!taken.length && !wait.length?`<p class="empty">Пока пусто</p>`:""}
           ${avgRow}${guests.length?`<div class="rate-split">гости</div>${guests.map(p=>personRow(p,false)).join("")}`:""}
         </div>`;
       }
       function avgCol(){
-        const ids=["t4l","t7","t8","t9","a8"];
+        const ids=cols.map(m=>m.id);
         const rows=STAFF.map((key,i)=>{
           const name=STAFF_SHOW[i];
           const vals=ids.map(id=>{ const p=pair(key,name,id); return p.was; }).filter(v=>v!=null).map(Number);
@@ -12992,30 +13023,34 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
         const wait=rows.filter(p=>p.avg==null);
         const row=p=>{
           if(p.avg==null) return `<div class="rate-person"><div><b>${escape(p.name)}</b><p>ещё не сдавал</p></div><span class="pct">-</span></div>`;
-          const cls=p.avg>=(typeof EXPERT==="number"?EXPERT:90)?"ok":p.avg<(typeof PASS==="number"?PASS:70)?"low":"";
-          const hint=p.n<5?`<p>${p.n}/5</p>`:"";
+          const cls=p.avg>=EXPERT?"ok":p.avg<PASS?"low":"";
+          const hint=p.n<ids.length?`<p>${p.n}/${ids.length}</p>`:"";
           return `<div class="rate-person"><div><b>${escape(p.name)}</b>${hint}</div><span class="pct ${cls}">${p.avg}%</span></div>`;
         };
         const poolN=rows.reduce((s,p)=>s+(p.n||0),0);
-        const poolS=rows.reduce((s,p)=>s+(p.sum!=null?p.sum:((p.avg||0)*(p.n||0))),0);
+        const poolS=rows.reduce((s,p)=>s+(p.sum||0),0);
         const dept=poolN?Math.round(poolS/poolN):null;
-        const deptCls=dept==null?"":(dept>=(typeof EXPERT==="number"?EXPERT:90)?" ok":dept<(typeof PASS==="number"?PASS:70)?" low":"");
+        const deptCls=dept==null?"":(dept>=EXPERT?" ok":dept<PASS?" low":"");
         const deptRow=dept==null?"":`<div class="rate-avg"><div><b>Средний по отделу</b></div><span class="pct${deptCls}">${dept}%</span></div>`;
         return `<div class="rate-col rate-col-avg"><div class="eyebrow">отдел</div><h3>Среднее</h3><div class="rate-head"><span>состав</span><span>ср.</span></div>${taken.map(row).join("")}${wait.map(row).join("")}${deptRow}</div>`;
       }
-      const pinNeeded=hasExam1() && !expertLocked() && !hasExam2();
+      const tabs=`<div class="wave-tabs"><button class="chip ${wave===1?"on":""}" data-wave="1" type="button">Волна #1</button><button class="chip ${wave===2?"on":""}" data-wave="2" type="button">Волна #2</button></div>`;
+      const lead = wave===1
+        ? "Зафиксированные результаты первой волны. Облако на эту вкладку не влияет. Колонки: T4L, T7, T8, CHERY Tiggo 9, CHERY Arrizo 8. Состав салона — как раньше, гости под чертой."
+        : "Новая волна. Сентябрьские результаты сюда не переносятся. Колонки: T4L, T7, T8, TENET T9, TENET A8, Безопасность, Технологии, ДВС и КПП. Среднее считается по этим колонкам.";
+      const pinNeeded = wave===2 && hasExam1() && !expertLocked() && !hasExam2();
       return `<p class="eyebrow">Отдел продаж</p><h1 style="font-size:40px">Рейтинг</h1>
-        <p class="lead">Все модели в одном блоке. Основной список — состав салона. Гости в той же колонке, под чертой. «Стало» появляется только после пересдачи (если №1 была ниже 90%).</p>
-        
-        <div class="rate-board">${Object.values(MODELS).filter(x=>x.id!=="t7l"&&x.id!=="t4"&&x.id!=="tt9").map(modelCol).join("")}${avgCol()}</div>
+        ${tabs}
+        <p class="lead">${lead}</p>
+        <div class="rate-board ${wave===2?"wave2-board":""}">${cols.map(modelCol).join("")}${avgCol()}</div>
         ${pinNeeded?`
         <p style="color:var(--muted);font-size:13px;margin-top:16px">Код РОП открывает тренировку и пересдачу по модели, выбранной на старте.</p>
         <div class="card" style="margin-top:12px">
           <b>Код РОП</b>
-          <label class="field"><span>Код для ${escape(state.display)} / ${MODELS[model].name}</span><input id="pin" /></label>
+          <label class="field"><span>Код для ${escape(state.display)} / ${(MODELS[model]||{}).name||""}</span><input id="pin" /></label>
           <p id="pinErr" style="color:var(--primary)">${pinErr}</p>
           <button class="btn ghost" id="unlockHist">Открыть тренировку и пересдачу</button>
-        </div>`:`<p style="color:var(--muted);font-size:13px;margin-top:16px">${expertLocked()?"По этой модели 90%+ уже закреплены.":hasExam2()?"Пересдача по выбранной модели уже в колонке «стало».":"Сначала аттестация №1 — затем рейтинг зафиксирует результат."}</p>`}`;
+        </div>`:`<p style="color:var(--muted);font-size:13px;margin-top:16px">${wave===1?"Первая волна закрыта для новых сдач. Старые банки можно открыть в тренировке.":(expertLocked()?"По этой модели 90%+ уже закреплены.":hasExam2()?"Пересдача по выбранной модели уже в колонке «стало».":"Сначала аттестация №1 — затем рейтинг зафиксирует результат.")}</p>`}`;
     }
 
         function okNow(q){ return q.c.length===selected.length && q.c.every(x=>selected.includes(x)); }
@@ -13426,6 +13461,13 @@ async function confirmCloud(rec){
       ["cPrice","cMonths","cRate"].forEach(id=>{
         const el=document.getElementById(id);
         if(el) el.addEventListener("change", ()=>{ view="calc"; render(); });
+      });
+      document.querySelectorAll("[data-wave]").forEach(b=>b.onclick=()=>{
+        const w=Number(b.dataset.wave)===1?1:2;
+        state.attestWave=w;
+        if(w===1 && String(model).indexOf("w2")===0) model="t4l";
+        if(w===2 && String(model).indexOf("w2")!==0) model="w2t4l";
+        state.model=model; save(); render();
       });
       document.querySelectorAll("[data-model]").forEach(b=>b.onclick=()=>{
         if(inExam() || (userRun() && !done)){ view="play"; if(!paper.length) resumeExam(userRun()); else render(); return; }
