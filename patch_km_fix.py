@@ -1461,15 +1461,15 @@ def pin_t4l_direct_fee_spec(text):
     return text
 
 
-T4LMT_ROW = '{id:"t4lmt",brand:"TENET",name:"T4L МТ",stock:"t4l",rrc:2199000,dealer:2049000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0,kmMin:0,kmMax:0,prioMin:0,prioMax:0,noKM:true}'
+T4LMT_ROW = '{id:"t4lmt",brand:"TENET",name:"T4L МТ",stock:"t4l",rrc:2149000,dealer:2049000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0,kmMin:0,kmMax:0,prioMin:0,prioMax:0,noKM:true}'
 T4LMT_NUMS = {
-    "rrc": 2199000, "dealer": 2049000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0,
+    "rrc": 2149000, "dealer": 2049000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0,
     "bonus": 0, "vat": 1.22, "fee": 0, "kmMin": 0, "kmMax": 0, "prioMin": 0, "prioMax": 0,
 }
 
 
 def pin_t4l_mt(text):
-    """21.12.2026: T4L МТ в калькуляторе. РРЦ 2 199 000, инвойс 2 049 000, бонус 0.
+    """21.12.2026: T4L МТ в калькуляторе. РРЦ 2 149 000, инвойс 2 049 000, бонус 0.
     Сбора и КМ нет: pin_km_month_start иначе ставит TENET сбор 1% и КМ 0/50 и снимает noKM.
     Строку держим первой в T4L и если синк канона её ещё не привёз. Флит T9 на МТ не подставляем."""
     sp = _span(text, "KM_MODELS")
@@ -1589,7 +1589,7 @@ def pin_t4l_mt(text):
 
 def pin_t4l_mt_calc(text):
     """Сборка подменяет calcKm из terms-calc-ui-b.js (patch_mpt_compare).
-    После подмены у T4L МТ снова должны быть две скидки по 100 000, без сбора, КМ и минимума каско."""
+    После подмены у T4L МТ снова должны быть скидка за трейд-ин 100 000 и за кредит 50 000, без сбора, КМ и минимума каско."""
     start = text.find("    function calcKm(){")
     end = text.find("\n    function calc(", start)
     if start < 0 or end < 0:
@@ -1615,17 +1615,25 @@ def pin_t4l_mt_calc(text):
     new_min = 'const cascoMin=mtPlain?0:(noKM?Math.max(0, Number(m.cascoGapMin)||200000):0);'
     if old_min in fn:
         fn = fn.replace(old_min, new_min, 1)
-    if "if(mtPlain){\n        dcCr=kmVal(\"kmUseDcCr\", false)?100000:0;" not in fn and "if(useDcCr && !noKM){" in fn:
+    fn = fn.replace(
+        'dcCr=kmVal("kmUseDcCr", false)?100000:0;',
+        'dcCr=kmVal("kmUseDcCr", false)?50000:0;',
+    )
+    fn = fn.replace(
+        "Скидка от ДЦ за кредит ${rub(100000)}",
+        "Скидка от ДЦ за кредит ${rub(50000)}",
+    )
+    if "if(mtPlain){\n        dcCr=kmVal(\"kmUseDcCr\", false)?50000:0;" not in fn and "if(useDcCr && !noKM){" in fn:
         fn = fn.replace(
             "if(useDcCr && !noKM){",
-            "if(mtPlain){\n        dcCr=kmVal(\"kmUseDcCr\", false)?100000:0;\n      }else if(useDcCr && !noKM){",
+            "if(mtPlain){\n        dcCr=kmVal(\"kmUseDcCr\", false)?50000:0;\n      }else if(useDcCr && !noKM){",
             1,
         )
     mt_boxes = (
         '${mtPlain?`<label class="check-row"><input id="kmUseDcTi" type="checkbox" ${kmVal("kmUseDcTi", false)?"checked":""} /> '
         '<span>Скидка от ДЦ за трейд-ин ${rub(100000)}</span></label>'
         '<label class="check-row"><input id="kmUseDcCr" type="checkbox" ${kmVal("kmUseDcCr", false)?"checked":""} /> '
-        '<span>Скидка от ДЦ за кредит ${rub(100000)}</span></label>`:'
+        '<span>Скидка от ДЦ за кредит ${rub(50000)}</span></label>`:'
     )
     if "Скидка от ДЦ за трейд-ин ${rub(100000)}" not in fn:
         built = '${noKM?"":`${true?`<label class="check-row"><input id="kmUseDcTi"'
