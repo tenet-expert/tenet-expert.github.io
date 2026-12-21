@@ -194,7 +194,7 @@
     ];
     const KM_MODELS = [
       {id:"t4p",brand:"TENET",name:"T4 Prime 2025",stock:"t4",rrc:2449000,dealer:2369000,ti:100000,tiBack:80000,cr:0,crBack:0,bonus:0.03,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-      {id:"t4lmt",brand:"TENET",name:"T4L МТ",stock:"t4l",rrc:2199000,dealer:2049000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0,kmMin:0,kmMax:0,prioMin:0,prioMax:0,noKM:true},
+      {id:"t4lmt",brand:"TENET",name:"T4L МТ",stock:"t4l",rrc:2149000,dealer:2049000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0,kmMin:0,kmMax:0,prioMin:0,prioMax:0,noKM:true},
       {id:"t4la",brand:"TENET",name:"T4L Active",stock:"t4l",rrc:2344000,dealer:2249000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"t4lp",brand:"TENET",name:"T4L Prime",stock:"t4l",rrc:2494000,dealer:2404000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"t4la4",brand:"TENET",name:"T4L Active 4WD",stock:"t4l",rrc:2504000,dealer:2409000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50},

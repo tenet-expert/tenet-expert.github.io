@@ -230,7 +230,7 @@
       const dcDef=typeof KM_DC_DEF==="number"?KM_DC_DEF:100000;
       let dcCr=0;
       if(mtPlain){
-        dcCr=kmVal("kmUseDcCr", false)?100000:0;
+        dcCr=kmVal("kmUseDcCr", false)?50000:0;
       }else if(useDcCr && !noKM){
         const typedEl=document.getElementById("kmDcCr");
         const typed=typedEl?kmVal("kmDcCr", NaN):NaN;
@@ -433,7 +433,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
             <label class="check-row"><input id="kmUseLoan" type="checkbox" ${useLoan?"checked":""} /> <span>Кредит</span></label>
             ${showDealCr?`<label class="check-row"><input id="kmUseCr" type="checkbox" ${useCr?"checked":""} /> <span>${dealCrLabel} · ${rub(m.cr)}${m.crBack?` / возмещение ${rub(m.crBack)}`:""}</span></label>`:""}
             <label class="field" style="max-width:none"><span>Спецпредложение, ₽</span><input id="kmSpec" inputmode="numeric" value="${spec}" /></label>
-            ${mtPlain?`<label class="check-row"><input id="kmUseDcTi" type="checkbox" ${kmVal("kmUseDcTi", false)?"checked":""} /> <span>Скидка от ДЦ за трейд-ин ${rub(100000)}</span></label><label class="check-row"><input id="kmUseDcCr" type="checkbox" ${kmVal("kmUseDcCr", false)?"checked":""} /> <span>Скидка от ДЦ за кредит ${rub(100000)}</span></label>`:(noKM?"":`${useTi?`<label class="check-row"><input id="kmUseDcTi" type="checkbox" ${useDcTi?"checked":""} /> <span>Скидка от ДЦ за трейд-ин ${rub(KM_DC_DEF)}</span></label>`:""}`)}
+            ${mtPlain?`<label class="check-row"><input id="kmUseDcTi" type="checkbox" ${kmVal("kmUseDcTi", false)?"checked":""} /> <span>Скидка от ДЦ за трейд-ин ${rub(100000)}</span></label><label class="check-row"><input id="kmUseDcCr" type="checkbox" ${kmVal("kmUseDcCr", false)?"checked":""} /> <span>Скидка от ДЦ за кредит ${rub(50000)}</span></label>`:(noKM?"":`${useTi?`<label class="check-row"><input id="kmUseDcTi" type="checkbox" ${useDcTi?"checked":""} /> <span>Скидка от ДЦ за трейд-ин ${rub(KM_DC_DEF)}</span></label>`:""}`)}
             ${mtPlain||noKM?"":`${useTi&&useDcTi?`<label class="field" style="max-width:none"><span>Сумма скидки ДЦ за трейд-ин, ₽</span><input id="kmDcTi" inputmode="numeric" value="${dcTi||KM_DC_DEF}" /></label>`:""}`}
             ${mtPlain||noKM?"":`${useLoan?`<label class="check-row"><input id="kmUseDcCr" type="checkbox" ${useDcCr?"checked":""} /> <span>Скидка от ДЦ за кредит${dcFit?` · до ${rub(dcFit)} в коридоре`:""}</span></label>`:""}`}
             ${mtPlain||noKM?"":`${useLoan&&useDcCr?`<label class="field" style="max-width:none"><span>Сумма скидки ДЦ за кредит, ₽ · коридор от ${lo} тыс.</span><input id="kmDcCr" inputmode="numeric" value="${dcCr}" /></label>`:""}`}
