@@ -1,9 +1,108 @@
 {
- "generated": "2026-12-22T04:32:17+00:00",
- "stock_updated": "22.12.2026 07:27 MSK",
+ "generated": "2026-12-22T14:30:20+00:00",
+ "stock_updated": "22.12.2026 17:28 MSK",
  "window_days": 14,
- "snapshots": 43,
+ "snapshots": 42,
  "events": [
+  {
+   "ts": "2026-12-22T18:29:57+04:00",
+   "updated": "22.12.2026 17:28 MSK",
+   "type": "arrived",
+   "cat": "stock",
+   "vin": "EDXGD34B6TE158283",
+   "model": "t8",
+   "trim": "Прайм 7 мест 4WD",
+   "color": "Тёмно-зелёный",
+   "text": "Пришёл в салон: T8 Прайм 7 мест 4WD"
+  },
+  {
+   "ts": "2026-12-22T18:29:57+04:00",
+   "updated": "22.12.2026 17:28 MSK",
+   "type": "new_way",
+   "cat": "stock",
+   "vin": "EDXDC24B0TG059849",
+   "model": "a8",
+   "trim": "2.0T 8AT Ultra",
+   "color": "Серый",
+   "text": "В пути: A8 2.0T 8AT Ultra"
+  },
+  {
+   "ts": "2026-12-22T18:29:57+04:00",
+   "updated": "22.12.2026 17:28 MSK",
+   "type": "reserved",
+   "cat": "stock",
+   "vin": "EDELD31B6TE155198",
+   "model": "t4l",
+   "trim": "Актив 4WD",
+   "color": "Белый",
+   "text": "Бронь: T4L Актив 4WD"
+  },
+  {
+   "ts": "2026-12-22T18:29:57+04:00",
+   "updated": "22.12.2026 17:28 MSK",
+   "type": "arrived",
+   "cat": "stock",
+   "vin": "EDELB31B9TE167707",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Красный",
+   "text": "Пришёл в салон: T4L Актив"
+  },
+  {
+   "ts": "2026-12-22T18:29:57+04:00",
+   "updated": "22.12.2026 17:28 MSK",
+   "type": "arrived",
+   "cat": "stock",
+   "vin": "EDELB31B9TE159297",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Чёрный",
+   "text": "Пришёл в салон: T4L Актив"
+  },
+  {
+   "ts": "2026-12-22T18:29:57+04:00",
+   "updated": "22.12.2026 17:28 MSK",
+   "type": "arrived",
+   "cat": "stock",
+   "vin": "EDELB31B3TE167217",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Чёрный",
+   "text": "Пришёл в салон: T4L Актив"
+  },
+  {
+   "ts": "2026-12-22T18:29:57+04:00",
+   "updated": "22.12.2026 17:28 MSK",
+   "type": "arrived",
+   "cat": "stock",
+   "vin": "EDELB31B1TE168107",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Белый",
+   "text": "Пришёл в салон: T4L Актив"
+  },
+  {
+   "ts": "2026-12-22T18:29:57+04:00",
+   "updated": "22.12.2026 17:28 MSK",
+   "type": "arrived",
+   "cat": "stock",
+   "vin": "EDELB31B0TE168714",
+   "model": "t4l",
+   "trim": "Прайм",
+   "color": "Красный",
+   "text": "Пришёл в салон: T4L Прайм"
+  },
+  {
+   "ts": "2026-12-22T18:29:57+04:00",
+   "updated": "22.12.2026 17:28 MSK",
+   "type": "gone",
+   "cat": "stock",
+   "vin": "EDEFB32B1TE150606",
+   "model": "t7",
+   "trim": "Прайм",
+   "color": "Сине-зелёный",
+   "text": "Ушёл со склада: T7 Прайм"
+  },
   {
    "ts": "2026-12-21T18:10:49+04:00",
    "updated": "21.12.2026 17:04 MSK",
