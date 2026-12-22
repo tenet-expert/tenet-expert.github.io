@@ -536,9 +536,17 @@ function opsFrepAsOf(){
 function opsFrepTiles(d){
   var t = d.totals;
   var items = [["Визиты", t.vis], ["Звонки", t.calls], ["Интернет", t.web], ["Обращения", t.leads], ["ТД", t.td], ["Выдачи", d.planIssue ? t.issue + " / " + d.planIssue : t.issue], ["Конверсия", opsFrepPct(t.conv)]];
-  return "<div class=\"ops-tiles ops-ftiles\">" + items.map(function(x){
+  var html = "<div class=\"ops-tiles ops-ftiles\">" + items.map(function(x){
     return "<div class=\"ops-tile\"><span>" + x[0] + "</span><b>" + x[1] + "</b></div>";
   }).join("") + "</div>";
+  if (t.visAll != null) {
+    html += "<p class=\"ops-note\">Общие визиты: " + t.visAll + " (" + t.vis + " первичных" +
+      (t.visCall != null ? ", " + t.visCall + " после звонков" : "") +
+      (t.visWeb != null ? ", " + t.visWeb + " после интернета" : "") +
+      "). Тест-драйвы считаются от общих визитов" +
+      (t.tdVisit != null ? ": " + t.td + " / " + t.visAll + " = " + opsFrepPct(t.tdVisit) : "") + ".</p>";
+  }
+  return html;
 }
 /* pt365u: подсветка конверсии: >30% золото, 15–30% зелёный, 10–14,99% жёлтый, <10% красный. */
 function opsConvCls(v){
@@ -560,7 +568,7 @@ function opsFrepTable(d){
   var tot = "<tr class=\"ops-tot\"><td>" + opsEsc(d.label) + "</td><td>" + t.vis + "</td><td>" + t.calls + "</td><td>" + t.web + "</td><td>" + t.leads + "</td><td>" + t.td + "</td><td>" + t.issue + "</td><td" + opsConvCls(t.conv) + ">" + opsFrepPct(t.conv) + "</td></tr>";
   return "<div class=\"ops-wrap\"><table class=\"ops-table ops-ftable\"><thead>" + head + "</thead><tbody>" + rows + tot + "</tbody></table></div>" + opsConvLegend();
 }
-/* pt450u: «Вторичный трафик» 01–13.12 из отчёта 1С «Воронка продаж» (ops-config.json → funnelReport.depts.t.secondary). */
+/* pt450u: «Вторичный трафик» из отчёта 1С «Воронка продаж» (ops-config.json → funnelReport.depts.t.secondary). */
 function opsFrepSecondary(d){
   var s = d && d.secondary; if (!s || !s.rows) return "";
   function fh(full, mob){ return "<span class=\"ops-fh-d\">" + full + "</span><span class=\"ops-fh-m\">" + mob + "</span>"; }
@@ -591,7 +599,7 @@ function opsFrepSecondary(d){
       "<td>" + r.appr + "</td><td>" + r.ecredit + "</td></tr>";
   }
   var body = s.rows.map(function(r){ return tr(r, false); }).join("") + tr(Object.assign({ name: "Итого " + d.label }, s.totals), true);
-  var link = s.pdf ? "<div class=\"ops-fpdf\"><a class=\"btn ivory ops-fpdf-btn\" href=\"" + opsEsc(s.pdf) + "\" target=\"_blank\" rel=\"noopener\">Вторичный трафик " + opsEsc(d.label) + " · PDF</a></div>" : "";
+  var link = s.pdf ? "<div class=\"ops-fpdf\"><a class=\"btn ivory ops-fpdf-btn\" href=\"" + opsEsc(s.pdf) + "\" target=\"_blank\" rel=\"noopener\">Отчёт " + opsEsc(d.label) + " · PDF</a></div>" : "";
   return "<div class=\"ops-sec\"><h3>" + opsEsc(s.title || "Вторичный трафик") + " · " + opsEsc(d.label) + "</h3>" +
     "<p class=\"ops-sec-sub\">Источник: " + opsEsc(s.source || "отчёт 1С «Воронка продаж»") + ". Новые показатели, которых не было в отчёте воронки.</p>" +
     "<div class=\"ops-wrap\"><table class=\"ops-table ops-stable\"><thead>" + head + "</thead><tbody>" + body + "</tbody></table></div>" +
@@ -695,6 +703,14 @@ function opsBonusAgg(m, key){
     p.issue = +s.issues[n] || 0;
   });
   return by;
+}
+function opsBonusTeamIssues(by, roster, metric, key){
+  var n = 0;
+  roster.forEach(function(name){ var p = by[opsNorm(name)]; if (p) n += p[metric]; });
+  if (metric !== "issue" || !opsBonusSnap(key)) return n;
+  var d = opsFrepDept();
+  if (d && d.totals && d.totals.issue != null) return +d.totals.issue;
+  return n;
 }
 function opsKeyCount(m, wk, model, key){
   var s = opsBonusSnap(key);
@@ -801,7 +817,7 @@ function opsBonusPrevHtml(){
     var kc = opsKeyActive(key) ? opsKeyCfg() : null;
     var me = opsMe(), personal = !opsIsTest() && roster.map(opsNorm).indexOf(me) >= 0;
     var intro = "<p class=\"ops-note\" style=\"margin:0 0 6px\">Премия к зарплате за каждую выдачу. Чем выше выполнение личного плана — тем выше ступень и ставка за автомобиль." + (kc ? " Две строки ставок на ступени: слева — ключевая " + opsEsc(kc.model) + " не выполнена, справа — выполнена." : "") + "</p>";
-    var teamN = 0; roster.forEach(function(n){ var q = by[opsNorm(n)]; if (q) teamN += q[metric]; });
+    var teamN = opsBonusTeamIssues(by, roster, metric, key);
     var tp = 75; try { if (typeof BOARD_PLAN_TEAM === "number") tp = BOARD_PLAN_TEAM; } catch (e) {}
     if (personal) {
       var nm = (state.display || me).split(/\s+/)[0];
@@ -1260,7 +1276,7 @@ function opsViewFunnel(){
     var rbar = "<p class=\"ops-asof ops-asof-big\">Воронка: " + opsEsc(opsFrepAsOf()) + "</p><div class=\"ops-bar\">" + opsChip("period", "cur", "Этот месяц · " + OPS_MONTHS[+curKey.slice(5) - 1], OPS.period === "cur") + opsChip("period", "prev", "Прошлый · " + OPS_MONTHS[+prevKey.slice(5) - 1], OPS.period === "prev") + "</div>" + opsFrepTabs();
     var rbody = "<section class=\"card ops-card\"><h2>" + opsEsc(fd.label) + " · " + opsEsc(opsFrep().periodLabel) + "</h2>" + opsFrepTiles(fd) + opsFrepTable(fd) +
       opsFrepLinks() + opsFrepSecondary(fd) +
-      "<p class=\"ops-note\">Источник: отчёт воронки бота воронки за " + opsEsc(opsFrep().periodLabel) + ".2026, только ОП T (ОП T+ пока не ведём). Обращения = визиты + звонки + интернет. Конверсия = выдачи / обращения. «Остальные» — записи менеджеров вне состава отдела, отнесённые к отделу по модели." + (fd.planIssue ? " План декабря предварительный: выдачи отдела " + fd.planIssue + (fd.planTd ? ", тест-драйвы " + fd.planTd + " шт. на менеджера (в ячейке «ТД» — факт / план)" : "") + "." : "") + "</p></section>";
+      "<p class=\"ops-note\">Источник: отчёт воронки бота воронки за " + opsEsc(opsFrep().periodLabel) + ".2026, только ОП T (ОП T+ пока не ведём). Обращения = визиты + звонки + интернет. Конверсия = выдачи / обращения. Общие визиты = первичные + после звонка + после интернета. Тест-драйвы считаются от общих визитов. «Остальные» — записи менеджеров вне состава отдела, отнесённые к отделу по модели." + (fd.planIssue ? " План декабря предварительный: выдачи отдела " + fd.planIssue + (fd.planTd ? ", тест-драйвы " + fd.planTd + " шт. на менеджера (в ячейке «ТД» — факт / план)" : "") + "." : "") + "</p></section>";
     return "<div class=\"ops\">" + head + rbar + rbody + "</div>";
   }
   var asofFull = opsDataAsOf(OPS.months[key]);
@@ -1361,7 +1377,7 @@ function opsViewBonus(){
     try { if (typeof BOARD_PLAN_TEAM === "number") return BOARD_PLAN_TEAM; } catch (e) {}
     return +(OPS_CFG.bonus.teamPlan) || 70;
   };
-  var teamN = 0; roster.forEach(function(n){ var p = by[opsNorm(n)]; if (p) teamN += p[metric]; });
+  var teamN = opsBonusTeamIssues(by, roster, metric, key);
   var tp = teamPlanOf(), tpct = tp ? Math.round(teamN * 100 / tp) : 0;
   var team = "<section class=\"card ops-card\"><h2>План отдела · " + opsPeriodTitle(key) + "</h2><div class=\"ops-tiles\"><div class=\"ops-tile\"><span>" + mName + " отдела</span><b>" + teamN + " / " + tp + "</b></div><div class=\"ops-tile\"><span>Выполнение</span><b>" + tpct + "%</b></div><div class=\"ops-tile\"><span>До 100% плана</span><b>" + Math.max(0, tp - teamN) + "</b></div></div></section>";
   var body;
