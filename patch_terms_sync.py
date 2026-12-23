@@ -1093,7 +1093,7 @@ def pin_bank_rates(text):
         return text
     lb = local[ls[0]:ls[1]]
     cur = text[ts[0]:ts[1]]
-    if "ИП 3059/И" not in lb or cur == lb:
+    if ("ИП 3172/И" not in lb and "ИП 3059/И" not in lb) or cur == lb:
         return text
     if "ИП 2641/И" not in cur[:200]:
         print("terms sync: canon KM_BANK_RATES already newer than 2641/И -> pin skipped")

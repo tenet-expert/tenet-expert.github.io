@@ -4810,11 +4810,12 @@ if(!window.__schedListen){
     };
     if(window.WAVE2_MODELS){ Object.keys(WAVE2_MODELS).forEach(id=>{ MODELS[id]=WAVE2_MODELS[id]; }); }
     const PRICE_ROWS = [
+      {model:"t4l", brand:"TENET", name:"T4L МТ", motor:"1.5 113 MT", price:2149000},
       {model:"t4l", brand:"TENET", name:"T4L Актив 2WD", motor:"1.5 147 DCT6", price:2344000},
       {model:"t4l", brand:"TENET", name:"T4L Прайм 2WD", motor:"1.5 147 DCT6", price:2494000},
       {model:"t4l", brand:"TENET", name:"T4L Актив 4WD", motor:"1.5T DCT7", price:2504000},
       {model:"t4l", brand:"TENET", name:"T4L Прайм 4WD", motor:"1.5T DCT7", price:2670000},
-      {model:"t7", brand:"TENET", name:"T7 Актив 2WD", motor:"1.6 150 DCT7", price:2805000},
+      {model:"t7", brand:"TENET", name:"T7 Актив 2WD", motor:"1.6 150 DCT7", price:2830000},
       {model:"t7", brand:"TENET", name:"T7 Прайм 2WD", motor:"1.6 150 DCT7", price:3005000},
       {model:"t7", brand:"TENET", name:"T7 Актив 4WD", motor:"1.6 150 DCT7", price:3010000},
       {model:"t7", brand:"TENET", name:"T7 Прайм 4WD", motor:"1.6 150 DCT7", price:3210000},
@@ -4834,7 +4835,7 @@ if(!window.__schedListen){
       {model:"a8", brand:"CHERY", name:"Arrizo 8 Ультра Черный", motor:"1.6 150 DCT7", price:3275000}
     ];
     const T7_DEAL = [
-      {name:"T7 Актив 2WD", rec:2805000, max:2625000, trade:180000, credit:0},
+      {name:"T7 Актив 2WD", rec:2830000, max:2650000, trade:180000, credit:0},
       {name:"T7 Прайм 2WD", rec:3005000, max:2755000, trade:200000, credit:50000},
       {name:"T7 Актив 4WD", rec:3010000, max:2880000, trade:130000, credit:0},
       {name:"T7 Прайм 4WD", rec:3210000, max:3060000, trade:150000, credit:0}
@@ -6525,7 +6526,7 @@ async function pingTelegram(body){
     ];
     const KM_MODELS = [
       {id:"t4p",brand:"TENET",name:"T4 Prime 2025",stock:"t4",rrc:2449000,dealer:2369000,ti:100000,tiBack:80000,cr:0,crBack:0,bonus:0.03,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-      {id:"t4lmt",brand:"TENET",name:"T4L МТ",stock:"t4l",rrc:2149000,dealer:2049000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0,kmMin:0,kmMax:0,prioMin:0,prioMax:0,noKM:true},
+      {id:"t4lmt",brand:"TENET",name:"T4L МТ",stock:"t4l",rrc:2149000,dealer:2099000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0,kmMin:0,kmMax:0,prioMin:0,prioMax:0,noKM:true},
       {id:"t4la",brand:"TENET",name:"T4L Active",stock:"t4l",rrc:2344000,dealer:2249000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"t4lp",brand:"TENET",name:"T4L Prime",stock:"t4l",rrc:2494000,dealer:2404000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"t4la4",brand:"TENET",name:"T4L Active 4WD",stock:"t4l",rrc:2504000,dealer:2409000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
@@ -6601,7 +6602,7 @@ async function pingTelegram(body){
       tbank:[12,24,36,48,60,72,84,96],
       vtb:[12,24,36,48,60,72,84]
     };
-    const KM_BANK_RATES = {/*ИП 3059/И от 03.12.2026 TENET ФИНАНС (с 04.12.2026; предыдущее ИП 2641/И от 30.10.2026); a8 = CHERY Tiggo 9/Arrizo 8 без изменений; null = «-» в ИП (нет такого срока)*/
+    const KM_BANK_RATES = {/*ИП 3172/И от 22.12.2026 TENET ФИНАНС (базовые ставки с 04.12.2026 + T4L MT с 23–28.12.2026; предыдущее ИП 3059/И); a8 = CHERY Tiggo 9/Arrizo 8 без изменений; null = «-» в ИП (нет такого срока)*/
       sber:{
         t4l_t7:{
           80:[0.01,0.01,0.01,0.01,0.01,0.01,0.01,1.20,2.80,4.80],
@@ -7073,6 +7074,7 @@ async function pingTelegram(body){
       }
     };
     function kmRateGroup(m){
+      if(m&&m.id==="t4lmt") return "tt9";/*ИП 3172/И: TENET T4L MT (Сбер=T9, остальные=T4/T8/T9)*/
       const s=(m&&m.stock)||"";
       if(s==="t7l") return "tiggo7";/*chery-t7l*/
       if(s==="t4l"||s==="t7") return "t4l_t7";
@@ -7889,6 +7891,7 @@ async function pingTelegram(body){
       return list.filter(c=>!(typeof stockIsDemo==="function"?stockIsDemo(c):c.demo) && c.model===m.stock && kmTrimFit(m,c));
     }
     const FLEET_CAT=[
+      ["T4L МТ",2149000,2079000,2049000,2079000,100000],
       ["T4L Active",2344000,2219000,2189000,2219000,100000],
       ["T4L Prime",2494000,2299000,2279000,2299000,100000],
       ["T4L Active 4WD",2504000,2369000,2349000,2369000,100000],
@@ -7934,7 +7937,7 @@ async function pingTelegram(body){
     const SBER_ROWS = [
       ["TENET T4L","1.5T 6DCT Active",2344000,2144760],
       ["TENET T4L","1.5T 6DCT Prime",2494000,2207190],
-      ["TENET T7","1.6T DCT Active",2805000,2286075],
+      ["TENET T7","1.6T DCT Active",2830000,2306450],
       ["TENET T7","1.6T DCT Prime",3005000,2449075],
       ["TENET T7","1.6T DCT Active 4WD",3010000,2498300],
       ["TENET T7","1.6T DCT Prime 4WD",3210000,2664300],
@@ -8772,7 +8775,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
             <p class="eyebrow">Директ</p>
             <p class="calc-note">ПВ ${rub(down)} · тело ${rub(credit)}</p>
             ${kmPayRows(banks,"pay","over")}
-            <p class="calc-note">${isPlus?"Ставки TENET PLUS, ИП 1938/И.":"Ставки TENET ФИНАНС, ИП 3059/И."} Кредит = авто ${rub(price)} − ПВ + Д/О ${rub(addons)} + каско ${rub(pack)} + комиссия банка.</p>
+            <p class="calc-note">${isPlus?"Ставки TENET PLUS, ИП 1938/И.":"Ставки TENET ФИНАНС, ИП 3172/И."} Кредит = авто ${rub(price)} − ПВ + Д/О ${rub(addons)} + каско ${rub(pack)} + комиссия банка.</p>
             ${plusAltDirect}
           </div>
           <div class="pay-col ${showSub?"sub":"mpt"} km-pay">
@@ -8819,7 +8822,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
               ${mptBreak}</details>`
               :`<p class="eyebrow" style="margin-top:16px">Платёж в месяц</p>
               ${kmPayRows(banks,"pay","over")}`}
-              <p class="calc-note">${showSub?"Субсидия бренда. ":showFleet?"Флит. ":""}${isPlus?"Ставки TENET PLUS, ИП 1938/И.":"Ставки TENET ФИНАНС, ИП 3059/И."} Кредит = авто ${rub(price)} − ПВ + Д/О ${rub(addons)} + каско ${rub(pack)} + комиссия банка.</p>
+              <p class="calc-note">${showSub?"Субсидия бренда. ":showFleet?"Флит. ":""}${isPlus?"Ставки TENET PLUS, ИП 1938/И.":"Ставки TENET ФИНАНС, ИП 3172/И."} Кредит = авто ${rub(price)} − ПВ + Д/О ${rub(addons)} + каско ${rub(pack)} + комиссия банка.</p>
             </div>`:`<div class="card"><p class="eyebrow">Кредит</p><p class="lead" style="max-width:none">Включите галочку «Кредит», чтобы открыть расчёт платежа${canSub?" и сравнение с субсидией бренда":""}.</p></div>`}
             ${kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan})}
           </div>`}

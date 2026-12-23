@@ -1461,9 +1461,9 @@ def pin_t4l_direct_fee_spec(text):
     return text
 
 
-T4LMT_ROW = '{id:"t4lmt",brand:"TENET",name:"T4L МТ",stock:"t4l",rrc:2149000,dealer:2049000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0,kmMin:0,kmMax:0,prioMin:0,prioMax:0,noKM:true}'
+T4LMT_ROW = '{id:"t4lmt",brand:"TENET",name:"T4L МТ",stock:"t4l",rrc:2149000,dealer:2099000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0,kmMin:0,kmMax:0,prioMin:0,prioMax:0,noKM:true}'
 T4LMT_NUMS = {
-    "rrc": 2149000, "dealer": 2049000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0,
+    "rrc": 2149000, "dealer": 2099000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0,
     "bonus": 0, "vat": 1.22, "fee": 0, "kmMin": 0, "kmMax": 0, "prioMin": 0, "prioMax": 0,
 }
 

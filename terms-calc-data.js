@@ -194,7 +194,7 @@
     ];
     const KM_MODELS = [
       {id:"t4p",brand:"TENET",name:"T4 Prime 2025",stock:"t4",rrc:2449000,dealer:2369000,ti:100000,tiBack:80000,cr:0,crBack:0,bonus:0.03,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-      {id:"t4lmt",brand:"TENET",name:"T4L МТ",stock:"t4l",rrc:2149000,dealer:2049000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0,kmMin:0,kmMax:0,prioMin:0,prioMax:0,noKM:true},
+      {id:"t4lmt",brand:"TENET",name:"T4L МТ",stock:"t4l",rrc:2149000,dealer:2099000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0,kmMin:0,kmMax:0,prioMin:0,prioMax:0,noKM:true},
       {id:"t4la",brand:"TENET",name:"T4L Active",stock:"t4l",rrc:2344000,dealer:2249000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"t4lp",brand:"TENET",name:"T4L Prime",stock:"t4l",rrc:2494000,dealer:2404000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"t4la4",brand:"TENET",name:"T4L Active 4WD",stock:"t4l",rrc:2504000,dealer:2409000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
@@ -253,7 +253,7 @@
       tbank:[12,24,36,48,60,72,84,96],
       vtb:[12,24,36,48,60,72,84]
     };
-    const KM_BANK_RATES = {/*ИП 3059/И от 03.12.2026 TENET ФИНАНС (с 04.12.2026; предыдущее ИП 2641/И от 30.10.2026); a8 = CHERY Tiggo 9/Arrizo 8 без изменений; null = «-» в ИП (нет такого срока)*/
+    const KM_BANK_RATES = {/*ИП 3172/И от 22.12.2026 TENET ФИНАНС (базовые ставки с 04.12.2026 + T4L MT с 23–28.12.2026; предыдущее ИП 3059/И); a8 = CHERY Tiggo 9/Arrizo 8 без изменений; null = «-» в ИП (нет такого срока)*/
       sber:{
         t4l_t7:{
           80:[0.01,0.01,0.01,0.01,0.01,0.01,0.01,1.20,2.80,4.80],
@@ -671,6 +671,7 @@
       }
     };
     function kmRateGroup(m){
+      if(m&&m.id==="t4lmt") return "tt9";/*ИП 3172/И: TENET T4L MT (Сбер=T9, остальные=T4/T8/T9)*/
       const s=(m&&m.stock)||"";
       if(s==="t4l"||s==="t7"||s==="t7l") return "t4l_t7";
       if(s==="t4"||s==="t8") return "t4_t8";
