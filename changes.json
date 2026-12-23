@@ -1,9 +1,86 @@
 {
- "generated": "2026-12-23T04:34:25+00:00",
- "stock_updated": "23.12.2026 07:29 MSK",
+ "generated": "2026-12-23T14:16:05+00:00",
+ "stock_updated": "23.12.2026 17:10 MSK",
  "window_days": 14,
- "snapshots": 41,
+ "snapshots": 42,
  "events": [
+  {
+   "ts": "2026-12-23T18:15:45+04:00",
+   "updated": "23.12.2026 17:10 MSK",
+   "type": "arrived",
+   "cat": "stock",
+   "vin": "EDXGD34B2TE152934",
+   "model": "t8",
+   "trim": "Ультра 7 мест 4WD",
+   "color": "Светло-серый",
+   "text": "Пришёл в салон: T8 Ультра 7 мест 4WD"
+  },
+  {
+   "ts": "2026-12-23T18:15:45+04:00",
+   "updated": "23.12.2026 17:10 MSK",
+   "type": "gone",
+   "cat": "stock",
+   "vin": "EDELB31B9TE116241",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Чёрный",
+   "text": "Ушёл со склада: T4L Актив"
+  },
+  {
+   "ts": "2026-12-23T18:15:45+04:00",
+   "updated": "23.12.2026 17:10 MSK",
+   "type": "arrived",
+   "cat": "stock",
+   "vin": "EDELB31B8TE160098",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Чёрный",
+   "text": "Пришёл в салон: T4L Актив"
+  },
+  {
+   "ts": "2026-12-23T18:15:45+04:00",
+   "updated": "23.12.2026 17:10 MSK",
+   "type": "arrived",
+   "cat": "stock",
+   "vin": "EDELB31B7TE159413",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Чёрный",
+   "text": "Пришёл в салон: T4L Актив"
+  },
+  {
+   "ts": "2026-12-23T18:15:45+04:00",
+   "updated": "23.12.2026 17:10 MSK",
+   "type": "arrived",
+   "cat": "stock",
+   "vin": "EDELB31B5TE168109",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Белый",
+   "text": "Пришёл в салон: T4L Актив"
+  },
+  {
+   "ts": "2026-12-23T18:15:45+04:00",
+   "updated": "23.12.2026 17:10 MSK",
+   "type": "arrived",
+   "cat": "stock",
+   "vin": "EDELB31B0TE168051",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Белый",
+   "text": "Пришёл в салон: T4L Актив"
+  },
+  {
+   "ts": "2026-12-23T18:15:45+04:00",
+   "updated": "23.12.2026 17:10 MSK",
+   "type": "arrived",
+   "cat": "stock",
+   "vin": "EDEHD24B5TE093479",
+   "model": "t9",
+   "trim": "Ультра 4WD",
+   "color": "Белый",
+   "text": "Пришёл в салон: T9 Ультра 4WD"
+  },
   {
    "ts": "2026-12-22T18:29:57+04:00",
    "updated": "22.12.2026 17:28 MSK",
