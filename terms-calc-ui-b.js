@@ -448,6 +448,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
             ${useLoan
               ?`<label class="field" style="max-width:none"><span>Каско расширенное, ₽${noKM&&!mtPlain?" · минимум "+rub(cascoMin):""}</span><input id="kmPack" inputmode="numeric" value="${pack}" /></label>`
               :`<label class="field" style="max-width:none"><span>КАСКО, ₽${noKM&&!mtPlain?" · минимум "+rub(cascoMin):""}</span><input id="kmCasco" inputmode="numeric" value="${casco}" /></label>`}
+            ${mtPlain&&_pg?`<div class="note-box"><!--t4lmt-bg-note-->Без границ · до 31.12 (для изначально директовых авто): <b>${rub(_pg.cash)} ₽</b> нал / <b>${rub(_pg.ti)} ₽</b> с трейд-ин</div>`:""}
             ${!noKM&&prio?`<div class="note-box">Приоритетный VIN ${escape(kmVin)}. ${lo===hi?"Фикс "+lo:("Коридор "+lo+" … "+hi)} тыс.</div>`:""}
             ${useLoan&&(mtPlain||(!showSplit&&!pShow))?`<p class="eyebrow" style="margin-top:12px">Первый взнос</p>
               <div class="down-mode">
