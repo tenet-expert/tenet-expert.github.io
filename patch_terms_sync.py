@@ -1192,6 +1192,13 @@ def ensure_local(text):
             text = patch_km_fix.pin_t4l_mt(text)
     except Exception as e:
         print("terms sync: t4l mt pin skipped:", e)
+    # 24.12.2026: T7 Актив 4WD бонус 0, сбор 3%. После month_start (fee 0.01).
+    try:
+        import patch_km_fix
+        if hasattr(patch_km_fix, "pin_t7a4_bonus_fee"):
+            text = patch_km_fix.pin_t7a4_bonus_fee(text)
+    except Exception as e:
+        print("terms sync: t7a4 bonus/fee pin skipped:", e)
     return text
 
 
