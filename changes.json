@@ -1,9 +1,20 @@
 {
- "generated": "2026-12-25T04:41:59+00:00",
- "stock_updated": "25.12.2026 07:36 MSK",
+ "generated": "2026-12-25T14:28:39+00:00",
+ "stock_updated": "25.12.2026 17:21 MSK",
  "window_days": 14,
- "snapshots": 38,
+ "snapshots": 39,
  "events": [
+  {
+   "ts": "2026-12-25T18:28:21+04:00",
+   "updated": "25.12.2026 17:21 MSK",
+   "type": "gone",
+   "cat": "stock",
+   "vin": "EDELD31B6TE155198",
+   "model": "t4l",
+   "trim": "Актив 4WD",
+   "color": "Белый",
+   "text": "Ушёл со склада: T4L Актив 4WD"
+  },
   {
    "ts": "2026-12-25T08:41:41+04:00",
    "updated": "25.12.2026 07:36 MSK",
