@@ -341,7 +341,6 @@ PLUS_CARS = [
     {"vin": "EFEDB21B0T3002919", "model": "pl4", "name": "L4", "trim": "Элегант", "color": "Красный", "status": "way", "note": "СПб Сестрорецк / не отгружен", "rrc": 2690000},
     {"vin": "EFEDB21B2T3003778", "model": "pl4", "name": "L4", "trim": "Стайл", "color": "Чёрный", "status": "way", "note": "СПб Сестрорецк / не отгружен", "rrc": 2540000},
     {"vin": "EFEDB21B2T3003649", "model": "pl4", "name": "L4", "trim": "Стайл", "color": "Белый", "status": "way", "note": "СПб Сестрорецк / не отгружен", "rrc": 2540000},
-    {"vin": "EDEMD31B1TE160328", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Чёрный", "status": "in", "note": "В салоне · с 11.12.2026", "rrc": 3290000},
     {"vin": "EDEMD31BXTE162823", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Белый", "status": "in", "note": "В салоне · с 16.12.2026", "rrc": 3290000},
     {"vin": "EDEMB31B1TE162442", "model": "pl6", "name": "L6", "trim": "Ультра", "color": "Серебристый", "status": "in", "note": "В салоне · с 24.12.2026", "rrc": 3060000},
     {"vin": "EDEMD31B8TE159791", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Чёрный", "status": "in", "note": "В салоне · с 24.12.2026", "rrc": 3290000},
@@ -364,6 +363,7 @@ PLUS_CARS = [
     {"vin": "EDEMD31B4TE147914", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Оранжевый", "status": "in", "note": "В салоне · с 07.12.2026", "rrc": 3290000},
     {"vin": "EFEDB21B1T3002735", "model": "pl4", "name": "L4", "trim": "Стайл", "color": "Чёрный", "status": "in", "note": "В салоне · с 18.12.2026", "rrc": 2540000},
     {"vin": "EDEMD31B1TE160359", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Чёрный", "status": "in", "note": "В салоне · с 24.12.2026", "rrc": 3290000, "spec": True},
+    {"vin": "EDEMD31B1TE160328", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Чёрный", "status": "in", "note": "В салоне · с 25.12.2026", "rrc": 3290000},
     {"vin": "EDEMB31B1TE146578", "model": "pl6", "name": "L6", "trim": "Ультра", "color": "Серебристый", "status": "in", "note": "В салоне · с 24.12.2026", "rrc": 3060000, "spec": True},
     {"vin": "EDEMD31B1TE160801", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Оранжевый", "status": "in", "note": "В салоне · с 16.12.2026", "rrc": 3290000, "spec": True},
 ]
