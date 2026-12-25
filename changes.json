@@ -1,9 +1,20 @@
 {
- "generated": "2026-12-24T04:34:52+00:00",
- "stock_updated": "24.12.2026 07:29 MSK",
+ "generated": "2026-12-25T04:41:59+00:00",
+ "stock_updated": "25.12.2026 07:36 MSK",
  "window_days": 14,
- "snapshots": 41,
+ "snapshots": 38,
  "events": [
+  {
+   "ts": "2026-12-25T08:41:41+04:00",
+   "updated": "25.12.2026 07:36 MSK",
+   "type": "gone",
+   "cat": "stock",
+   "vin": "EDEFB32B8TE105355",
+   "model": "t7",
+   "trim": "Актив",
+   "color": "Белый",
+   "text": "Ушёл со склада: T7 Актив"
+  },
   {
    "ts": "2026-12-24T08:34:37+04:00",
    "updated": "24.12.2026 07:29 MSK",
