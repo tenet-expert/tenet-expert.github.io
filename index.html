@@ -2847,6 +2847,7 @@ function opsWatchHub(){
 /* [id, иконка, подпись, флаг доступа, категория]. Порядок = порядок в меню; категории отделяются линиями. */
 var OPS_RAIL = [
   ["hub", "home", "Кабинет", "", "Главное"],
+  ["ropdash", "chart", "Дашборд", "rop", "Главное"],
   ["funnel", "funnel", "Воронка менеджера", "beta", "Главное"],
   ["bonus", "star", "Мой бонус", "beta", "Главное"],
   ["board", "chart", "Leaderboard", "", "Главное"],
@@ -6301,7 +6302,7 @@ async function pingTelegram(body){
       const hi=hour<12?"Доброе утро":hour<18?"Добрый день":"Добрый вечер";
       const examHint=hasExam1()?(expertLocked()?"Аттестация закреплена экспертом.":"Аттестация №1 сдана."):"Аттестация №1 ещё впереди.";
       const cards=[
-        ...(typeof isRop==="function"&&isRop()?[["issue","В","График выдач","Слоты оформителей — в общий график"]]:[]),
+        ...(typeof isRop==="function"&&isRop()?[["ropdash","Д","Дашборд","Склад, воронка и план"],["issue","В","График выдач","Слоты оформителей — в общий график"]]:[]),
         ["sched","Гр","График сотрудников","Октябрь: смены, дежурства, собрание"],
         ["calc","%","Калькулятор","Платёж и калькулятор КМ от 10.09"],
         ["board","L","Leaderboard","Трафик, контракты и выдача отдела"],
@@ -14300,5 +14301,6 @@ async function confirmCloud(rec){
 
 </script><!--/FLEET-KP-->
 <script src="/design/design.js?v=ad9c479cc0" defer></script><!--DESIGN-JS-->
+<script src="rop-entry.js?v=v63"></script><!--ROP-ENTRY-->
 </body>
 </html>
