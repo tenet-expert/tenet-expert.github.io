@@ -1389,11 +1389,13 @@ def pin_test_km_pt401(text):
     return re.sub(r'\{id:"tst7l"[^}\n]*\}', _row, text)
 
 
-# 13.12.2026 (pt422u, уточнение pt423u): T4L Prime 2WD / Active 4WD / Prime 4WD.
-# Сбор Директа 6% (fee:0.06). «Спец +100к» = спеццены PANGO этих трёх выше на 100 000 ₽
+# 13.12.2026 (pt422u, уточнение pt423u): T4L Active 4WD / Prime 4WD.
+# Сбор Директа 6% (fee:0.06). «Спец +100к» = спеццены PANGO T4L Prime 2WD / 4WD выше на 100 000 ₽
 # (Prime 2WD 2 350/2 300, Active 4WD 2 450/2 350, Prime 4WD 2 550/2 450, нал/ТИ).
 # Поле «Спецпредложение» — как раньше, 0 по умолчанию (скидка pt422u отменена).
-T4L_DIRECT_IDS = ("t4lp", "t4la4", "t4lp4")
+# 26.12.2026: T4L Prime 2WD (t4lp) больше не в этом списке — бонус 0, сбор 4%
+# держит pin_t4la_t4lp_t7a_bonus_fee после month_start.
+T4L_DIRECT_IDS = ("t4la4", "t4lp4")
 T4L_SPEC_NEW = 'const spec=fresh?(m.spec||0):kmVal("kmSpec", m.spec||0);/*t4l-spec-100k*/'
 T4L_SPEC_OLD = 'const spec=kmVal("kmSpec", 0);'
 # 13.12.2026 (pt425u): «КМ у спеца вообще считать не надо». Расчёт pKm/pKmK/pOk блока спеца убирается целиком.
@@ -1787,8 +1789,47 @@ def pin_t7a4_bonus_fee(text):
     return text[:sp[0]] + block[:m.start()] + row2 + block[m.end():] + text[sp[1]:]
 
 
+# 26.12.2026: T4L Актив 2WD / Прайм 2WD бонус 0, сбор 4%; T7 Актив 2WD сбор 3%.
+# Только bonus/fee этих трёх id. pin_km_month_start иначе ставит TENET сбор 1%;
+# pin_t4l_direct_fee_spec раньше ставил t4lp сбор 6%; синк канона иначе вернёт
+# старые bonus/fee. РРЦ, дилер, скидки и КМ 0/50 не трогаем.
+T4LA_T4LP_T7A_BONUS_FEE = {
+    "t4la": {"bonus": "0", "fee": "0.04"},
+    "t4lp": {"bonus": "0", "fee": "0.04"},
+    "t7a": {"bonus": "0.02", "fee": "0.03"},
+}
+
+
+def pin_t4la_t4lp_t7a_bonus_fee(text):
+    """26.12.2026: t4la/t4lp бонус 0 сбор 4%; t7a бонус 0.02 сбор 3%.
+    Только эти id. После month_start и пина T4L 6%, иначе сбор откатится."""
+    sp = _span(text, "KM_MODELS")
+    if not sp:
+        return text
+    block = text[sp[0]:sp[1]]
+    changed = False
+    for mid, vals in T4LA_T4LP_T7A_BONUS_FEE.items():
+        m = re.search(r'\{id:"%s"[^}]*\}' % mid, block)
+        if not m:
+            continue
+        row = m.group(0)
+        row2 = row
+        for key, val in vals.items():
+            if re.search(r"\b" + key + r":-?\d+(?:\.\d+)?", row2):
+                row2 = re.sub(r"\b" + key + r":-?\d+(?:\.\d+)?", "%s:%s" % (key, val), row2, count=1)
+            else:
+                row2 = row2[:-1] + ",%s:%s}" % (key, val)
+        if row2 != row:
+            block = block[:m.start()] + row2 + block[m.end():]
+            changed = True
+    if not changed:
+        return text
+    print("km-fix: pin T4L Active/Prime 2WD and T7 Active 2WD bonus/fee")
+    return text[:sp[0]] + block + text[sp[1]:]
+
+
 def apply(text):
-    return pin_t7a4_bonus_fee(pin_t4l_mt(pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))))))))))
+    return pin_t4la_t4lp_t7a_bonus_fee(pin_t7a4_bonus_fee(pin_t4l_mt(pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text)))))))))))))))))))
 
 
 def main():

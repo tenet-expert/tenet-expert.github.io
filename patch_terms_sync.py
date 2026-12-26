@@ -1178,7 +1178,7 @@ def ensure_local(text):
             text = patch_km_fix.pin_km_month_start(text)
     except Exception as e:
         print("terms sync: km month start pin skipped:", e)
-    # 13.12.2026 (pt422u): T4L Prime 2WD / Active 4WD / Prime 4WD — сбор Директа 6%, спец +100к. Последним, после month_start (fee 0.01).
+    # 13.12.2026 (pt422u): T4L Active 4WD / Prime 4WD — сбор Директа 6%, спец +100к. После month_start (fee 0.01).
     try:
         import patch_km_fix
         if hasattr(patch_km_fix, "pin_t4l_direct_fee_spec"):
@@ -1199,6 +1199,14 @@ def ensure_local(text):
             text = patch_km_fix.pin_t7a4_bonus_fee(text)
     except Exception as e:
         print("terms sync: t7a4 bonus/fee pin skipped:", e)
+    # 26.12.2026: T4L Актив/Прайм 2WD бонус 0 сбор 4%; T7 Актив 2WD сбор 3%.
+    # После month_start (fee 0.01) и после пина T4L 6% (t4lp больше не 6%).
+    try:
+        import patch_km_fix
+        if hasattr(patch_km_fix, "pin_t4la_t4lp_t7a_bonus_fee"):
+            text = patch_km_fix.pin_t4la_t4lp_t7a_bonus_fee(text)
+    except Exception as e:
+        print("terms sync: t4la/t4lp/t7a bonus/fee pin skipped:", e)
     return text
 
 
