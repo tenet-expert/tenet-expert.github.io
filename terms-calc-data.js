@@ -107,7 +107,7 @@
     /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. 16.12.2026: T7 Прайм 2WD 2 600 000 / 2 500 000, Актив 4WD 2 700 000 / 2 600 000, Прайм 4WD 2 900 000 / 2 800 000 — как спец. */
     const TERMS_BG_UNTIL = "2026-12-31";
     const TERMS_BG = [
-      {model:"T4L",trim:"1.5T MT Line",price:"2 150 нал, 2 000 ТИ"},
+      {model:"T4L",trim:"1.5T MT Line",price:"2 250 нал, 2 200 ТИ"},
       {model:"T4L",trim:"Актив 4WD",price:"2 450 нал, 2 350 ТИ"},
       {model:"T4L",trim:"Прайм 4WD",price:"2 550 нал, 2 450 ТИ"},
       {model:"T7",trim:"Актив 4WD",price:"2 700 нал, 2 600 ТИ"},
@@ -122,7 +122,7 @@
       {model:"T9",trim:"Ультра 7 мест",price:"3 800 нал, 3 700 ТИ"}
     ];
     const PANGO_BG = {
-      t4lmt:{cash:2150000,ti:2000000},/*ИП 3164/И 23.12.2026*/
+      t4lmt:{cash:2250000,ti:2200000},/*ИП 3164/И 23.12.2026*/
       t4la4:{cash:2450000,ti:2350000},
       t4lp4:{cash:2550000,ti:2450000},
       t7a4:{cash:2700000,ti:2600000},
