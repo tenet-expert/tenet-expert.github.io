@@ -608,7 +608,7 @@ BG_END = "    /* TENET_BG_END */"
 BG_BLOCK = r'''    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. 03.12.2026: T4L 4WD в «Без границ»; 16.12.2026: T7 Прайм 2WD 2 600 000 / 2 500 000, Актив 4WD 2 700 000 / 2 600 000, Прайм 4WD 2 900 000 / 2 800 000 — как спец. В таблице T4L: сначала 2WD (Актив, Прайм), затем 4WD. */
     const TERMS_BG_UNTIL = "2026-12-31";
     const TERMS_BG = [
-      {model:"T4L",trim:"1.5T MT Line",price:"2 150 нал, 2 000 ТИ"},
+      {model:"T4L",trim:"1.5T MT Line",price:"2 250 нал, 2 200 ТИ"},
       {model:"T4L",trim:"Актив 4WD",price:"2 350 нал, 2 250 ТИ"},
       {model:"T4L",trim:"Прайм 4WD",price:"2 450 нал, 2 350 ТИ"},
       {model:"T7",trim:"Актив 4WD",price:"2 700 нал, 2 600 ТИ"},
@@ -623,7 +623,7 @@ BG_BLOCK = r'''    /* TENET_BG_START 19.11.2026: аналог спеца до 31
       {model:"T9",trim:"Ультра 7 мест",price:"3 800 нал, 3 700 ТИ"}
     ];
     const PANGO_BG = {
-      t4lmt:{cash:2150000,ti:2000000},
+      t4lmt:{cash:2250000,ti:2200000},
       t4la4:{cash:2350000,ti:2250000},
       t4lp4:{cash:2450000,ti:2350000},
       t7a4:{cash:2700000,ti:2600000},
@@ -1585,6 +1585,16 @@ def pin_t4l_mt(text):
             1,
         )
         print("km-fix: pin calcFleet T4L MT")
+    text = text.replace(
+        '{model:"T4L",trim:"1.5T MT Line",price:"2 150 нал, 2 000 ТИ"}',
+        '{model:"T4L",trim:"1.5T MT Line",price:"2 250 нал, 2 200 ТИ"}',
+    )
+    text = re.sub(
+        r't4lmt:\{cash:\d+,ti:\d+\}',
+        "t4lmt:{cash:2250000,ti:2200000}",
+        text,
+        count=1,
+    )
     text = pin_t4l_mt_calc(text)
     text = pin_t4l_mt_side(text)
     return text
@@ -1644,7 +1654,7 @@ def pin_t4l_mt_side(text):
 
 def pin_t4l_mt_calc(text):
     """Сборка подменяет calcKm из terms-calc-ui-b.js (patch_mpt_compare).
-    После подмены у T4L МТ снова должны быть скидка за трейд-ин 100 000 и за кредит 50 000, без сбора, КМ и минимума каско."""
+    После подмены у T4L МТ остаётся только скидка ДЦ за трейд-ин 50 000, без скидки за кредит, без сбора, КМ и минимума каско."""
     start = text.find("    function calcKm(){")
     end = text.find("\n    function calc(", start)
     if start < 0 or end < 0:
@@ -1663,34 +1673,56 @@ def pin_t4l_mt_calc(text):
         if old_corp in fn and "!mtPlain && typeof kmIsCorp" not in fn:
             fn = fn.replace(old_corp, "if(!mtPlain && typeof kmIsCorp===\"function\" && kmIsCorp(kmVin) && typeof calcFleet===\"function\") return calcFleet(m);", 1)
     old_dcti = 'const dcTi=noKM?0:(useDcTi?kmVal("kmDcTi", typeof KM_DC_DEF==="number"?KM_DC_DEF:100000):0);'
-    new_dcti = 'const dcTi=mtPlain?(kmVal("kmUseDcTi", false)?100000:0):(noKM?0:(useDcTi?kmVal("kmDcTi", typeof KM_DC_DEF==="number"?KM_DC_DEF:100000):0));'
+    new_dcti = 'const dcTi=mtPlain?(kmVal("kmUseDcTi", false)?50000:0):(noKM?0:(useDcTi?kmVal("kmDcTi", typeof KM_DC_DEF==="number"?KM_DC_DEF:100000):0));'
     if old_dcti in fn:
         fn = fn.replace(old_dcti, new_dcti, 1)
+    fn = fn.replace(
+        'const dcTi=mtPlain?(kmVal("kmUseDcTi", false)?100000:0):(noKM?0:(useDcTi?kmVal("kmDcTi", typeof KM_DC_DEF==="number"?KM_DC_DEF:100000):0));',
+        new_dcti,
+        1,
+    )
     old_min = 'const cascoMin=noKM?Math.max(0, Number(m.cascoGapMin)||200000):0;'
     new_min = 'const cascoMin=mtPlain?0:(noKM?Math.max(0, Number(m.cascoGapMin)||200000):0);'
     if old_min in fn:
         fn = fn.replace(old_min, new_min, 1)
-    fn = fn.replace(
-        'dcCr=kmVal("kmUseDcCr", false)?100000:0;',
-        'dcCr=kmVal("kmUseDcCr", false)?50000:0;',
-    )
-    fn = fn.replace(
-        "Скидка от ДЦ за кредит ${rub(100000)}",
-        "Скидка от ДЦ за кредит ${rub(50000)}",
-    )
-    if "if(mtPlain){\n        dcCr=kmVal(\"kmUseDcCr\", false)?50000:0;" not in fn and "if(useDcCr && !noKM){" in fn:
-        fn = fn.replace(
-            "if(useDcCr && !noKM){",
-            "if(mtPlain){\n        dcCr=kmVal(\"kmUseDcCr\", false)?50000:0;\n      }else if(useDcCr && !noKM){",
-            1,
-        )
+    for old_mt_cr in (
+        '      if(mtPlain){\n        dcCr=kmVal("kmUseDcCr", false)?50000:0;\n      }else if(useDcCr && !noKM){',
+        '      if(mtPlain){\n        dcCr=kmVal("kmUseDcCr", false)?100000:0;\n      }else if(useDcCr && !noKM){',
+        'if(mtPlain){\n        dcCr=kmVal("kmUseDcCr", false)?50000:0;\n      }else if(useDcCr && !noKM){',
+        'if(mtPlain){\n        dcCr=kmVal("kmUseDcCr", false)?100000:0;\n      }else if(useDcCr && !noKM){',
+    ):
+        if old_mt_cr in fn:
+            fn = fn.replace(old_mt_cr, "if(useDcCr && !noKM){", 1)
     mt_boxes = (
+        '${mtPlain?`<label class="check-row"><input id="kmUseDcTi" type="checkbox" ${kmVal("kmUseDcTi", false)?"checked":""} /> '
+        '<span>Скидка от ДЦ за трейд-ин ${rub(50000)}</span></label>`:'
+    )
+    old_mt_boxes = (
         '${mtPlain?`<label class="check-row"><input id="kmUseDcTi" type="checkbox" ${kmVal("kmUseDcTi", false)?"checked":""} /> '
         '<span>Скидка от ДЦ за трейд-ин ${rub(100000)}</span></label>'
         '<label class="check-row"><input id="kmUseDcCr" type="checkbox" ${kmVal("kmUseDcCr", false)?"checked":""} /> '
         '<span>Скидка от ДЦ за кредит ${rub(50000)}</span></label>`:'
     )
-    if "Скидка от ДЦ за трейд-ин ${rub(100000)}" not in fn:
+    old_mt_boxes_100 = (
+        '${mtPlain?`<label class="check-row"><input id="kmUseDcTi" type="checkbox" ${kmVal("kmUseDcTi", false)?"checked":""} /> '
+        '<span>Скидка от ДЦ за трейд-ин ${rub(100000)}</span></label>'
+        '<label class="check-row"><input id="kmUseDcCr" type="checkbox" ${kmVal("kmUseDcCr", false)?"checked":""} /> '
+        '<span>Скидка от ДЦ за кредит ${rub(100000)}</span></label>`:'
+    )
+    if old_mt_boxes in fn:
+        fn = fn.replace(old_mt_boxes, mt_boxes, 1)
+    if old_mt_boxes_100 in fn:
+        fn = fn.replace(old_mt_boxes_100, mt_boxes, 1)
+    fn = fn.replace(
+        "Скидка от ДЦ за трейд-ин ${rub(100000)}",
+        "Скидка от ДЦ за трейд-ин ${rub(50000)}",
+    )
+    fn = re.sub(
+        r'<label class="check-row"><input id="kmUseDcCr" type="checkbox" \$\{kmVal\("kmUseDcCr", false\)\?"checked":""\} /> <span>Скидка от ДЦ за кредит \$\{rub\((?:100000|50000)\)\}</span></label>',
+        "",
+        fn,
+    )
+    if "Скидка от ДЦ за трейд-ин ${rub(50000)}" not in fn:
         built = '${noKM?"":`${true?`<label class="check-row"><input id="kmUseDcTi"'
         src = '${noKM?"":`${useTi?`<label class="check-row"><input id="kmUseDcTi"'
         if built in fn:
@@ -1700,14 +1732,14 @@ def pin_t4l_mt_calc(text):
         # закрыть тернарник mtPlain: исходная строка заканчивалась на `:""}`}
         lines = fn.split("\n")
         for i, line in enumerate(lines):
-            if "Скидка от ДЦ за трейд-ин ${rub(100000)}" in line and line.rstrip().endswith('`:""}`}') and not line.rstrip().endswith('`:""}`)}'):
+            if "Скидка от ДЦ за трейд-ин ${rub(50000)}" in line and line.rstrip().endswith('`:""}`}') and not line.rstrip().endswith('`:""}`)}'):
                 lines[i] = line.rstrip()[:-1] + ")}"
         fn = "\n".join(lines)
-        # остальные поля скидок ДЦ для МТ не показываем: суммы фиксированные
-        fn = fn.replace('${noKM?"":`${useDcTi?`<label class="field"', '${mtPlain||noKM?"":`${useDcTi?`<label class="field"', 1)
-        fn = fn.replace('${noKM?"":`${useTi&&useDcTi?`<label class="field"', '${mtPlain||noKM?"":`${useTi&&useDcTi?`<label class="field"', 1)
-        fn = fn.replace('${noKM?"":`${useLoan?`<label class="check-row"><input id="kmUseDcCr"', '${mtPlain||noKM?"":`${useLoan?`<label class="check-row"><input id="kmUseDcCr"', 1)
-        fn = fn.replace('${noKM?"":`${useLoan&&useDcCr?`<label class="field"', '${mtPlain||noKM?"":`${useLoan&&useDcCr?`<label class="field"', 1)
+    # остальные поля скидок ДЦ для МТ не показываем: суммы фиксированные
+    fn = fn.replace('${noKM?"":`${useDcTi?`<label class="field"', '${mtPlain||noKM?"":`${useDcTi?`<label class="field"', 1)
+    fn = fn.replace('${noKM?"":`${useTi&&useDcTi?`<label class="field"', '${mtPlain||noKM?"":`${useTi&&useDcTi?`<label class="field"', 1)
+    fn = fn.replace('${noKM?"":`${useLoan?`<label class="check-row"><input id="kmUseDcCr"', '${mtPlain||noKM?"":`${useLoan?`<label class="check-row"><input id="kmUseDcCr"', 1)
+    fn = fn.replace('${noKM?"":`${useLoan&&useDcCr?`<label class="field"', '${mtPlain||noKM?"":`${useLoan&&useDcCr?`<label class="field"', 1)
     if 'noKM&&!mtPlain?" · минимум "' not in fn:
         fn = fn.replace('noKM?" · минимум "', 'noKM&&!mtPlain?" · минимум "')
     for old_card, new_card in (
