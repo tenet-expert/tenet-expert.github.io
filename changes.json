@@ -1,9 +1,20 @@
 {
- "generated": "2026-12-26T04:45:12+00:00",
- "stock_updated": "26.12.2026 07:40 MSK",
+ "generated": "2026-12-26T14:17:51+00:00",
+ "stock_updated": "26.12.2026 17:11 MSK",
  "window_days": 14,
- "snapshots": 40,
+ "snapshots": 39,
  "events": [
+  {
+   "ts": "2026-12-26T18:17:34+04:00",
+   "updated": "26.12.2026 17:11 MSK",
+   "type": "reserved",
+   "cat": "stock",
+   "vin": "EDEFD32B2TE166534",
+   "model": "t7",
+   "trim": "Прайм 4WD",
+   "color": "Сине-зелёный",
+   "text": "Бронь: T7 Прайм 4WD"
+  },
   {
    "ts": "2026-12-25T18:28:21+04:00",
    "updated": "25.12.2026 17:21 MSK",
@@ -963,17 +974,6 @@
    "trim": "Актив 4WD",
    "color": "Серый",
    "text": "Пришёл в салон: T7 Актив 4WD"
-  },
-  {
-   "ts": "2026-12-12T08:28:09+04:00",
-   "updated": "12.12.2026 07:23 MSK",
-   "type": "new_way",
-   "cat": "stock",
-   "vin": "EDXGB32B9TE087461",
-   "model": "t8",
-   "trim": "Актив 5 мест 2WD",
-   "color": "Чёрный",
-   "text": "В пути: T8 Актив 5 мест 2WD"
   }
  ]
 }
