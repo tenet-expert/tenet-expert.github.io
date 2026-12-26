@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-25T14:28:39+00:00",
- "stock_updated": "25.12.2026 17:21 MSK",
+ "generated": "2026-12-26T04:45:12+00:00",
+ "stock_updated": "26.12.2026 07:40 MSK",
  "window_days": 14,
- "snapshots": 39,
+ "snapshots": 40,
  "events": [
   {
    "ts": "2026-12-25T18:28:21+04:00",
@@ -974,116 +974,6 @@
    "trim": "Актив 5 мест 2WD",
    "color": "Чёрный",
    "text": "В пути: T8 Актив 5 мест 2WD"
-  },
-  {
-   "ts": "2026-12-11T18:11:04+04:00",
-   "updated": "11.12.2026 17:04 MSK",
-   "type": "new_way",
-   "cat": "stock",
-   "vin": "EDXGB32B9TE155564",
-   "model": "t8",
-   "trim": "Прайм 5 мест 2WD",
-   "color": "Тёмно-зелёный",
-   "text": "В пути: T8 Прайм 5 мест 2WD"
-  },
-  {
-   "ts": "2026-12-11T18:11:04+04:00",
-   "updated": "11.12.2026 17:04 MSK",
-   "type": "reserved",
-   "cat": "stock",
-   "vin": "EDELD31B3TE143302",
-   "model": "t4l",
-   "trim": "Прайм 4WD",
-   "color": "Белый",
-   "text": "Бронь: T4L Прайм 4WD"
-  },
-  {
-   "ts": "2026-12-11T18:11:04+04:00",
-   "updated": "11.12.2026 17:04 MSK",
-   "type": "new_way",
-   "cat": "stock",
-   "vin": "EDELB31B1TE161318",
-   "model": "t4l",
-   "trim": "Прайм",
-   "color": "Светло-серый",
-   "text": "В пути: T4L Прайм"
-  },
-  {
-   "ts": "2026-12-11T18:11:04+04:00",
-   "updated": "11.12.2026 17:04 MSK",
-   "type": "new_way",
-   "cat": "stock",
-   "vin": "EDELB11B4TE165318",
-   "model": "t4l",
-   "trim": "1.5T MT Line",
-   "color": "Красный",
-   "text": "В пути: T4L 1.5T MT Line"
-  },
-  {
-   "ts": "2026-12-11T18:11:04+04:00",
-   "updated": "11.12.2026 17:04 MSK",
-   "type": "reserved",
-   "cat": "stock",
-   "vin": "EDEHD24B9TE116391",
-   "model": "t9",
-   "trim": "Ультра 4WD",
-   "color": "Белый",
-   "text": "Бронь: T9 Ультра 4WD"
-  },
-  {
-   "ts": "2026-12-11T18:11:04+04:00",
-   "updated": "11.12.2026 17:04 MSK",
-   "type": "gone",
-   "cat": "stock",
-   "vin": "EDEHD24B8TE106287",
-   "model": "t9",
-   "trim": "Ультра 4WD",
-   "color": "Тёмно-зелёный",
-   "text": "Ушёл со склада: T9 Ультра 4WD"
-  },
-  {
-   "ts": "2026-12-11T18:11:04+04:00",
-   "updated": "11.12.2026 17:04 MSK",
-   "type": "new_way",
-   "cat": "stock",
-   "vin": "EDEHD24B5TE093479",
-   "model": "t9",
-   "trim": "Ультра 4WD",
-   "color": "Белый",
-   "text": "В пути: T9 Ультра 4WD"
-  },
-  {
-   "ts": "2026-12-11T18:11:04+04:00",
-   "updated": "11.12.2026 17:04 MSK",
-   "type": "new_way",
-   "cat": "stock",
-   "vin": "EDEFD32B5TE164924",
-   "model": "t7",
-   "trim": "Актив 4WD",
-   "color": "Сине-зелёный",
-   "text": "В пути: T7 Актив 4WD"
-  },
-  {
-   "ts": "2026-12-11T18:11:04+04:00",
-   "updated": "11.12.2026 17:04 MSK",
-   "type": "new_way",
-   "cat": "stock",
-   "vin": "EDEFD32B2TE165092",
-   "model": "t7",
-   "trim": "Актив 4WD",
-   "color": "Серый",
-   "text": "В пути: T7 Актив 4WD"
-  },
-  {
-   "ts": "2026-12-11T18:11:04+04:00",
-   "updated": "11.12.2026 17:04 MSK",
-   "type": "gone",
-   "cat": "stock",
-   "vin": "EDEFB32B3TE164152",
-   "model": "t7",
-   "trim": "Прайм",
-   "color": "Серый",
-   "text": "Ушёл со склада: T7 Прайм"
   }
  ]
 }
