@@ -1,9 +1,20 @@
 {
- "generated": "2026-12-26T14:17:51+00:00",
- "stock_updated": "26.12.2026 17:11 MSK",
+ "generated": "2026-12-27T04:32:39+00:00",
+ "stock_updated": "27.12.2026 07:27 MSK",
  "window_days": 14,
- "snapshots": 39,
+ "snapshots": 38,
  "events": [
+  {
+   "ts": "2026-12-27T08:32:23+04:00",
+   "updated": "27.12.2026 07:27 MSK",
+   "type": "reserved",
+   "cat": "stock",
+   "vin": "EDELB31B0TE106553",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Светло-серый",
+   "text": "Бронь: T4L Актив"
+  },
   {
    "ts": "2026-12-26T18:17:34+04:00",
    "updated": "26.12.2026 17:11 MSK",
