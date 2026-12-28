@@ -1125,7 +1125,7 @@ def ensure_local(text):
     # 27.10.2026: КМ «A / B» из Sheet = фикс A с ТИ / B без ТИ строго по позиции.
     # 18.11.2026: pin_t7 в patch_km_fix.fix_data держит T7 0/50 и 5 приоритетных VIN 0/50,
     # даже если Sheet/канон вернут старое 30/80.
-    # Кредит T7 (18.11.2026): t7p/t7a4/t7p4 = 50/30; NO_CREDIT держит t7a (Актив 2WD) на cr 0 / crBack 0.
+    # Кредит T7 (18.11.2026): t7p/t7a4 = 50/30; NO_CREDIT держит t7a и t7p4 на cr 0 / crBack 0.
     try:
         import patch_km_fix
         text = patch_km_fix.fix_data(text)
@@ -1209,6 +1209,15 @@ def ensure_local(text):
             text = patch_km_fix.pin_t4la_t4lp_t7a_bonus_fee(text)
     except Exception as e:
         print("terms sync: t4la/t4lp/t7a bonus/fee pin skipped:", e)
+    # 28.12.2026: T7 Prime 4WD без скидки за кредит; синк канона иначе вернёт 50/30.
+    try:
+        import patch_km_fix
+        if hasattr(patch_km_fix, "pin_t7p4_data"):
+            text = patch_km_fix.pin_t7p4_data(text)
+        elif hasattr(patch_km_fix, "pin_t7p4"):
+            text = patch_km_fix.pin_t7p4(text)
+    except Exception as e:
+        print("terms sync: t7p4 pin skipped:", e)
     return text
 
 

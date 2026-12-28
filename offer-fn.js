@@ -152,7 +152,7 @@
       const useLoan=S?!!S.useLoan:offerOn("ofLoan");
       const cashReset=!S && !useLoan && window.__ofLoanPrev===true;
       if(!S) window.__ofLoanPrev=useLoan;
-      const showDealCr=(m.cr||0)>0 && (m.id!=="t7p" || useLoan);
+      const showDealCr=(m.cr||0)>0 && m.id!=="t7p4" && (m.id!=="t7p" || useLoan);
       const useCr=showDealCr && (S?!!S.useCr:offerOn("ofCr"));
       const spec=S?(Number(S.spec)||0):(offerNum("ofSpec", 0)||0);
       const useDcTi=useTi && (S?!!S.useDcTi:offerOn("ofDcTi"));
@@ -828,8 +828,8 @@
         ${offerField("Спецпредложение, ₽", `<input id="ofSpec" inputmode="numeric" value="${d.spec}" />`)}
         ${d.noKM?"":`${d.useTi?`<label class="check-row"><input id="ofDcTi" type="checkbox" ${d.useDcTi?"checked":""} /> <span>Скидка ДЦ за трейд-ин</span></label>`:""}`}
         ${d.noKM?"":`${d.useTi&&d.useDcTi?offerField("Скидка ДЦ за трейд-ин, ₽", `<input id="ofDcTiAmt" inputmode="numeric" value="${d.dcTi||d.dcDef}" />`):""}`}
-        ${d.noKM?"":`${d.useLoan?`<label class="check-row"><input id="ofDcCr" type="checkbox" ${d.useDcCr?"checked":""} /> <span>Скидка ДЦ за кредит</span></label>`:""}`}
-        ${d.noKM?"":`${d.useLoan&&d.useDcCr?offerField("Скидка ДЦ за кредит, ₽", `<input id="ofDcCrAmt" inputmode="numeric" value="${d.dcCr||d.dcDef}" />`):""}`}
+        ${d.noKM||(d.m&&d.m.id==="t7p4")?"":`${d.useLoan?`<label class="check-row"><input id="ofDcCr" type="checkbox" ${d.useDcCr?"checked":""} /> <span>Скидка ДЦ за кредит</span></label>`:""}`}
+        ${d.noKM||(d.m&&d.m.id==="t7p4")?"":`${d.useLoan&&d.useDcCr?offerField("Скидка ДЦ за кредит, ₽", `<input id="ofDcCrAmt" inputmode="numeric" value="${d.dcCr||d.dcDef}" />`):""}`}
         ${offerField("Д/О, ₽", `<input id="ofDo" inputmode="numeric" value="${d.addons}" />`)}
         ${d.useLoan?offerField("Каско расширенное, ₽"+(d.noKM?" · минимум "+rub(d.cascoMin||200000):""), `<input id="ofPack" inputmode="numeric" value="${d.pack}" />`):offerField("КАСКО, ₽"+(d.noKM?" · минимум "+rub(d.cascoMin||200000):""), `<input id="ofCasco" inputmode="numeric" value="${d.casco}" />`)}
         ${d.useLoan?`<p class="eyebrow">Кредит</p><style>select.km-term{appearance:none;-webkit-appearance:none;width:100%;box-sizing:border-box;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1.2 1.4 6 6.2 10.8 1.4' stroke='%236b645b' stroke-width='1.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 12px center;border:1px solid var(--border);color:var(--fg);border-radius:10px;padding:12px 36px 12px 12px;font:15px Inter,sans-serif;cursor:pointer}select.km-term:hover{border-color:#b7a894}select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(200,30,43,.16)}</style><div class="down-mode"><button type="button" class="chip ${d.downMode==="sum"?"on":""}" data-offer-down="sum">Сумма, ₽</button><button type="button" class="chip ${d.downMode!=="sum"?"on":""}" data-offer-down="pct">Проценты</button></div><input type="hidden" id="ofDownMode" value="${d.downMode}" />${d.downMode==="sum"?offerField("Первый взнос, ₽", `<input id="ofDown" inputmode="numeric" value="${d.down}" />`):offerField("Первый взнос, %", `<input id="ofDownPct" type="number" inputmode="numeric" min="1" max="99" step="1" value="${d.downPct}" />`)}<p class="calc-note">${rub(d.down)} ₽${d.downMode==="pct"?" · "+d.downPct+"% от цены":" · ≈ "+d.downPct+"%"}</p>${offerField("Срок, мес.", `<select id="ofMonths" class="km-term">${offerCreditTerms().map(t=>`<option value="${t}"${t===d.months?" selected":""}>${t} мес.</option>`).join("")}</select>`)}`:""}
