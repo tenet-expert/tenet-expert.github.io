@@ -177,7 +177,12 @@
         const note=b.termNote?b.termNote:(b.capped?`нет ${yearsWant} ${yearsWant===1?"года":"лет"} · считаем ${b.term} мес. (${yearsHave} ${yearsHave===1?"год":yearsHave<5?"года":"лет"})`: `${b.term} мес.`);
         const pay=Math.round(b[payKey]||0);
         const over=Math.round(b[overKey]||0);
-        return `<div class="bank-row"><span><b>${escape(b.name)}</b><br/><small>${b.rate}% · ${note} · переплата ~${rub(over)}</small></span><span class="pay">${rub(pay)} ₽</span></div>`;
+        const isSov=b.id==="sovcom" || /совком/i.test(b.name||"");
+        const isRed=b.id==="sber" || b.id==="otp" || /сбер/i.test(b.name||"") || /отп/i.test(b.name||"");
+        const cls=isSov?"bank-row sovcom-priority":(isRed?"bank-row bank-pay-alert":"bank-row");
+        const style=isSov?' style="background:#f3faf4;border-radius:10px;padding:12px 14px;margin:4px -6px;box-shadow:0 0 0 2px #1b7f3a"':(isRed?' style="background:#fdeeee;border-radius:10px;padding:12px 14px;margin:4px -6px;box-shadow:0 0 0 2px #b42318"':'');
+        const payStyle=isSov?' style="font-size:20px;color:#146c2e"':(isRed?' style="font-size:20px;color:#b42318"':'');
+        return `<div class="${cls}"${style}><span><b>${escape(b.name)}</b><br/><small>${b.rate}% · ${note} · переплата ~${rub(over)}</small></span><span class="pay"${payStyle}>${rub(pay)} ₽</span></div>`;
       }).join("");
     }
     function fleetCreditBox(price, m, f, useFleet, useTi, mode){
@@ -204,8 +209,11 @@
       const banks=(typeof KM_BANKS!=="undefined"?KM_BANKS:[{id:"sovcom",name:"Совкомбанк",rate:19.2}]).map(b=>{
         const look=typeof kmBankRate==="function"?kmBankRate(b.id, rateGroup, months, downMode==="pct"?downPct:(priceReg>0?Math.round(downReg*1000/priceReg)/10:0)):{rate:b.rate||19.2, term:months, capped:false};
         const term=look.term||months;
-        const pay=typeof calcPay==="function"?calcPay(priceReg+extras, downReg, term, look.rate):0;
-        return Object.assign({}, b, {rate:look.rate, term, capped:!!look.capped, pay, over:pay*term-creditReg});
+        const bFee=b.fee??fee;
+        const bExtras=addons+pack+bFee;
+        const bCredit=Math.max(0, priceReg-downReg+bExtras);
+        const pay=typeof calcPay==="function"?calcPay(priceReg+bExtras, downReg, term, look.rate):0;
+        return Object.assign({}, b, {rate:look.rate, term, capped:!!look.capped, pay, over:pay*term-bCredit});
       });
       const stockCars=typeof kmStockCars==="function"?kmStockCars(m):[];
       const analog=stockCars.find(c=>!(typeof carIsMpt==="function"?carIsMpt(c):c.mpt) && !(typeof carIsCorp==="function"?carIsCorp(c):c.corp)) || stockCars.find(c=>!(typeof carIsMpt==="function"?carIsMpt(c):c.mpt)) || null;

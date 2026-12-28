@@ -313,11 +313,12 @@
           const pay=b.na?0:Math.round(b[payKey]||0);
           const over=b.na?0:Math.round(b[overKey]||0);
           const isSov=b.id==="sovcom" || /совком/i.test(b.name||"");
-          const cls=isSov?"bank-row sovcom-priority":"bank-row";
-          const style=isSov?' style="background:#fff8e6;border-radius:10px;padding:12px 14px;margin:4px -6px;box-shadow:0 0 0 2px #f5a623"':'';
-          const badge=isSov?' <span style="background:#f5a623;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:6px;letter-spacing:.04em">ПРИОРИТЕТ</span>':'';
+          const isRed=b.id==="sber" || b.id==="otp" || /сбер/i.test(b.name||"") || /отп/i.test(b.name||"");
+          const cls=isSov?"bank-row sovcom-priority":(isRed?"bank-row bank-pay-alert":"bank-row");
+          const style=isSov?' style="background:#f3faf4;border-radius:10px;padding:12px 14px;margin:4px -6px;box-shadow:0 0 0 2px #1b7f3a"':(isRed?' style="background:#fdeeee;border-radius:10px;padding:12px 14px;margin:4px -6px;box-shadow:0 0 0 2px #b42318"':'');
+          const badge=isSov?' <span style="background:#1b7f3a;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:6px;letter-spacing:.04em">ПРИОРИТЕТ</span>':'';
           if(b.na) return `<div class="${cls}"${style}><span><b>${escape(b.name)}</b>${badge}<br/><small>нет срока</small></span><span class="pay">—</span></div>`;
-          return `<div class="${cls}"${style}><span><b>${escape(b.name)}</b>${badge}<br/><small>${b.rate}% · ${note} · переплата ~${rub(over)}</small></span><span class="pay"${isSov?' style="font-size:20px;color:#c47d00"':''}>${rub(pay)} ₽</span></div>`;
+          return `<div class="${cls}"${style}><span><b>${escape(b.name)}</b>${badge}<br/><small>${b.rate}% · ${note} · переплата ~${rub(over)}</small></span><span class="pay"${isSov?' style="font-size:20px;color:#146c2e"':(isRed?' style="font-size:20px;color:#b42318"':'')}>${rub(pay)} ₽</span></div>`;
         }).join("");
       }
       const _pg=(typeof pangoOf==="function")?pangoOf(m.id):null;
