@@ -22,6 +22,14 @@
       if(km0<=Number(hi)*1000+50) return 0;
       return kmDcCrAt(p, Number(hi)*1000, Math.ceil);
     }
+    function kmRopFeeZero(){/*km-rop-fee: при «РОП» комиссия банка / ДМС = 0*/
+      try{
+        const blob=String(((typeof state!=="undefined"&&state&&state.surname)||"")+" "+((typeof state!=="undefined"&&state&&state.display)||"")).toLowerCase().replace(/ё/g,"е");
+        if(blob.indexOf("леонтьев")<0) return false;
+        if(typeof kmRopFlag==="boolean") return kmRopFlag;
+        return localStorage.getItem("tenet-km-rop")==="1";
+      }catch(e){ return false; }
+    }
     function calcKm(){
       function kmCreditPct(v){
         let n=Math.round(Number(v));
@@ -250,7 +258,7 @@
       const kmK=km/1000;
       const ok=kmK+0.05>=lo && kmK-0.05<=hi;
       const price=Math.round(carPrice);
-      const feeDefault=typeof KM_BANK_FEE==="number"?KM_BANK_FEE:100000;
+      const feeDefault=(typeof kmRopFeeZero==="function"&&kmRopFeeZero())?0:(typeof KM_BANK_FEE==="number"?KM_BANK_FEE:100000);/*km-rop-fee*/
       const fee=feeDefault;
       const _pgTrim=(typeof pangoOf==="function")?pangoOf(m.id):null;
       if(_pgTrim && !useLoan && !noKM) pack=150000;
@@ -297,7 +305,7 @@
       const banksMpt=[{id:"sovcom", name:"Совкомбанк", rate:qFleet.rate, term:qFleet.termAfter, capped:!qFleet.early && qFleet.term!==months, termNote:qFleet.early?(qFleet.termAfter+" мес. вместо "+qFleet.term+" · досрочное не меняет платёж"):"", payMpt:qFleet.pay, overMpt:qFleet.over}];
       const mptBreak=typeof fleetSubBreak==="function"?fleetSubBreak(qFleet, {name:(fMpt&&fMpt.name)||m.name, stock:mptSample?escape(mptSample.color||"—")+" · "+escape(mptSample.vin||""):"", rrc:mptRrc, trade:!!useTi}):"";
       const banks=(typeof KM_BANKS!=="undefined"?KM_BANKS:[]).map(b=>{
-        const bFee=b.fee??feeDefault;
+        const bFee=(typeof kmRopFeeZero==="function"&&kmRopFeeZero())?0:(b.fee??feeDefault);/*km-rop-fee*/
         const bExtras=(useLoan||_pgTrim)?(addons+(pack||0)+bFee):0;
         const bCredit=Math.max(0, price-down+bExtras);
         if(!kmBankHasTerm(b.id, months)) return Object.assign({}, b, {fee:bFee, rate:0, term:months, capped:false, na:true, pay:0, over:0});
@@ -379,7 +387,7 @@
           const altGroup=wantPlus?(alt.stock==="pl6"?"plusL6":"plusL4"):(typeof kmRateGroup==="function"?kmRateGroup(alt):"t4l_t7");
           const altCredit=Math.max(0, altPrice-altDown+extras);
           const altBanks=(typeof KM_BANKS!=="undefined"?KM_BANKS:[]).map(b=>{
-            const bFee=b.fee??feeDefault;
+            const bFee=(typeof kmRopFeeZero==="function"&&kmRopFeeZero())?0:(b.fee??feeDefault);/*km-rop-fee*/
             const bExtras=(addons+(pack||0)+bFee);
             const bCredit=Math.max(0, altPrice-altDown+bExtras);
             if(!kmBankHasTerm(b.id, months)) return Object.assign({}, b, {fee:bFee, rate:0, term:months, capped:false, na:true, pay:0, over:0});
@@ -616,10 +624,10 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
       const downMode=opts&&opts.downMode==="sum"?"sum":"pct";
       let down=downMode==="sum"?Math.max(0, Math.min(price, Math.round(Number(opts&&opts.down)||0))):Math.round(price*downPct/100);
       const pctUsed=price>0?Math.round(down*1000/price)/10:downPct;
-      const feeDefault=typeof KM_BANK_FEE==="number"?KM_BANK_FEE:100000;
+      const feeDefault=(typeof kmRopFeeZero==="function"&&kmRopFeeZero())?0:(typeof KM_BANK_FEE==="number"?KM_BANK_FEE:100000);/*km-rop-fee*/
       const rateGroup=typeof kmRateGroup==="function"?kmRateGroup(t8):"t4_t8";
       const banks=(typeof KM_BANKS!=="undefined"?KM_BANKS:[]).map(b=>{
-        const bFee=b.fee??feeDefault;
+        const bFee=(typeof kmRopFeeZero==="function"&&kmRopFeeZero())?0:(b.fee??feeDefault);/*km-rop-fee*/
         const bExtras=addons+pack+bFee;
         const bCredit=Math.max(0, price-down+bExtras);
         if(typeof kmBankHasTerm==="function" && !kmBankHasTerm(b.id, months)) return Object.assign({}, b, {fee:bFee, rate:0, term:months, capped:false, na:true, pay:0, over:0});

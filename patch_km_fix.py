@@ -1171,9 +1171,21 @@ def pin_t4l_4wd(text):
     return text2
 
 
+KM_ROP_FEE_HELPER = """    function kmRopFeeZero(){/*km-rop-fee: при «РОП» комиссия банка / ДМС = 0*/
+      try{
+        const blob=String(((typeof state!=="undefined"&&state&&state.surname)||"")+" "+((typeof state!=="undefined"&&state&&state.display)||"")).toLowerCase().replace(/ё/g,"е");
+        if(blob.indexOf("леонтьев")<0) return false;
+        if(typeof kmRopFlag==="boolean") return kmRopFlag;
+        return localStorage.getItem("tenet-km-rop")==="1";
+      }catch(e){ return false; }
+    }
+"""
+
+
 def pin_km_rop(text):
     """Галочка «РОП» (id kmRop, localStorage tenet-km-rop) только для Леонтьева.
-    Снимает урезание noKM в калькуляторе и в КП. По умолчанию выключена."""
+    Снимает урезание noKM в калькуляторе и в КП. По умолчанию выключена.
+    При включённой «РОП» комиссия банка / ДМС = 0 во всех расчётах KM_BANKS."""
     old = "const noKM=!!(m&&m.noKM);/*noKM*/"
     new = 'const noKM=!!(m&&m.noKM)&&!(typeof kmRopOn==="function"&&kmRopOn());/*noKM*//*km-rop*/'
     if old in text:
@@ -1183,6 +1195,38 @@ def pin_km_rop(text):
     if '"kmRop"' not in text and needle in text:
         text = text.replace(needle, '"kmUseLoan","kmRop","kmUseCr"', 1)
         print("km-fix: pin km rop bind")
+    if "function kmRopFeeZero(" not in text and "    function calcKm(){" in text:
+        text = text.replace("    function calcKm(){", KM_ROP_FEE_HELPER + "    function calcKm(){", 1)
+        print("km-fix: pin km rop fee helper")
+    fee_repls = (
+        (
+            "const feeDefault=typeof KM_BANK_FEE===\"number\"?KM_BANK_FEE:100000;",
+            "const feeDefault=(typeof kmRopFeeZero===\"function\"&&kmRopFeeZero())?0:(typeof KM_BANK_FEE===\"number\"?KM_BANK_FEE:100000);/*km-rop-fee*/",
+        ),
+        (
+            "const fee=typeof KM_BANK_FEE===\"number\"?KM_BANK_FEE:30000;",
+            "const fee=(typeof kmRopFeeZero===\"function\"&&kmRopFeeZero())?0:(typeof KM_BANK_FEE===\"number\"?KM_BANK_FEE:30000);/*km-rop-fee*/",
+        ),
+        (
+            "const bFee=b.fee??feeDefault;",
+            "const bFee=(typeof kmRopFeeZero===\"function\"&&kmRopFeeZero())?0:(b.fee??feeDefault);/*km-rop-fee*/",
+        ),
+        (
+            "const bFee=b.fee??fee;",
+            "const bFee=(typeof kmRopFeeZero===\"function\"&&kmRopFeeZero())?0:(b.fee??fee);/*km-rop-fee*/",
+        ),
+    )
+    fee_n = 0
+    for old_fee, new_fee in fee_repls:
+        if old_fee in text and new_fee not in text:
+            fee_n += text.count(old_fee)
+            text = text.replace(old_fee, new_fee)
+        elif old_fee in text:
+            # new already present in some places; still rewrite leftover old lines
+            fee_n += text.count(old_fee)
+            text = text.replace(old_fee, new_fee)
+    if fee_n:
+        print("km-fix: pin km rop fee zero", fee_n)
     return text
 
 
@@ -2052,10 +2096,10 @@ T7P4_T8_HELPER = r'''    function kmT7p4T8Offer(opts){
       const downMode=opts&&opts.downMode==="sum"?"sum":"pct";
       let down=downMode==="sum"?Math.max(0, Math.min(price, Math.round(Number(opts&&opts.down)||0))):Math.round(price*downPct/100);
       const pctUsed=price>0?Math.round(down*1000/price)/10:downPct;
-      const feeDefault=typeof KM_BANK_FEE==="number"?KM_BANK_FEE:100000;
+      const feeDefault=(typeof kmRopFeeZero==="function"&&kmRopFeeZero())?0:(typeof KM_BANK_FEE==="number"?KM_BANK_FEE:100000);/*km-rop-fee*/
       const rateGroup=typeof kmRateGroup==="function"?kmRateGroup(t8):"t4_t8";
       const banks=(typeof KM_BANKS!=="undefined"?KM_BANKS:[]).map(b=>{
-        const bFee=b.fee??feeDefault;
+        const bFee=(typeof kmRopFeeZero==="function"&&kmRopFeeZero())?0:(b.fee??feeDefault);/*km-rop-fee*/
         const bExtras=addons+pack+bFee;
         const bCredit=Math.max(0, price-down+bExtras);
         if(typeof kmBankHasTerm==="function" && !kmBankHasTerm(b.id, months)) return Object.assign({}, b, {fee:bFee, rate:0, term:months, capped:false, na:true, pay:0, over:0});
@@ -2144,7 +2188,7 @@ T7P4_T8_PANGO = r'''
 
 
 def apply(text):
-    return pin_t7p4(pin_t4la_t4lp_t7a_bonus_fee(pin_t7a4_bonus_fee(pin_t4l_mt(pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))))))))))))
+    return pin_km_rop(pin_t7p4(pin_t4la_t4lp_t7a_bonus_fee(pin_t7a4_bonus_fee(pin_t4l_mt(pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text)))))))))))))))))))))
 
 
 def main():
