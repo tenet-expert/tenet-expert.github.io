@@ -201,7 +201,7 @@
       const creditMpt=q.credit;
       const banksMpt=[{id:"sovcom", name:"Совкомбанк", rate:q.rate, term:q.termAfter, capped:!q.early && q.term!==months, termNote:q.early?(q.termAfter+" мес. вместо "+q.term+" · досрочное не меняет платёж"):"", payMpt:q.pay, overMpt:q.over}];
       const priceReg=Math.max(0, (m&&m.rrc?m.rrc:f.rrc)-(useTi&&m&&m.ti?m.ti:0));
-      const fee=typeof KM_BANK_FEE==="number"?KM_BANK_FEE:30000;
+      const fee=(typeof kmRopFeeZero==="function"&&kmRopFeeZero())?0:(typeof KM_BANK_FEE==="number"?KM_BANK_FEE:30000);/*km-rop-fee*/
       const extras=addons+pack+fee;
       const downReg=downMode==="pct"?Math.round(priceReg*Math.max(0,downPct)/100):Math.max(0,Math.min(priceReg,down));
       const creditReg=Math.max(0, priceReg-downReg+extras);
@@ -209,7 +209,7 @@
       const banks=(typeof KM_BANKS!=="undefined"?KM_BANKS:[{id:"sovcom",name:"Совкомбанк",rate:19.2}]).map(b=>{
         const look=typeof kmBankRate==="function"?kmBankRate(b.id, rateGroup, months, downMode==="pct"?downPct:(priceReg>0?Math.round(downReg*1000/priceReg)/10:0)):{rate:b.rate||19.2, term:months, capped:false};
         const term=look.term||months;
-        const bFee=b.fee??fee;
+        const bFee=(typeof kmRopFeeZero==="function"&&kmRopFeeZero())?0:(b.fee??fee);/*km-rop-fee*/
         const bExtras=addons+pack+bFee;
         const bCredit=Math.max(0, priceReg-downReg+bExtras);
         const pay=typeof calcPay==="function"?calcPay(priceReg+bExtras, downReg, term, look.rate):0;

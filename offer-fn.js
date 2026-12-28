@@ -116,6 +116,9 @@
       if(typeof kmRopFlag==="boolean") return kmRopFlag;
       try{ return localStorage.getItem("tenet-km-rop")==="1"; }catch(e){ return false; }
     }
+    function kmRopFeeZero(){/*km-rop-fee: при «РОП» комиссия банка / ДМС = 0*/
+      return typeof kmRopOn==="function"&&kmRopOn();
+    }
     function kmMgrModel(model){
       const table=typeof KM_MGR_OVR!=="undefined"?KM_MGR_OVR:null;
       if(!table||!model||!table.models) return model;
@@ -192,7 +195,7 @@
         down=Math.round(carPrice*downPct/100);
       }else downPct=carPrice>0?Math.round(down*1000/carPrice)/10:0;
       down=Math.max(0, Math.min(carPrice, down));
-      const feeDefault=typeof KM_BANK_FEE==="number"?KM_BANK_FEE:100000;
+      const feeDefault=(typeof kmRopFeeZero==="function"&&kmRopFeeZero())?0:(typeof KM_BANK_FEE==="number"?KM_BANK_FEE:100000);/*km-rop-fee*/
       const fee=useLoan?feeDefault:0;
       const extras=useLoan?(addons+pack+fee):0;
       const credit=Math.max(0, carPrice-down+extras);
@@ -201,7 +204,7 @@
       const packEq=typeof offerPack==="function"?offerPack(m.id):null;
       const rateGroup=typeof kmRateGroup==="function"?kmRateGroup(m):"t4l_t7";
       const banks=(useLoan && typeof KM_BANKS!=="undefined"?KM_BANKS:[]).map(b=>{
-        const bFee=b.fee??feeDefault;
+        const bFee=(typeof kmRopFeeZero==="function"&&kmRopFeeZero())?0:(b.fee??feeDefault);/*km-rop-fee*/
         if(!offerBankHasTerm(b.id, months)) return {name:b.name, id:b.id, rate:0, term:months, pay:0, fee:bFee, na:true};
         const bExtras=useLoan?(addons+pack+bFee):0;
         const look=typeof kmBankRate==="function"?kmBankRate(b.id, rateGroup, months, downPct):{rate:19.2, term:months};
