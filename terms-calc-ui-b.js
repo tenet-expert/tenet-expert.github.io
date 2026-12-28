@@ -421,6 +421,14 @@ select.km-term:hover{border-color:#b7a894}
 select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(200,30,43,.16)}
 .km-layout > .t7p4-t8-prio{grid-column:1;min-width:0;max-width:100%;box-sizing:border-box}
 @media(min-width:720px) and (max-width:1099px){.km-layout.km-3 > .t7p4-t8-prio{grid-column:1 / -1}}
+.km-pays > .t7p4-t8-prio,.km-pays > .t7p4-pango-t8{min-width:0;max-width:100%;box-sizing:border-box;margin-top:0}
+@media(min-width:1100px){
+  .km-stage.km-4 .km-pays > .t7p4-direct{grid-column:1;grid-row:1}
+  .km-stage.km-4 .km-pays > .t7p4-t8-prio{grid-column:1;grid-row:2}
+  .km-stage.km-4 .km-pays > .t7p4-fleet{grid-column:2;grid-row:1}
+  .km-stage.km-4 .km-pays > .t7p4-pango{grid-column:3;grid-row:1}
+  .km-stage.km-4 .km-pays > .t7p4-pango-t8{grid-column:3;grid-row:2}
+}
 
 .pay-split{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
 @media (min-width:720px){.pay-split{grid-template-columns:1fr 1fr;align-items:start;gap:16px}}
@@ -508,14 +516,15 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
           <input type="hidden" id="cDownMode" value="${downMode}" />
           <p class="calc-note">${rub(down)} ₽${downMode==="pct"?" · "+downPct+"% от цены авто":" · ≈ "+downPct+"%"}${(showMpt||showSub||showFleet)?` · ${showFleet?"флит":"субс. бренда"}: ${rub(priceMpt)} − ПВ в авто ${rub(downMptCar)} = тело ${rub(creditMpt)}`:""}</p>
         </div>${altPick}<div class="km-pays">
-          <div class="pay-col std km-pay">
+          <div class="pay-col std km-pay${t7p4NoDcCr?" t7p4-direct":""}">
             <p class="eyebrow">Директ</p>
             <p class="calc-note">ПВ ${rub(down)} · тело ${rub(credit)}</p>
             ${kmPayRows(banks,"pay","over")}
             <p class="calc-note">${isPlus?"Ставки TENET PLUS, ИП 1938/И.":"Ставки TENET ФИНАНС, ИП 3172/И."} Кредит = авто ${rub(price)} − ПВ + Д/О ${rub(addons)} + каско ${rub(pack)} + комиссия банка.</p>
             ${plusAltDirect}
           </div>
-          <div class="pay-col ${showSub?"sub":"mpt"} km-pay">
+          ${t7p4NoDcCr?kmT7p4T8Offer({useTi, useDcTi, dcTi, spec, addons, pack:useLoan?(pack||150000):150000, months, downMode, down, downPct, useLoan}):""}
+          <div class="pay-col ${showSub?"sub":"mpt"} km-pay${t7p4NoDcCr?" t7p4-fleet":""}">
             <p class="eyebrow">${showFleet||isPlus?"Флит · Совкомбанк 19,2%":showSub?"Флит · субсидия бренда":"Флит · Совкомбанк 19,2%"}</p>
             ${typeof fleetBodyTop==="function"?fleetBodyTop(qFleet):""}
             ${kmPayRows(banksMpt,"payMpt","overMpt")}
@@ -528,7 +537,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
             </details>
             ${plusAltFleet}
           </div>
-          ${pShow?`<div class="pay-col pango km-pay">
+          ${pShow?`<div class="pay-col pango km-pay${t7p4NoDcCr?" t7p4-pango":""}">
             <p class="eyebrow">Спеццена · PANGO</p>
             <p class="eyebrow" style="margin-top:8px">18,4% без комиссий</p>
             <div class="bank-row pay-top"><span><b>Платёж</b><br/><small>${pRateA}% · ${months} мес. · переплата ~${rub(Math.round(pOverA))}</small></span><span class="pay">${rub(Math.round(pPayA))} ₽</span></div>
@@ -545,7 +554,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
               ${finDelta?`<div class="bank-row"><span>Д/О и каско сверх нормы</span><span class="pay">${finDelta>0?"+":"−"} ${rub(Math.abs(finDelta))}</span></div>`:""}
               <div class="bank-row"><span>НСС 0,89% × ${pYearsLabel} ${pYearsWord}</span><span class="pay">${rub(pNss)}</span></div>
             </details>
-          </div>`:""}</div></div>`: `<div class="km-right">
+          </div>`:""}${t7p4NoDcCr&&pShow?kmT7p4T8Pango({useTi, useDcTi, down, months, finDelta}):""}</div></div>`: `<div class="km-right">
             ${useLoan?`<div class="card">
               <p class="eyebrow">Кредит · ${escape(m.name)}</p>
               <p class="calc-note">ПВ от цены авто ${rub(price)} ₽, без Д/О и каско. В кредит входят авто − ПВ, Д/О, каско расширенное и комиссия банка.</p>
@@ -574,7 +583,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
           </div>`}
           ${!mtPlain&&((useLoan&&showSplit)||pShow)?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}
         </div>
-        ${t7p4NoDcCr?`<div class="km-layout${mtPlain?"":pShow?" km-4":useLoan&&showSplit?" km-3":""}">${kmT7p4T8Offer({useTi, useDcTi, dcTi, spec, addons, pack:useLoan?(pack||150000):150000, months, downMode, down, downPct, useLoan})}</div>`:""}<!--t7p4-t8-prio-->`;
+        ${t7p4NoDcCr&&!((useLoan&&showSplit)||pShow)?`<div class="km-layout">${kmT7p4T8Offer({useTi, useDcTi, dcTi, spec, addons, pack:useLoan?(pack||150000):150000, months, downMode, down, downPct, useLoan})}</div>`:""}<!--t7p4-t8-prio-->`;
     }
     function kmT7p4T8Offer(opts){
       /* Приоритетное предложение T8 Prime 4WD под расчётом T7 Prime 4WD. КМ только здесь: −100 с ТИ / 0 без ТИ. Сама t8p4 остаётся 0/50. */
@@ -638,7 +647,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
       if(dcTi) bits.push("ДЦ ТИ −"+rub(dcTi));
       if(spec) bits.push("спец −"+rub(spec));
       const discTxt=bits.length?bits.join(" · "):"без скидок";
-      return `<div class="card km-disc t7p4-t8-prio" style="margin-top:14px;border:1.5px solid #1b7f3a;box-shadow:inset 4px 0 0 #1b7f3a">
+      return `<div class="card t7p4-t8-prio" style="margin-top:14px;border:1.5px solid #1b7f3a;box-shadow:inset 4px 0 0 #1b7f3a">
         <p class="eyebrow" style="color:#146c2e">Приоритет · TENET T8 Prime 4WD <span style="background:#1b7f3a;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:6px;letter-spacing:.04em">ПРИОРИТЕТ</span></p>
         <p class="calc-note">Расчёт кредита рядом с T7 Prime 4WD. КМ этого предложения −100 с трейд-ином / 0 без трейд-ина. КМ самой T8 Prime 4WD в её калькуляторе не меняется.</p>
         <p class="calc-note">РРЦ ${rub(rrc)} · ${discTxt} · цена авто ${rub(price)} · ПВ ${rub(down)} · ${pctUsed}% · ${months} мес.</p>
@@ -646,6 +655,51 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
         <div class="note-box" style="margin-top:10px">КМ без НДС <b>${rub(Math.round(kmNow/1000)*1000)} ₽</b> · фикс ${kmFix} тыс. ${useTi?"с трейд-ином":"без трейд-ина"} · сейчас ${Math.round(kmK)} тыс. · ${ok?"на фиксе":"вне фикса"}</div>
         <p class="calc-note">Ставки TENET ФИНАНС, группа T8. Скидка ДЦ за кредит в этом блоке не применяется. Тот же процент взноса, срок, Д/О и каско, что в расчёте T7, если кредит включён; иначе ПВ 20% и 60 мес.</p>
         <button type="button" class="chip" data-km-id="t8p4">Открыть T8 Prime 4WD</button>
+      </div>`;
+    }
+
+    function kmT7p4T8Pango(opts){
+      /* Pango T8 Prime 4WD под колонкой Pango T7. Спеццена только из pangoOf("t8p4") / PANGO_FIX / PANGO_BG. */
+      const pg=(typeof pangoOf==="function")?pangoOf("t8p4"):((typeof PANGO_BG!=="undefined"&&PANGO_BG.t8p4)||(typeof PANGO_FIX!=="undefined"&&PANGO_FIX.t8p4)||null);
+      if(!pg || !(Number(pg.cash)>0) || !(Number(pg.ti)>0)) return "";
+      const withTi=!!(opts&&(opts.useTi||opts.useDcTi));
+      const pFix=withTi?Number(pg.ti):Number(pg.cash);
+      const down=Math.max(0, Number(opts&&opts.down)||0);
+      const pDownP=Math.max(0, Math.min(pFix, down));
+      const months=Math.max(1, Math.round(Number(opts&&opts.months)||60));
+      const finDelta=Number(opts&&opts.finDelta)||0;
+      const pBundle=typeof PANGO_BUNDLE==="number"?PANGO_BUNDLE:150000;
+      const pRateA=typeof PANGO_RATE_A==="number"?PANGO_RATE_A:18.4;
+      const pRateB=typeof PANGO_RATE_B==="number"?PANGO_RATE_B:15.4;
+      const pNssRate=typeof PANGO_NSS==="number"?PANGO_NSS:0.0089;
+      const pYears=months/12;
+      const pYearsLabel=Math.abs(pYears-Math.round(pYears))<0.05?String(Math.round(pYears)):pYears.toFixed(1);
+      const yNum=Number(pYearsLabel);
+      const pYearsWord=(yNum===1)?"год":(yNum>1&&yNum<5&&Math.abs(yNum-Math.round(yNum))<0.05?"года":"лет");
+      const pBase=Math.max(0, pFix-pDownP)+pBundle+finDelta;
+      const pNss=Math.round(pBase*pNssRate*pYears);
+      const pCreditB=pBase+pNss;
+      const pPayA=typeof calcPay==="function"?calcPay(pBase+pDownP, pDownP, months, pRateA):0;
+      const pPayB=typeof calcPay==="function"?calcPay(pCreditB+pDownP, pDownP, months, pRateB):0;
+      const pOverA=pPayA*months-pBase;
+      const pOverB=pPayB*months-pCreditB;
+      return `<div class="pay-col pango km-pay t7p4-pango-t8">
+        <p class="eyebrow">Спеццена · Pango · T8 Prime 4WD</p>
+        <p class="eyebrow" style="margin-top:8px">18,4% без комиссий</p>
+        <div class="bank-row pay-top"><span><b>Платёж</b><br/><small>${pRateA}% · ${months} мес. · переплата ~${rub(Math.round(pOverA))}</small></span><span class="pay">${rub(Math.round(pPayA))} ₽</span></div>
+        <div class="bank-row"><span>Тело кредита</span><span class="pay">${rub(pBase)}</span></div>
+        <p class="eyebrow" style="margin-top:8px">15,4% · НСС в теле</p>
+        <div class="bank-row pay-top"><span><b>Платёж</b><br/><small>${pRateB}% · ${months} мес. · переплата ~${rub(Math.round(pOverB))}</small></span><span class="pay">${rub(Math.round(pPayB))} ₽</span></div>
+        <div class="bank-row"><span>Тело с НСС</span><span class="pay">${rub(pCreditB)}</span></div>
+        <details class="calc-more">
+          <summary>Подробности расчёта</summary>
+          <p class="calc-note">Спеццена T8 Prime 4WD. Фикс ${withTi?"с трейд-ин":"без трейд-ин"} ${rub(pFix)}. Каско + GAP + ДМС ${rub(pBundle)} всегда в кредите.</p>
+          <div class="bank-row"><span>Цена авто</span><span class="pay">${rub(pFix)}</span></div>
+          <div class="bank-row"><span>Первый взнос</span><span class="pay">${rub(pDownP)}</span></div>
+          <div class="bank-row"><span>Каско + GAP + ДМС</span><span class="pay">${rub(pBundle)}</span></div>
+          ${finDelta?`<div class="bank-row"><span>Д/О и каско сверх нормы</span><span class="pay">${finDelta>0?"+":"−"} ${rub(Math.abs(finDelta))}</span></div>`:""}
+          <div class="bank-row"><span>НСС 0,89% × ${pYearsLabel} ${pYearsWord}</span><span class="pay">${rub(pNss)}</span></div>
+        </details>
       </div>`;
     }
     function calcVinBar(){
