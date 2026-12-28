@@ -1,9 +1,43 @@
 {
- "generated": "2026-12-28T04:32:00+00:00",
- "stock_updated": "28.12.2026 07:26 MSK",
+ "generated": "2026-12-28T14:39:08+00:00",
+ "stock_updated": "28.12.2026 17:26 MSK",
  "window_days": 14,
- "snapshots": 38,
+ "snapshots": 37,
  "events": [
+  {
+   "ts": "2026-12-28T18:38:47+04:00",
+   "updated": "28.12.2026 17:26 MSK",
+   "type": "gone",
+   "cat": "stock",
+   "vin": "EDELB31B4TE153682",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Белый",
+   "text": "Ушёл со склада: T4L Актив"
+  },
+  {
+   "ts": "2026-12-28T18:38:47+04:00",
+   "updated": "28.12.2026 17:26 MSK",
+   "type": "reserved",
+   "cat": "stock",
+   "vin": "EDELB31B0TE154098",
+   "model": "t4l",
+   "trim": "Актив",
+   "color": "Белый",
+   "text": "Бронь: T4L Актив"
+  },
+  {
+   "ts": "2026-12-28T12:40:35Z",
+   "updated": "",
+   "type": "terms",
+   "cat": "spec",
+   "vin": "",
+   "model": "",
+   "trim": "",
+   "color": "",
+   "text": "Спец T4L Актив 2WD: 2 250 000 нал / 2 200 000 с трейд-ином",
+   "sha": "4c9abf1"
+  },
   {
    "ts": "2026-12-27T08:32:23+04:00",
    "updated": "27.12.2026 07:27 MSK",
