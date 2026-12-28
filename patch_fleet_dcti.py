@@ -365,7 +365,6 @@ PLUS_CARS = [
     {"vin": "EDEMD31B1TE160359", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Чёрный", "status": "in", "note": "В салоне · с 24.12.2026", "rrc": 3290000, "spec": True},
     {"vin": "EDEMD31B1TE160328", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Чёрный", "status": "in", "note": "В салоне · с 25.12.2026", "rrc": 3290000},
     {"vin": "EDEMB31B1TE146578", "model": "pl6", "name": "L6", "trim": "Ультра", "color": "Серебристый", "status": "in", "note": "В салоне · с 24.12.2026", "rrc": 3060000, "spec": True},
-    {"vin": "EDEMD31B1TE160801", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Оранжевый", "status": "in", "note": "В салоне · с 16.12.2026", "rrc": 3290000, "spec": True},
 ]
 STOCK_RE = re.compile(r'(const STOCK = \[)(.*?)(\];)', re.S)
 
