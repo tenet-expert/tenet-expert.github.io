@@ -2187,8 +2187,42 @@ T7P4_T8_PANGO = r'''
 '''
 
 
+def pin_t4la_spec(text):
+    """28.12.2026: спец T4L Актив 2WD (t4la) 2 250 000 / 2 200 000.
+    Было 2 150 000 / 2 100 000. TERMS_BG / PANGO_BG и t4lmt не трогать."""
+    text = text.replace("t4la:{cash:2150000,ti:2100000}", "t4la:{cash:2250000,ti:2200000}")
+    text = text.replace("t4la:{cash:2150000,ti:2050000}", "t4la:{cash:2250000,ti:2200000}")
+    text = text.replace("t4la:{cash:2200000,ti:2150000}", "t4la:{cash:2250000,ti:2200000}")
+    for trim in ("Active", "Актив"):
+        for old in ("2 150 нал, 2 100 ТИ", "2 150 нал, 2 050 ТИ", "2 200 нал, 2 150 ТИ"):
+            text = text.replace(
+                '{model:"T4L",trim:"%s",price:"%s"}' % (trim, old),
+                '{model:"T4L",trim:"%s",price:"2 250 нал, 2 200 ТИ"}' % trim,
+            )
+    spec_ch = (
+        '    const SPEC_TODAY_CH = { /* 28.12.2026: спец T4L Актив 2WD 2 250 / 2 200 (было 2 150 / 2 100); 20.12 T7 Актив оставлен; w = было (нал, ТИ, тыс.) */\n'
+        '      "t7|актив 2wd":{a:"up",b:"up",w:[2450,2350]},\n'
+        '      "t4l|актив":{a:"up",b:"up",w:[2150,2100]}\n'
+        '    };\n'
+    )
+    if "const SPEC_TODAY_CH" in text and '"t4l|актив"' not in text:
+        text2, n = re.subn(
+            r"    const SPEC_TODAY_CH = \{ /\*.*?\*/\n.*?    \};\n",
+            spec_ch,
+            text,
+            count=1,
+            flags=re.S,
+        )
+        if n:
+            text = text2
+            print("km-fix: pin T4L Active spec mark")
+    if "t4la:{cash:2250000,ti:2200000}" in text:
+        print("km-fix: pin T4L Active spec 2250/2200")
+    return text
+
+
 def apply(text):
-    return pin_km_rop(pin_t7p4(pin_t4la_t4lp_t7a_bonus_fee(pin_t7a4_bonus_fee(pin_t4l_mt(pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text)))))))))))))))))))))
+    return pin_t4la_spec(pin_km_rop(pin_t7p4(pin_t4la_t4lp_t7a_bonus_fee(pin_t7a4_bonus_fee(pin_t4l_mt(pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))))))))))))))
 
 
 def main():

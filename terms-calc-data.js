@@ -34,7 +34,7 @@
       ]}
     ];
     const TERMS_INV = [
-      {model:"T4L",trim:"Active",price:"2 150 нал, 2 100 ТИ"},
+      {model:"T4L",trim:"Active",price:"2 250 нал, 2 200 ТИ"},
       {model:"T4L",trim:"Prime",price:"2 350 нал, 2 300 ТИ"},
       {model:"T4L",trim:"Active 4WD",price:"2 450 нал, 2 350 ТИ"},
       {model:"T4L",trim:"Prime 4WD",price:"2 550 нал, 2 450 ТИ"},
@@ -56,7 +56,7 @@
       {model:"L6",trim:"Ultra 4WD",price:"2 900 нал, 2 800 ТИ"}
     ];
     const PANGO_FIX = {
-      t4la:{cash:2150000,ti:2100000},
+      t4la:{cash:2250000,ti:2200000},
       t4lp:{cash:2350000,ti:2300000},
       t4la4:{cash:2450000,ti:2350000},
       t4lp4:{cash:2550000,ti:2450000},
