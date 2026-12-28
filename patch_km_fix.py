@@ -10,6 +10,7 @@
    VIN-фиксы KM_FORK (07.11: из KM_CORRIDOR и TERMS_PRIO), приоритет по VIN и TENET+ 0/0 не меняются (они уже фиксы).
 2. Кредит T7 (18.11.2026, отменяет правило «t7p cr 0»): t7p / t7a4 / t7p4 =
    cr 50 000 / crBack 30 000; t7a (Актив 2WD) всегда cr 0 / crBack 0.
+   28.12.2026: у t7p4 «Выгодный кредит» 50/30 остаётся; скрывается только скидка ДЦ за кредит.
    NO_CREDIT = {t7a}, чтобы синк из Sheet не повесил 50/30 на Актив 2WD.
 
 3. Нал (27.10 21:43): скидка ДЦ под тот же фикс КМ, что и в кредите; потолок T9 30% РРЦ; КП переносит скидку.
@@ -1828,8 +1829,231 @@ def pin_t4la_t4lp_t7a_bonus_fee(text):
     return text[:sp[0]] + block + text[sp[1]:]
 
 
+def pin_t7p4(text):
+    """28.12.2026: T7 Prime 4WD — «Выгодный кредит» 50/30 остаётся.
+    Скрывается только скидка ДЦ за кредит; от ДЦ остаётся ТИ 100 000.
+    Под расчётом — приоритетный кредит T8 Prime 4WD с КМ −100/0 только в этом блоке.
+    UI-пин только после cash-fix (apply / patch_issue), иначе якорь нала пропадёт."""
+    text = pin_t7p4_calc(text)
+    text = pin_t7p4_offer(text)
+    return text
+
+
+def pin_t7p4_calc(text):
+    start = text.find("    function calcKm(){")
+    end = text.find("\n    function calc(", start)
+    if start < 0 or end < 0:
+        return text
+    chunk = text[start:end]
+    orig = chunk
+    if "t7p4-no-dc-cr" not in chunk:
+        old = '      const hasDealCr=m.cr>0;'
+        new = (
+            '      const t7p4NoDcCr=!!(m&&m.id==="t7p4");/*t7p4-no-dc-cr*/\n'
+            '      const hasDealCr=m.cr>0;'
+        )
+        if old in chunk:
+            chunk = chunk.replace(old, new, 1)
+    # если прошлый пин спрятал импортёрский кредит — вернуть галочку «Выгодный кредит»
+    chunk = chunk.replace('const hasDealCr=m.cr>0 && !t7p4NoDcCr;', 'const hasDealCr=m.cr>0;')
+    chunk = chunk.replace(
+        'const dealCrLabel=["t7p","t7a4"].includes(m.id)?"Выгодный кредит":"Прямая скидка";',
+        'const dealCrLabel=["t7p","t7a4","t7p4"].includes(m.id)?"Выгодный кредит":"Прямая скидка";',
+    )
+    chunk = chunk.replace(
+        'const dealCrNeedsLoan=["t7p","t7a4"].includes(m.id);',
+        'const dealCrNeedsLoan=["t7p","t7a4","t7p4"].includes(m.id);',
+    )
+    for old_dc, new_dc in (
+        ('const useDcCr=useLoan && kmVal("kmUseDcCr", false);',
+         'const useDcCr=useLoan && !t7p4NoDcCr && kmVal("kmUseDcCr", false);'),
+        ('const useDcCr=useLoan?kmVal("kmUseDcCr", false):kmVal("kmUseDcCash", false);/*km-cash-fix*/',
+         'const useDcCr=t7p4NoDcCr?false:(useLoan?kmVal("kmUseDcCr", false):kmVal("kmUseDcCash", false));/*km-cash-fix*/'),
+        ('const useDcCr=noKM?false:(useLoan?kmVal("kmUseDcCr", false):kmVal("kmUseDcCash", false));/*km-cash-fix*/',
+         'const useDcCr=(noKM||t7p4NoDcCr)?false:(useLoan?kmVal("kmUseDcCr", false):kmVal("kmUseDcCash", false));/*km-cash-fix*/'),
+        ('const useDcCr=mtPlain||noKM?false:(useLoan?kmVal("kmUseDcCr", false):kmVal("kmUseDcCash", false));/*km-cash-fix*/',
+         'const useDcCr=(mtPlain||noKM||t7p4NoDcCr)?false:(useLoan?kmVal("kmUseDcCr", false):kmVal("kmUseDcCash", false));/*km-cash-fix*/'),
+    ):
+        if old_dc in chunk and new_dc not in chunk:
+            chunk = chunk.replace(old_dc, new_dc, 1)
+    if "mtPlain||noKM||t7p4NoDcCr?" not in chunk:
+        chunk = chunk.replace("mtPlain||noKM?", "mtPlain||noKM||t7p4NoDcCr?")
+    chunk = chunk.replace("${!noKM&&!useLoan?`<label class=\"check-row\"><input id=\"kmUseDcCash\"",
+                          "${!noKM&&!t7p4NoDcCr&&!useLoan?`<label class=\"check-row\"><input id=\"kmUseDcCash\"")
+    chunk = chunk.replace("${!noKM&&!useLoan&&useDcCr?`<label class=\"field\"",
+                          "${!noKM&&!t7p4NoDcCr&&!useLoan&&useDcCr?`<label class=\"field\"")
+    chunk = chunk.replace("${!useLoan?`<label class=\"check-row\"><input id=\"kmUseDcCash\"",
+                          "${!t7p4NoDcCr&&!useLoan?`<label class=\"check-row\"><input id=\"kmUseDcCash\"")
+    if "t7p4-t8-prio" not in chunk:
+        helper = T7P4_T8_HELPER
+        if "function kmT7p4T8Offer(" not in text:
+            # helper lives next to calcKm
+            pass
+        needle = None
+        for cand in (
+            '${!mtPlain&&((useLoan&&showSplit)||pShow)?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}\n        </div>`;',
+            '${!mtPlain&&((useLoan&&showSplit)||pShow)?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}\n        </div>\n        ${t7p4NoDcCr?`<div class="km-layout${mtPlain?"":pShow?" km-4":useLoan&&showSplit?" km-3":""}">${kmT7p4T8Offer({useTi, useDcTi, dcTi, spec, addons, pack:useLoan?(pack||150000):150000, months, downMode, down, downPct, useLoan})}</div>`:""}<!--t7p4-t8-prio-->`;',
+        ):
+            if cand in chunk:
+                needle = cand
+                break
+        if needle and "t7p4-t8-prio" not in needle:
+            chunk = chunk.replace(
+                needle,
+                '${!mtPlain&&((useLoan&&showSplit)||pShow)?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}\n        </div>\n        ${t7p4NoDcCr?`<div class="km-layout${mtPlain?"":pShow?" km-4":useLoan&&showSplit?" km-3":""}">${kmT7p4T8Offer({useTi, useDcTi, dcTi, spec, addons, pack:useLoan?(pack||150000):150000, months, downMode, down, downPct, useLoan})}</div>`:""}<!--t7p4-t8-prio-->`;',
+                1,
+            )
+        if "function kmT7p4T8Offer(" not in chunk and "function kmT7p4T8Offer(" not in text[end:end+80]:
+            insert_at = chunk.rfind("    function calcVinBar(){")
+            if insert_at < 0:
+                insert_at = len(chunk)
+            chunk = chunk[:insert_at] + T7P4_T8_HELPER + chunk[insert_at:]
+    chunk = chunk.replace(
+        '${t7p4NoDcCr?kmT7p4T8Offer({useTi, useDcTi, dcTi, spec, addons, pack:useLoan?(pack||150000):150000, months, downMode, down, downPct, useLoan}):""}<!--t7p4-t8-prio-->`;',
+        '${t7p4NoDcCr?`<div class="km-layout${mtPlain?"":pShow?" km-4":useLoan&&showSplit?" km-3":""}">${kmT7p4T8Offer({useTi, useDcTi, dcTi, spec, addons, pack:useLoan?(pack||150000):150000, months, downMode, down, downPct, useLoan})}</div>`:""}<!--t7p4-t8-prio-->`;',
+    )
+    chunk = chunk.replace(
+        'return `<div class="card t7p4-t8-prio"',
+        'return `<div class="card km-disc t7p4-t8-prio"',
+    )
+    if ".km-layout > .t7p4-t8-prio{" not in chunk and "select.km-term:focus" in chunk:
+        chunk = chunk.replace(
+            "select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(200,30,43,.16)}",
+            "select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(200,30,43,.16)}\n"
+            ".km-layout > .t7p4-t8-prio{grid-column:1;min-width:0;max-width:100%;box-sizing:border-box}\n"
+            "@media(min-width:720px) and (max-width:1099px){.km-layout.km-3 > .t7p4-t8-prio{grid-column:1 / -1}}",
+            1,
+        )
+    if chunk != orig:
+        print("km-fix: pin T7 Prime 4WD calc")
+        text = text[:start] + chunk + text[end:]
+    elif "function kmT7p4T8Offer(" not in text and "    function calcVinBar(){" in text:
+        text = text.replace("    function calcVinBar(){", T7P4_T8_HELPER + "    function calcVinBar(){", 1)
+        print("km-fix: pin T7 Prime 4WD T8 helper")
+    return text
+
+
+def pin_t7p4_offer(text):
+    text = text.replace(
+        'const showDealCr=(m.cr||0)>0 && m.id!=="t7p4" && (m.id!=="t7p" || useLoan);',
+        'const showDealCr=(m.cr||0)>0 && (m.id!=="t7p" || useLoan);',
+    )
+    text = text.replace(
+        '${d.m.id==="t7p"?"Выгодный кредит":"Программа кредита"}',
+        '${["t7p","t7a4","t7p4"].includes(d.m.id)?"Выгодный кредит":"Программа кредита"}',
+    )
+    if "t7p4-no-dc-cr" not in text[text.find("function offerDeal(") if "function offerDeal(" in text else 0:]:
+        text = text.replace(
+            'const useDcCr=useLoan && (S?!!S.useDcCr:offerOn("ofDcCr"));',
+            'const t7p4NoDcCr=!!(m&&m.id==="t7p4");/*t7p4-no-dc-cr*/\n      const useDcCr=useLoan && !t7p4NoDcCr && (S?!!S.useDcCr:offerOn("ofDcCr"));',
+            1,
+        )
+        text = text.replace(
+            'const useDcCr=(S?!!S.useDcCr:offerOn("ofDcCr"));/*km-cash-fix*/',
+            'const t7p4NoDcCr=!!(m&&m.id==="t7p4");/*t7p4-no-dc-cr*/\n      const useDcCr=!t7p4NoDcCr && (S?!!S.useDcCr:offerOn("ofDcCr"));/*km-cash-fix*/',
+            1,
+        )
+    text = text.replace(
+        '${d.noKM?"":`${d.useLoan?`<label class="check-row"><input id="ofDcCr"',
+        '${d.noKM||(d.m&&d.m.id==="t7p4")?"":`${d.useLoan?`<label class="check-row"><input id="ofDcCr"',
+    )
+    text = text.replace(
+        '${d.noKM?"":`${d.useLoan&&d.useDcCr?offerField("Скидка ДЦ за кредит, ₽"',
+        '${d.noKM||(d.m&&d.m.id==="t7p4")?"":`${d.useLoan&&d.useDcCr?offerField("Скидка ДЦ за кредит, ₽"',
+    )
+    # после km-cash-fix галочка ДЦ есть и в нале
+    text = text.replace(
+        '<label class="check-row"><input id="ofDcCr" type="checkbox" ${d.useDcCr?"checked":""} /> <span>${d.useLoan?"Скидка ДЦ за кредит":"Скидка ДЦ"}</span></label>',
+        '${d.m&&d.m.id==="t7p4"?"":`<label class="check-row"><input id="ofDcCr" type="checkbox" ${d.useDcCr?"checked":""} /> <span>${d.useLoan?"Скидка ДЦ за кредит":"Скидка ДЦ"}</span></label>`}',
+    )
+    text = text.replace(
+        'useDcCr:useLoan && on("kmUseDcCr"),',
+        'useDcCr:useLoan && kmId!=="t7p4" && on("kmUseDcCr"),',
+    )
+    text = text.replace(
+        'useDcCr:useLoan?on("kmUseDcCr"):on("kmUseDcCash"),',
+        'useDcCr:kmId!=="t7p4" && (useLoan?on("kmUseDcCr"):on("kmUseDcCash")),',
+    )
+    return text
+
+
+T7P4_T8_HELPER = r'''    function kmT7p4T8Offer(opts){
+      /* Приоритетное предложение T8 Prime 4WD под расчётом T7 Prime 4WD. КМ только здесь: −100 с ТИ / 0 без ТИ. Сама t8p4 остаётся 0/50. */
+      const t8=(typeof KM_MODELS!=="undefined"?KM_MODELS:[]).find(x=>x&&x.id==="t8p4");
+      if(!t8) return "";
+      const useTi=!!(opts&&opts.useTi);
+      const useDcTi=!!(opts&&opts.useDcTi);
+      const dcTi=useDcTi?Math.max(0, Number(opts.dcTi)||(typeof KM_DC_DEF==="number"?KM_DC_DEF:100000)):0;
+      const spec=Math.max(0, Number(opts&&opts.spec)||0);
+      const addons=Math.max(0, Number(opts&&opts.addons)||0);
+      const pack=Math.max(0, Number(opts&&opts.pack)||150000);
+      const casco=Math.min(pack, 80000);
+      const card=Math.max(0, pack-80000);
+      const months=Math.max(1, Math.round(Number(opts&&opts.months)||60));
+      const downPct=Math.max(1, Math.min(99, Math.round(Number(opts&&opts.downPct)||20)));
+      const rrc=Number(t8.rrc)||0;
+      const invoice=Number(t8.dealer)||0;
+      const tiAmt=useTi?(Number(t8.ti)||0):0;
+      const tiBack=useTi?(Number(t8.tiBack)||0):0;
+      const discount=tiAmt+spec+dcTi;
+      const carPrice=Math.max(0, rrc-discount);
+      const bonus=invoice>0?(invoice/t8.vat)*t8.bonus:0;
+      const margin=rrc-invoice;
+      const iron=margin-discount+tiBack+bonus*1.2;
+      const kmNow=(addons*0.3+casco*0.3+card*0.8+iron)/t8.vat-carPrice*t8.fee;
+      const kmK=kmNow/1000;
+      const kmFix=useTi?-100:0;
+      const ok=kmK+0.05>=kmFix && kmK-0.05<=kmFix;
+      const price=Math.round(carPrice);
+      const downMode=opts&&opts.downMode==="sum"?"sum":"pct";
+      let down=downMode==="sum"?Math.max(0, Math.min(price, Math.round(Number(opts&&opts.down)||0))):Math.round(price*downPct/100);
+      const pctUsed=price>0?Math.round(down*1000/price)/10:downPct;
+      const feeDefault=typeof KM_BANK_FEE==="number"?KM_BANK_FEE:100000;
+      const rateGroup=typeof kmRateGroup==="function"?kmRateGroup(t8):"t4_t8";
+      const banks=(typeof KM_BANKS!=="undefined"?KM_BANKS:[]).map(b=>{
+        const bFee=b.fee??feeDefault;
+        const bExtras=addons+pack+bFee;
+        const bCredit=Math.max(0, price-down+bExtras);
+        if(typeof kmBankHasTerm==="function" && !kmBankHasTerm(b.id, months)) return Object.assign({}, b, {fee:bFee, rate:0, term:months, capped:false, na:true, pay:0, over:0});
+        const look=typeof kmBankRate==="function"?kmBankRate(b.id, rateGroup, months, pctUsed):{rate:b.rate||0, term:months, capped:false};
+        const term=look.term||months;
+        const pay=typeof calcPay==="function"?calcPay(price+bExtras, down, term, look.rate):0;
+        return Object.assign({}, b, {fee:bFee, rate:look.rate, term, capped:!!look.capped, na:false, pay, over:pay*term-bCredit});
+      });
+      const rows=banks.map(b=>{
+        const yearsWant=Math.round(months/12);
+        const yearsHave=Math.round(b.term/12);
+        const note=b.na?"нет срока":(b.capped?`нет ${yearsWant} ${yearsWant===1?"года":"лет"} · считаем ${b.term} мес. (${yearsHave} ${yearsHave===1?"год":yearsHave<5?"года":"лет"})`:`${b.term} мес.`);
+        const pay=b.na?0:Math.round(b.pay||0);
+        const over=b.na?0:Math.round(b.over||0);
+        const isSov=b.id==="sovcom" || /совком/i.test(b.name||"");
+        const isRed=b.id==="sber" || b.id==="otp" || /сбер/i.test(b.name||"") || /отп/i.test(b.name||"");
+        const cls=isSov?"bank-row sovcom-priority":(isRed?"bank-row bank-pay-alert":"bank-row");
+        const style=isSov?' style="background:#f3faf4;border-radius:10px;padding:12px 14px;margin:4px -6px;box-shadow:0 0 0 2px #1b7f3a"':(isRed?' style="background:#fdeeee;border-radius:10px;padding:12px 14px;margin:4px -6px;box-shadow:0 0 0 2px #b42318"':'');
+        const badge=isSov?' <span style="background:#1b7f3a;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:6px;letter-spacing:.04em">ПРИОРИТЕТ</span>':'';
+        if(b.na) return `<div class="${cls}"${style}><span><b>${escape(b.name)}</b>${badge}<br/><small>нет срока</small></span><span class="pay">—</span></div>`;
+        return `<div class="${cls}"${style}><span><b>${escape(b.name)}</b>${badge}<br/><small>${b.rate}% · ${note} · переплата ~${rub(over)}</small></span><span class="pay"${isSov?' style="font-size:20px;color:#146c2e"':(isRed?' style="font-size:20px;color:#b42318"':'')}>${rub(pay)} ₽</span></div>`;
+      }).join("");
+      const bits=[];
+      if(tiAmt) bits.push("трейд-ин −"+rub(tiAmt));
+      if(dcTi) bits.push("ДЦ ТИ −"+rub(dcTi));
+      if(spec) bits.push("спец −"+rub(spec));
+      const discTxt=bits.length?bits.join(" · "):"без скидок";
+      return `<div class="card km-disc t7p4-t8-prio" style="margin-top:14px;border:1.5px solid #1b7f3a;box-shadow:inset 4px 0 0 #1b7f3a">
+        <p class="eyebrow" style="color:#146c2e">Приоритет · TENET T8 Prime 4WD <span style="background:#1b7f3a;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:6px;letter-spacing:.04em">ПРИОРИТЕТ</span></p>
+        <p class="calc-note">Расчёт кредита рядом с T7 Prime 4WD. КМ этого предложения −100 с трейд-ином / 0 без трейд-ина. КМ самой T8 Prime 4WD в её калькуляторе не меняется.</p>
+        <p class="calc-note">РРЦ ${rub(rrc)} · ${discTxt} · цена авто ${rub(price)} · ПВ ${rub(down)} · ${pctUsed}% · ${months} мес.</p>
+        ${rows}
+        <div class="note-box" style="margin-top:10px">КМ без НДС <b>${rub(Math.round(kmNow/1000)*1000)} ₽</b> · фикс ${kmFix} тыс. ${useTi?"с трейд-ином":"без трейд-ина"} · сейчас ${Math.round(kmK)} тыс. · ${ok?"на фиксе":"вне фикса"}</div>
+        <p class="calc-note">Ставки TENET ФИНАНС, группа T8. Скидка ДЦ за кредит в этом блоке не применяется. Тот же процент взноса, срок, Д/О и каско, что в расчёте T7, если кредит включён; иначе ПВ 20% и 60 мес.</p>
+        <button type="button" class="chip" data-km-id="t8p4">Открыть T8 Prime 4WD</button>
+      </div>`;
+    }
+'''
+
+
 def apply(text):
-    return pin_t4la_t4lp_t7a_bonus_fee(pin_t7a4_bonus_fee(pin_t4l_mt(pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text)))))))))))))))))))
+    return pin_t7p4(pin_t4la_t4lp_t7a_bonus_fee(pin_t7a4_bonus_fee(pin_t4l_mt(pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))))))))))))
 
 
 def main():

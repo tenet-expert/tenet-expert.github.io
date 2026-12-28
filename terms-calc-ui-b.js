@@ -180,6 +180,7 @@
       const useLoan=kmVal("kmUseLoan", false);
       const cashReset=!useLoan && window.__kmLoanPrev===true;
       window.__kmLoanPrev=useLoan;
+      const t7p4NoDcCr=!!(m&&m.id==="t7p4");/*t7p4-no-dc-cr*/
       const hasDealCr=m.cr>0;
       const dealCrLabel=["t7p","t7a4","t7p4"].includes(m.id)?"Выгодный кредит":"Прямая скидка";
       const dealCrNeedsLoan=["t7p","t7a4","t7p4"].includes(m.id);
@@ -418,6 +419,36 @@ select.km-term{appearance:none;-webkit-appearance:none;width:100%;box-sizing:bor
 .km-disc select.km-term,.km-pv select.km-term{padding:8px 34px 8px 10px;font-size:14px}
 select.km-term:hover{border-color:#b7a894}
 select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(200,30,43,.16)}
+.km-layout > .t7p4-t8-prio{grid-column:1;min-width:0;max-width:100%;box-sizing:border-box}
+@media(min-width:720px) and (max-width:1099px){.km-layout.km-3 > .t7p4-t8-prio{grid-column:1 / -1}}
+
+.pay-split{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+@media (min-width:720px){.pay-split{grid-template-columns:1fr 1fr;align-items:start;gap:16px}}
+.pay-col{border:1.5px solid #9bb0c7;border-radius:14px;padding:12px 14px;background:#f4f7fb;box-shadow:inset 4px 0 0 #1f4e79}
+.pay-col.std{border-color:#9bb0c7;background:#f4f7fb;box-shadow:inset 4px 0 0 #1f4e79}
+.pay-col.mpt{background:#eef6ee;border:1.5px solid #7fb084;border-style:solid;box-shadow:inset 4px 0 0 #2e7d32}
+.pay-col.sub{background:#fbf4e6;border:1.5px solid #d4a84a;border-style:solid;box-shadow:inset 4px 0 0 #c28b2a}
+.pay-col .eyebrow{margin:0 0 6px}
+.pay-col.std .eyebrow{color:#1f4e79}
+.pay-col.mpt .eyebrow{color:#1e5c24}
+.pay-col.sub .eyebrow{color:#8a5a10}
+.pay-col .bank-row{margin-top:8px}
+.pay-col.std .mpt-break{border-top-color:rgba(31,78,121,.28)}
+.pay-col.mpt .mpt-break{border-top-color:rgba(46,125,50,.32)}
+.pay-col.sub .mpt-break{border-top-color:rgba(194,139,42,.4)}
+
+
+.mpt-break{margin-top:12px;padding-top:10px;border-top:1px dashed #d9cbb6}
+.mpt-break .bank-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:8px 0;margin-top:0;font-size:13px;border-bottom:1px solid rgba(109,90,62,.12)}
+.mpt-break .bank-row:last-child{border-bottom:0}
+.mpt-break .bank-row > span:first-child{color:var(--muted,#6d5a3e);flex:0 1 42%;min-width:7em;padding-right:8px;line-height:1.35}
+.mpt-break .bank-row .pay,.mpt-break .bank-row > span:last-child{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;flex:1 1 58%;min-width:0;overflow-wrap:anywhere;word-break:break-word;line-height:1.35}
+@media (max-width:720px){
+  .mpt-break .bank-row{flex-direction:column;align-items:stretch;gap:2px;padding:8px 0}
+  .mpt-break .bank-row > span:first-child{flex:none;max-width:none;min-width:0;padding-right:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+  .mpt-break .bank-row .pay,.mpt-break .bank-row > span:last-child{text-align:left;flex:none}
+}
+
 </style>`+banner("Калькулятор","КМ и платёж · база "+TERMS_DATE,"TENET")+`
         <p class="lead">${pShow?"Три расчёта рядом: директ, флит с субсидией бренда и спеццена PANGO.":"Сначала комплектация. Кредит и СЖ открываются галочкой «Кредит»."}</p>
         <div class="km-stage${mtPlain?"":pShow?" km-4":useLoan&&showSplit?" km-3":""}"><!--t4lmt-credit-side-->
@@ -434,8 +465,8 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
             <label class="field" style="max-width:none"><span>Спецпредложение, ₽</span><input id="kmSpec" inputmode="numeric" value="${spec}" /></label>
             ${mtPlain?`<label class="check-row"><input id="kmUseDcTi" type="checkbox" ${kmVal("kmUseDcTi", false)?"checked":""} /> <span>Скидка от ДЦ за трейд-ин ${rub(50000)}</span></label>`:(noKM?"":`${useTi?`<label class="check-row"><input id="kmUseDcTi" type="checkbox" ${useDcTi?"checked":""} /> <span>Скидка от ДЦ за трейд-ин ${rub(KM_DC_DEF)}</span></label>`:""}`)}
             ${mtPlain||noKM?"":`${useTi&&useDcTi?`<label class="field" style="max-width:none"><span>Сумма скидки ДЦ за трейд-ин, ₽</span><input id="kmDcTi" inputmode="numeric" value="${dcTi||KM_DC_DEF}" /></label>`:""}`}
-            ${mtPlain||noKM?"":`${useLoan?`<label class="check-row"><input id="kmUseDcCr" type="checkbox" ${useDcCr?"checked":""} /> <span>Скидка от ДЦ за кредит${dcFit?` · до ${rub(dcFit)} в коридоре`:""}</span></label>`:""}`}
-            ${mtPlain||noKM?"":`${useLoan&&useDcCr?`<label class="field" style="max-width:none"><span>Сумма скидки ДЦ за кредит, ₽ · коридор от ${lo} тыс.</span><input id="kmDcCr" inputmode="numeric" value="${dcCr}" /></label>`:""}`}
+            ${mtPlain||noKM||t7p4NoDcCr?"":`${useLoan?`<label class="check-row"><input id="kmUseDcCr" type="checkbox" ${useDcCr?"checked":""} /> <span>Скидка от ДЦ за кредит${dcFit?` · до ${rub(dcFit)} в коридоре`:""}</span></label>`:""}`}
+            ${mtPlain||noKM||t7p4NoDcCr?"":`${useLoan&&useDcCr?`<label class="field" style="max-width:none"><span>Сумма скидки ДЦ за кредит, ₽ · коридор от ${lo} тыс.</span><input id="kmDcCr" inputmode="numeric" value="${dcCr}" /></label>`:""}`}
             <label class="field" style="max-width:none"><span>Д/О, ₽</span><input id="kmDo" inputmode="numeric" value="${addons}" /></label>
             <div class="note-box" style="margin-top:14px">
               <p class="eyebrow" style="margin:0 0 6px">Итоговая цена для клиента</p>
@@ -542,7 +573,80 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
             <div class="note-box">${selected&&selected.invoice&&_pg?`Спеццена <b>${rub(pFix)} ₽</b> · скидка от РРЦ ${rub(pDiscount)}<br/>Маржа 1С ${rub(Math.round(pMargin))} · бонус ${rub(Math.round(pBonus))} · доход на железе ${rub(Math.round(pIron))}<br/>Каско 80 000 + GAP/ДМС ${rub(pCard)} внутри PANGO${useTi?" · возмещение трейд-ин "+rub(pTiBack):""}`:`Цена авто <b>${rub(Math.round(carPrice))} ₽</b> · клиенту с Д/О <b>${rub(Math.round(client))} ₽</b><br/>Скидка ${rub(Math.round(discount))} · маржа 1С ${rub(Math.round(margin))}<br/>Бонус ${rub(Math.round(bonus))} (${Math.round(m.bonus*100)}%) · доход на железе ${rub(Math.round(iron))}<br/>НДС ${m.vat===1.22?"22%":"20%"}${mtPlain?"":` · сбор ${Math.round(m.fee*100)}% от цены авто`}${prio?" · приоритет":""}`}</div>
           </div>`}
           ${!mtPlain&&((useLoan&&showSplit)||pShow)?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}
-        </div>`;
+        </div>
+        ${t7p4NoDcCr?`<div class="km-layout${mtPlain?"":pShow?" km-4":useLoan&&showSplit?" km-3":""}">${kmT7p4T8Offer({useTi, useDcTi, dcTi, spec, addons, pack:useLoan?(pack||150000):150000, months, downMode, down, downPct, useLoan})}</div>`:""}<!--t7p4-t8-prio-->`;
+    }
+    function kmT7p4T8Offer(opts){
+      /* Приоритетное предложение T8 Prime 4WD под расчётом T7 Prime 4WD. КМ только здесь: −100 с ТИ / 0 без ТИ. Сама t8p4 остаётся 0/50. */
+      const t8=(typeof KM_MODELS!=="undefined"?KM_MODELS:[]).find(x=>x&&x.id==="t8p4");
+      if(!t8) return "";
+      const useTi=!!(opts&&opts.useTi);
+      const useDcTi=!!(opts&&opts.useDcTi);
+      const dcTi=useDcTi?Math.max(0, Number(opts.dcTi)||(typeof KM_DC_DEF==="number"?KM_DC_DEF:100000)):0;
+      const spec=Math.max(0, Number(opts&&opts.spec)||0);
+      const addons=Math.max(0, Number(opts&&opts.addons)||0);
+      const pack=Math.max(0, Number(opts&&opts.pack)||150000);
+      const casco=Math.min(pack, 80000);
+      const card=Math.max(0, pack-80000);
+      const months=Math.max(1, Math.round(Number(opts&&opts.months)||60));
+      const downPct=Math.max(1, Math.min(99, Math.round(Number(opts&&opts.downPct)||20)));
+      const rrc=Number(t8.rrc)||0;
+      const invoice=Number(t8.dealer)||0;
+      const tiAmt=useTi?(Number(t8.ti)||0):0;
+      const tiBack=useTi?(Number(t8.tiBack)||0):0;
+      const discount=tiAmt+spec+dcTi;
+      const carPrice=Math.max(0, rrc-discount);
+      const bonus=invoice>0?(invoice/t8.vat)*t8.bonus:0;
+      const margin=rrc-invoice;
+      const iron=margin-discount+tiBack+bonus*1.2;
+      const kmNow=(addons*0.3+casco*0.3+card*0.8+iron)/t8.vat-carPrice*t8.fee;
+      const kmK=kmNow/1000;
+      const kmFix=useTi?-100:0;
+      const ok=kmK+0.05>=kmFix && kmK-0.05<=kmFix;
+      const price=Math.round(carPrice);
+      const downMode=opts&&opts.downMode==="sum"?"sum":"pct";
+      let down=downMode==="sum"?Math.max(0, Math.min(price, Math.round(Number(opts&&opts.down)||0))):Math.round(price*downPct/100);
+      const pctUsed=price>0?Math.round(down*1000/price)/10:downPct;
+      const feeDefault=typeof KM_BANK_FEE==="number"?KM_BANK_FEE:100000;
+      const rateGroup=typeof kmRateGroup==="function"?kmRateGroup(t8):"t4_t8";
+      const banks=(typeof KM_BANKS!=="undefined"?KM_BANKS:[]).map(b=>{
+        const bFee=b.fee??feeDefault;
+        const bExtras=addons+pack+bFee;
+        const bCredit=Math.max(0, price-down+bExtras);
+        if(typeof kmBankHasTerm==="function" && !kmBankHasTerm(b.id, months)) return Object.assign({}, b, {fee:bFee, rate:0, term:months, capped:false, na:true, pay:0, over:0});
+        const look=typeof kmBankRate==="function"?kmBankRate(b.id, rateGroup, months, pctUsed):{rate:b.rate||0, term:months, capped:false};
+        const term=look.term||months;
+        const pay=typeof calcPay==="function"?calcPay(price+bExtras, down, term, look.rate):0;
+        return Object.assign({}, b, {fee:bFee, rate:look.rate, term, capped:!!look.capped, na:false, pay, over:pay*term-bCredit});
+      });
+      const rows=banks.map(b=>{
+        const yearsWant=Math.round(months/12);
+        const yearsHave=Math.round(b.term/12);
+        const note=b.na?"нет срока":(b.capped?`нет ${yearsWant} ${yearsWant===1?"года":"лет"} · считаем ${b.term} мес. (${yearsHave} ${yearsHave===1?"год":yearsHave<5?"года":"лет"})`:`${b.term} мес.`);
+        const pay=b.na?0:Math.round(b.pay||0);
+        const over=b.na?0:Math.round(b.over||0);
+        const isSov=b.id==="sovcom" || /совком/i.test(b.name||"");
+        const isRed=b.id==="sber" || b.id==="otp" || /сбер/i.test(b.name||"") || /отп/i.test(b.name||"");
+        const cls=isSov?"bank-row sovcom-priority":(isRed?"bank-row bank-pay-alert":"bank-row");
+        const style=isSov?' style="background:#f3faf4;border-radius:10px;padding:12px 14px;margin:4px -6px;box-shadow:0 0 0 2px #1b7f3a"':(isRed?' style="background:#fdeeee;border-radius:10px;padding:12px 14px;margin:4px -6px;box-shadow:0 0 0 2px #b42318"':'');
+        const badge=isSov?' <span style="background:#1b7f3a;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:6px;letter-spacing:.04em">ПРИОРИТЕТ</span>':'';
+        if(b.na) return `<div class="${cls}"${style}><span><b>${escape(b.name)}</b>${badge}<br/><small>нет срока</small></span><span class="pay">—</span></div>`;
+        return `<div class="${cls}"${style}><span><b>${escape(b.name)}</b>${badge}<br/><small>${b.rate}% · ${note} · переплата ~${rub(over)}</small></span><span class="pay"${isSov?' style="font-size:20px;color:#146c2e"':(isRed?' style="font-size:20px;color:#b42318"':'')}>${rub(pay)} ₽</span></div>`;
+      }).join("");
+      const bits=[];
+      if(tiAmt) bits.push("трейд-ин −"+rub(tiAmt));
+      if(dcTi) bits.push("ДЦ ТИ −"+rub(dcTi));
+      if(spec) bits.push("спец −"+rub(spec));
+      const discTxt=bits.length?bits.join(" · "):"без скидок";
+      return `<div class="card km-disc t7p4-t8-prio" style="margin-top:14px;border:1.5px solid #1b7f3a;box-shadow:inset 4px 0 0 #1b7f3a">
+        <p class="eyebrow" style="color:#146c2e">Приоритет · TENET T8 Prime 4WD <span style="background:#1b7f3a;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:6px;letter-spacing:.04em">ПРИОРИТЕТ</span></p>
+        <p class="calc-note">Расчёт кредита рядом с T7 Prime 4WD. КМ этого предложения −100 с трейд-ином / 0 без трейд-ина. КМ самой T8 Prime 4WD в её калькуляторе не меняется.</p>
+        <p class="calc-note">РРЦ ${rub(rrc)} · ${discTxt} · цена авто ${rub(price)} · ПВ ${rub(down)} · ${pctUsed}% · ${months} мес.</p>
+        ${rows}
+        <div class="note-box" style="margin-top:10px">КМ без НДС <b>${rub(Math.round(kmNow/1000)*1000)} ₽</b> · фикс ${kmFix} тыс. ${useTi?"с трейд-ином":"без трейд-ина"} · сейчас ${Math.round(kmK)} тыс. · ${ok?"на фиксе":"вне фикса"}</div>
+        <p class="calc-note">Ставки TENET ФИНАНС, группа T8. Скидка ДЦ за кредит в этом блоке не применяется. Тот же процент взноса, срок, Д/О и каско, что в расчёте T7, если кредит включён; иначе ПВ 20% и 60 мес.</p>
+        <button type="button" class="chip" data-km-id="t8p4">Открыть T8 Prime 4WD</button>
+      </div>`;
     }
     function calcVinBar(){
       const q=escape(typeof kmVinQuery==="string"?kmVinQuery:(typeof kmVin==="string"?kmVin:""));
