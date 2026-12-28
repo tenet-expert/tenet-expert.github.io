@@ -8,10 +8,10 @@
    соответствующих моделей TENET — даже если синк записал их в другом порядке.
    Код: kmBand() отдаёт одно число (lo = hi), тексты «коридор/до/от» -> «КМ … с трейд-ином / … без трейд-ина».
    VIN-фиксы KM_FORK (07.11: из KM_CORRIDOR и TERMS_PRIO), приоритет по VIN и TENET+ 0/0 не меняются (они уже фиксы).
-2. Кредит T7 (18.11.2026, отменяет правило «t7p cr 0»): t7p / t7a4 =
+2. Кредит T7 (18.11.2026, отменяет правило «t7p cr 0»): t7p / t7a4 / t7p4 =
    cr 50 000 / crBack 30 000; t7a (Актив 2WD) всегда cr 0 / crBack 0.
-   28.12.2026: t7p4 тоже cr 0 / crBack 0 — скидку за кредит скрыть, от ДЦ только ТИ.
-   NO_CREDIT = {t7a, t7p4}, чтобы синк из Sheet/канона не вернул 50/30.
+   28.12.2026: у t7p4 «Выгодный кредит» 50/30 остаётся; скрывается только скидка ДЦ за кредит.
+   NO_CREDIT = {t7a}, чтобы синк из Sheet не повесил 50/30 на Актив 2WD.
 
 3. Нал (27.10 21:43): скидка ДЦ под тот же фикс КМ, что и в кредите; потолок T9 30% РРЦ; КП переносит скидку.
 
@@ -22,7 +22,7 @@ import re, shutil, subprocess, tempfile, os
 from pathlib import Path
 
 TARGETS = [Path("index.html"), Path("_site/index.html")]
-NO_CREDIT = {"t7a", "t7p4"}  # t7a всегда без кредита; 28.12.2026: t7p4 тоже cr 0 / crBack 0 (скидку за кредит скрыть)
+NO_CREDIT = {"t7a"}  # 18.11.2026: кредит 50/30 у всех T7, кроме Актив 2WD (t7a всегда cr 0 / crBack 0)
 NUM = r"((?:[−\-–]\s*)?\d+(?:[.,]\d+)?)"
 PAIR = re.compile(NUM + r"\s*/\s*" + NUM)
 
@@ -1829,29 +1829,11 @@ def pin_t4la_t4lp_t7a_bonus_fee(text):
     return text[:sp[0]] + block + text[sp[1]:]
 
 
-def pin_t7p4_data(text):
-    """Только KM_MODELS: t7p4 cr 0 / crBack 0. UI не трогаем — cash-fix ещё может не пройти."""
-    sp = _span(text, "KM_MODELS")
-    if not sp:
-        return text
-    block = text[sp[0]:sp[1]]
-    m = re.search(r'\{id:"t7p4"[^}]*\}', block)
-    if not m:
-        return text
-    row = m.group(0)
-    row2 = _set(_set(row, "cr", 0), "crBack", 0)
-    if row2 == row:
-        return text
-    print("km-fix: pin T7 Prime 4WD t7p4 cr 0")
-    return text[:sp[0]] + block[:m.start()] + row2 + block[m.end():] + text[sp[1]:]
-
-
 def pin_t7p4(text):
-    """28.12.2026: T7 Prime 4WD — без скидки за кредит (импортёр и ДЦ), от ДЦ только ТИ.
+    """28.12.2026: T7 Prime 4WD — «Выгодный кредит» 50/30 остаётся.
+    Скрывается только скидка ДЦ за кредит; от ДЦ остаётся ТИ 100 000.
     Под расчётом — приоритетный кредит T8 Prime 4WD с КМ −100/0 только в этом блоке.
-    Синк канона иначе вернёт cr 50/30; calcKm подменяется шаблоном до этого пина.
     UI-пин только после cash-fix (apply / patch_issue), иначе якорь нала пропадёт."""
-    text = pin_t7p4_data(text)
     text = pin_t7p4_calc(text)
     text = pin_t7p4_offer(text)
     return text
@@ -1868,20 +1850,20 @@ def pin_t7p4_calc(text):
         old = '      const hasDealCr=m.cr>0;'
         new = (
             '      const t7p4NoDcCr=!!(m&&m.id==="t7p4");/*t7p4-no-dc-cr*/\n'
-            '      const hasDealCr=m.cr>0 && !t7p4NoDcCr;'
+            '      const hasDealCr=m.cr>0;'
         )
         if old in chunk:
             chunk = chunk.replace(old, new, 1)
-        chunk = chunk.replace(
-            'const dealCrLabel=["t7p","t7a4","t7p4"].includes(m.id)?"Выгодный кредит":"Прямая скидка";',
-            'const dealCrLabel=["t7p","t7a4"].includes(m.id)?"Выгодный кредит":"Прямая скидка";',
-            1,
-        )
-        chunk = chunk.replace(
-            'const dealCrNeedsLoan=["t7p","t7a4","t7p4"].includes(m.id);',
-            'const dealCrNeedsLoan=["t7p","t7a4"].includes(m.id);',
-            1,
-        )
+    # если прошлый пин спрятал импортёрский кредит — вернуть галочку «Выгодный кредит»
+    chunk = chunk.replace('const hasDealCr=m.cr>0 && !t7p4NoDcCr;', 'const hasDealCr=m.cr>0;')
+    chunk = chunk.replace(
+        'const dealCrLabel=["t7p","t7a4"].includes(m.id)?"Выгодный кредит":"Прямая скидка";',
+        'const dealCrLabel=["t7p","t7a4","t7p4"].includes(m.id)?"Выгодный кредит":"Прямая скидка";',
+    )
+    chunk = chunk.replace(
+        'const dealCrNeedsLoan=["t7p","t7a4"].includes(m.id);',
+        'const dealCrNeedsLoan=["t7p","t7a4","t7p4"].includes(m.id);',
+    )
     for old_dc, new_dc in (
         ('const useDcCr=useLoan && kmVal("kmUseDcCr", false);',
          'const useDcCr=useLoan && !t7p4NoDcCr && kmVal("kmUseDcCr", false);'),
@@ -1937,8 +1919,12 @@ def pin_t7p4_calc(text):
 
 def pin_t7p4_offer(text):
     text = text.replace(
-        'const showDealCr=(m.cr||0)>0 && (m.id!=="t7p" || useLoan);',
         'const showDealCr=(m.cr||0)>0 && m.id!=="t7p4" && (m.id!=="t7p" || useLoan);',
+        'const showDealCr=(m.cr||0)>0 && (m.id!=="t7p" || useLoan);',
+    )
+    text = text.replace(
+        '${d.m.id==="t7p"?"Выгодный кредит":"Программа кредита"}',
+        '${["t7p","t7a4","t7p4"].includes(d.m.id)?"Выгодный кредит":"Программа кредита"}',
     )
     if "t7p4-no-dc-cr" not in text[text.find("function offerDeal(") if "function offerDeal(" in text else 0:]:
         text = text.replace(

@@ -181,9 +181,9 @@
       const cashReset=!useLoan && window.__kmLoanPrev===true;
       window.__kmLoanPrev=useLoan;
       const t7p4NoDcCr=!!(m&&m.id==="t7p4");/*t7p4-no-dc-cr*/
-      const hasDealCr=m.cr>0 && !t7p4NoDcCr;
-      const dealCrLabel=["t7p","t7a4"].includes(m.id)?"Выгодный кредит":"Прямая скидка";
-      const dealCrNeedsLoan=["t7p","t7a4"].includes(m.id);
+      const hasDealCr=m.cr>0;
+      const dealCrLabel=["t7p","t7a4","t7p4"].includes(m.id)?"Выгодный кредит":"Прямая скидка";
+      const dealCrNeedsLoan=["t7p","t7a4","t7p4"].includes(m.id);
       const showDealCr=hasDealCr && (!dealCrNeedsLoan || useLoan);
       const useCr=showDealCr && kmVal("kmUseCr", false);
       const spec=kmVal("kmSpec", 0);

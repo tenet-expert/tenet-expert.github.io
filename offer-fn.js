@@ -152,7 +152,7 @@
       const useLoan=S?!!S.useLoan:offerOn("ofLoan");
       const cashReset=!S && !useLoan && window.__ofLoanPrev===true;
       if(!S) window.__ofLoanPrev=useLoan;
-      const showDealCr=(m.cr||0)>0 && m.id!=="t7p4" && (m.id!=="t7p" || useLoan);
+      const showDealCr=(m.cr||0)>0 && (m.id!=="t7p" || useLoan);
       const useCr=showDealCr && (S?!!S.useCr:offerOn("ofCr"));
       const spec=S?(Number(S.spec)||0):(offerNum("ofSpec", 0)||0);
       const useDcTi=useTi && (S?!!S.useDcTi:offerOn("ofDcTi"));
@@ -824,7 +824,7 @@
         <p class="eyebrow">Скидки</p>
         <label class="check-row"><input id="ofTi" type="checkbox" ${d.useTi?"checked":""} /> <span>Трейд-ин ${d.m.ti?rub(d.m.ti):"нет в базе"}</span></label>
         <label class="check-row"><input id="ofLoan" type="checkbox" ${d.useLoan?"checked":""} /> <span>Кредит</span></label>
-        ${d.showDealCr?`<label class="check-row"><input id="ofCr" type="checkbox" ${d.useCr?"checked":""} /> <span>${d.m.id==="t7p"?"Выгодный кредит":"Программа кредита"} · ${rub(d.m.cr||0)}</span></label>`:""}
+        ${d.showDealCr?`<label class="check-row"><input id="ofCr" type="checkbox" ${d.useCr?"checked":""} /> <span>${["t7p","t7a4","t7p4"].includes(d.m.id)?"Выгодный кредит":"Программа кредита"} · ${rub(d.m.cr||0)}</span></label>`:""}
         ${offerField("Спецпредложение, ₽", `<input id="ofSpec" inputmode="numeric" value="${d.spec}" />`)}
         ${d.noKM?"":`${d.useTi?`<label class="check-row"><input id="ofDcTi" type="checkbox" ${d.useDcTi?"checked":""} /> <span>Скидка ДЦ за трейд-ин</span></label>`:""}`}
         ${d.noKM?"":`${d.useTi&&d.useDcTi?offerField("Скидка ДЦ за трейд-ин, ₽", `<input id="ofDcTiAmt" inputmode="numeric" value="${d.dcTi||d.dcDef}" />`):""}`}
