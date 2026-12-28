@@ -662,6 +662,7 @@ def pin_spec_today(text):
     if sp:
         block = text[sp[0]:sp[1]]
         pins = {
+            "t4la": (2250000, 2200000),
             "t4la4": (2350000, 2250000),
             "t4lp4": (2450000, 2350000),
             "t7a4": (2700000, 2600000),
@@ -707,6 +708,8 @@ def pin_spec_today(text):
         block = text[sp[0]:sp[1]]
         block2 = block
         # T4L prices; display order 2WD then 4WD: Актив, Прайм, Актив 4WD, Прайм 4WD.
+        # 28.12.2026: спец T4L Актив 2WD 2 250 / 2 200. «Без границ» и T4L МТ не трогать.
+        block2, _ = _pin_inv_rows(block2, "T4L", ["Active", "Актив"], "2 250 нал, 2 200 ТИ")
         block2, _ = _pin_inv_rows(block2, "T4L", ["Active 4WD", "Актив 4WD"], "2 350 нал, 2 250 ТИ")
         block2, _ = _pin_inv_rows(block2, "T4L", ["Prime 4WD", "Прайм 4WD"], "2 450 нал, 2 350 ТИ")
         if not re.search(r'model:"T4L",trim:"(?:Active 4WD|Актив 4WD)"', block2):
@@ -793,8 +796,9 @@ def pin_spec_today(text):
 
     # --- SPEC_TODAY_CH ---
     spec_ch = (
-        '    const SPEC_TODAY_CH = { /* 20.12.2026: спец T7 Актив 2WD 2 500 / 2 400 (было 2 450 / 2 350); прежние пометки 16.12 сняты; w = было (нал, ТИ, тыс.) */\n'
-        '      "t7|актив 2wd":{a:"up",b:"up",w:[2450,2350]}\n'
+        '    const SPEC_TODAY_CH = { /* 28.12.2026: спец T4L Актив 2WD 2 250 / 2 200 (было 2 150 / 2 100); 20.12 T7 Актив оставлен; w = было (нал, ТИ, тыс.) */\n'
+        '      "t7|актив 2wd":{a:"up",b:"up",w:[2450,2350]},\n'
+        '      "t4l|актив":{a:"up",b:"up",w:[2150,2100]}\n'
         '    };\n'
     )
     if "const SPEC_TODAY_CH" not in text:
