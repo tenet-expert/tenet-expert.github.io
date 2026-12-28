@@ -1892,7 +1892,7 @@ def pin_t7p4_calc(text):
         needle = None
         for cand in (
             '${!mtPlain&&((useLoan&&showSplit)||pShow)?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}\n        </div>`;',
-            '${!mtPlain&&((useLoan&&showSplit)||pShow)?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}\n        </div>\n        ${t7p4NoDcCr?kmT7p4T8Offer({useTi, useDcTi, dcTi, spec, addons, pack:useLoan?(pack||150000):150000, months, downMode, down, downPct, useLoan}):""}<!--t7p4-t8-prio-->`;',
+            '${!mtPlain&&((useLoan&&showSplit)||pShow)?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}\n        </div>\n        ${t7p4NoDcCr?`<div class="km-layout${mtPlain?"":pShow?" km-4":useLoan&&showSplit?" km-3":""}">${kmT7p4T8Offer({useTi, useDcTi, dcTi, spec, addons, pack:useLoan?(pack||150000):150000, months, downMode, down, downPct, useLoan})}</div>`:""}<!--t7p4-t8-prio-->`;',
         ):
             if cand in chunk:
                 needle = cand
@@ -1900,7 +1900,7 @@ def pin_t7p4_calc(text):
         if needle and "t7p4-t8-prio" not in needle:
             chunk = chunk.replace(
                 needle,
-                '${!mtPlain&&((useLoan&&showSplit)||pShow)?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}\n        </div>\n        ${t7p4NoDcCr?kmT7p4T8Offer({useTi, useDcTi, dcTi, spec, addons, pack:useLoan?(pack||150000):150000, months, downMode, down, downPct, useLoan}):""}<!--t7p4-t8-prio-->`;',
+                '${!mtPlain&&((useLoan&&showSplit)||pShow)?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}\n        </div>\n        ${t7p4NoDcCr?`<div class="km-layout${mtPlain?"":pShow?" km-4":useLoan&&showSplit?" km-3":""}">${kmT7p4T8Offer({useTi, useDcTi, dcTi, spec, addons, pack:useLoan?(pack||150000):150000, months, downMode, down, downPct, useLoan})}</div>`:""}<!--t7p4-t8-prio-->`;',
                 1,
             )
         if "function kmT7p4T8Offer(" not in chunk and "function kmT7p4T8Offer(" not in text[end:end+80]:
@@ -1908,6 +1908,22 @@ def pin_t7p4_calc(text):
             if insert_at < 0:
                 insert_at = len(chunk)
             chunk = chunk[:insert_at] + T7P4_T8_HELPER + chunk[insert_at:]
+    chunk = chunk.replace(
+        '${t7p4NoDcCr?kmT7p4T8Offer({useTi, useDcTi, dcTi, spec, addons, pack:useLoan?(pack||150000):150000, months, downMode, down, downPct, useLoan}):""}<!--t7p4-t8-prio-->`;',
+        '${t7p4NoDcCr?`<div class="km-layout${mtPlain?"":pShow?" km-4":useLoan&&showSplit?" km-3":""}">${kmT7p4T8Offer({useTi, useDcTi, dcTi, spec, addons, pack:useLoan?(pack||150000):150000, months, downMode, down, downPct, useLoan})}</div>`:""}<!--t7p4-t8-prio-->`;',
+    )
+    chunk = chunk.replace(
+        'return `<div class="card t7p4-t8-prio"',
+        'return `<div class="card km-disc t7p4-t8-prio"',
+    )
+    if ".km-layout > .t7p4-t8-prio{" not in chunk and "select.km-term:focus" in chunk:
+        chunk = chunk.replace(
+            "select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(200,30,43,.16)}",
+            "select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(200,30,43,.16)}\n"
+            ".km-layout > .t7p4-t8-prio{grid-column:1;min-width:0;max-width:100%;box-sizing:border-box}\n"
+            "@media(min-width:720px) and (max-width:1099px){.km-layout.km-3 > .t7p4-t8-prio{grid-column:1 / -1}}",
+            1,
+        )
     if chunk != orig:
         print("km-fix: pin T7 Prime 4WD calc")
         text = text[:start] + chunk + text[end:]
@@ -2023,7 +2039,7 @@ T7P4_T8_HELPER = r'''    function kmT7p4T8Offer(opts){
       if(dcTi) bits.push("ДЦ ТИ −"+rub(dcTi));
       if(spec) bits.push("спец −"+rub(spec));
       const discTxt=bits.length?bits.join(" · "):"без скидок";
-      return `<div class="card t7p4-t8-prio" style="margin-top:14px;border:1.5px solid #1b7f3a;box-shadow:inset 4px 0 0 #1b7f3a">
+      return `<div class="card km-disc t7p4-t8-prio" style="margin-top:14px;border:1.5px solid #1b7f3a;box-shadow:inset 4px 0 0 #1b7f3a">
         <p class="eyebrow" style="color:#146c2e">Приоритет · TENET T8 Prime 4WD <span style="background:#1b7f3a;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:6px;letter-spacing:.04em">ПРИОРИТЕТ</span></p>
         <p class="calc-note">Расчёт кредита рядом с T7 Prime 4WD. КМ этого предложения −100 с трейд-ином / 0 без трейд-ина. КМ самой T8 Prime 4WD в её калькуляторе не меняется.</p>
         <p class="calc-note">РРЦ ${rub(rrc)} · ${discTxt} · цена авто ${rub(price)} · ПВ ${rub(down)} · ${pctUsed}% · ${months} мес.</p>
