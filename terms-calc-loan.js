@@ -1,4 +1,4 @@
-    const KM_BANK_FEE = 30000;/*ДМС банка по умолчанию; по банкам — KM_BANKS.fee (Сбер и ОТП 130 000, остальные 30 000), с 28.12.2026*/
+    const KM_BANK_FEE = 30000;/*ДМС банка по умолчанию; по банкам — KM_BANKS.fee (Совкомбанк 0, остальные 130 000), с 28.12.2026*/
     function kmBankRate(bankId, group, months, downPct){
       const terms=KM_BANK_MONTHS[bankId]||KM_BANK_MONTHS.sber;
       const n=Math.max(1, Number(months)||60);
