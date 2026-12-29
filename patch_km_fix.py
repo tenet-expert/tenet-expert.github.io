@@ -11,7 +11,8 @@
 2. Кредит T7 (18.11.2026, отменяет правило «t7p cr 0»): t7p / t7a4 / t7p4 =
    cr 50 000 / crBack 30 000; t7a (Актив 2WD) всегда cr 0 / crBack 0.
    28.12.2026: у t7p4 «Выгодный кредит» 50/30 остаётся; скрывается только скидка ДЦ за кредит.
-   29.12.2026: у t7p4 скрыт весь UI КМ (t7p4HideKm), расчёт не трогаем; блок T8 под Директ без изменений.
+   29.12.2026: у t7p4 скрыт UI КМ (t7p4HideKm=t7p4NoDcCr&&!ropOn); при «РОП» КМ виден.
+   Возврат КМ на t7p4 всегда выключен (t7p4NoDcCr), не зависит от ropOn.
    NO_CREDIT = {t7a}, чтобы синк из Sheet не повесил 50/30 на Актив 2WD.
 
 3. Нал (27.10 21:43): скидка ДЦ под тот же фикс КМ, что и в кредите; потолок T9 30% РРЦ; КП переносит скидку.
@@ -1886,19 +1887,26 @@ def pin_t7p4(text):
 
 
 def pin_t7p4_hide_km(text):
-    """29.12.2026: t7p4 — скрыть отображение КМ для всех (включая РОП).
-    Флаг t7p4HideKm не равен noKM: расчёт цен, скидок и платежей не меняется.
-    Блок приоритетного T8 под Директ не трогаем."""
+    """29.12.2026: t7p4 — скрыть UI КМ без «РОП» (t7p4HideKm=t7p4NoDcCr&&!ropOn).
+    Флаг t7p4HideKm не равен noKM: расчёт не трогаем. Блок T8 под Директ не трогаем."""
     start = text.find("    function calcKm(){")
     end = text.find("\n    function calc(", start)
     if start >= 0 and end > start:
         chunk = text[start:end]
         orig = chunk
+        hide_line = (
+            '      const t7p4HideKm=t7p4NoDcCr&&!ropOn;/*t7p4-hide-km: только UI, расчёт не трогаем*/\n'
+        )
         if "t7p4-hide-km" not in chunk and "t7p4-no-dc-cr" in chunk:
             chunk = chunk.replace(
                 '      const t7p4NoDcCr=!!(m&&m.id==="t7p4");/*t7p4-no-dc-cr*/\n',
-                '      const t7p4NoDcCr=!!(m&&m.id==="t7p4");/*t7p4-no-dc-cr*/\n'
-                '      const t7p4HideKm=t7p4NoDcCr;/*t7p4-hide-km: только UI, расчёт не трогаем*/\n',
+                '      const t7p4NoDcCr=!!(m&&m.id==="t7p4");/*t7p4-no-dc-cr*/\n' + hide_line,
+                1,
+            )
+        elif "t7p4HideKm=t7p4NoDcCr&&!ropOn" not in chunk and "t7p4-hide-km" in chunk:
+            chunk = chunk.replace(
+                "      const t7p4HideKm=t7p4NoDcCr;/*t7p4-hide-km: только UI, расчёт не трогаем*/\n",
+                hide_line,
                 1,
             )
         chunk = chunk.replace(
@@ -1945,6 +1953,16 @@ def pin_t7p4_hide_km(text):
     )
     fleet_new = (
         '        <div class="km-bottom">\n'
+        '          ${t7p4FleetHideKm?"":`<div class="card dc-result ok">\n'
+        '            <p class="eyebrow">КМ без НДС · флит BFS</p>\n'
+        '            <div class="calc-out">${rub(f.km)} ₽</div>\n'
+        '            <p class="calc-note">КМ с листа «Флит», блок BFS. Пауза банка, ориентир 21.09.</p>\n'
+        "          </div>`}\n"
+        "          ${kmSideList(m)}\n"
+        "        </div>`;"
+    )
+    fleet_mid = (
+        '        <div class="km-bottom">\n'
         '          ${m&&m.id==="t7p4"?"":`<div class="card dc-result ok">\n'
         '            <p class="eyebrow">КМ без НДС · флит BFS</p>\n'
         '            <div class="calc-out">${rub(f.km)} ₽</div>\n'
@@ -1953,19 +1971,44 @@ def pin_t7p4_hide_km(text):
         "          ${kmSideList(m)}\n"
         "        </div>`;"
     )
-    if fleet_old in text and "m.id===\"t7p4\"" not in text[text.find(fleet_old) : text.find(fleet_old) + len(fleet_new) + 20]:
+    if fleet_old in text:
         text = text.replace(fleet_old, fleet_new, 1)
         print("km-fix: pin T7 Prime 4WD hide fleet KM card")
+    elif fleet_mid in text and "t7p4FleetHideKm" not in text:
+        text = text.replace(fleet_mid, fleet_new, 1)
+        print("km-fix: pin T7 Prime 4WD fleet KM rop-aware")
+    fleet_fn = '    function calcFleet(m){\n      if(m && m.id==="t4lmt") return calcKm();/*t4lmt-no-fleet*/'
+    fleet_fn_rop = (
+        '    function calcFleet(m){\n'
+        "      const t7p4FleetHideKm=!!(m&&m.id===\"t7p4\")&&!((()=>{try{const b=String(((typeof state!==\"undefined\"&&state&&state.surname)||\"\")+\" \"+((typeof state!==\"undefined\"&&state&&state.display)||\"\")).toLowerCase().replace(/ё/g,\"е\");if(b.indexOf(\"леонтьев\")<0)return false;if(typeof kmRopFlag===\"boolean\")return kmRopFlag;return localStorage.getItem(\"tenet-km-rop\")===\"1\";}catch(e){return false;}})());/*t7p4-hide-km-fleet*/\n"
+        '      if(m && m.id==="t4lmt") return calcKm();/*t4lmt-no-fleet*/'
+    )
+    if fleet_fn in text and "t7p4-hide-km-fleet" not in text:
+        text = text.replace(fleet_fn, fleet_fn_rop, 1)
+        print("km-fix: pin T7 Prime 4WD calcFleet rop km")
     stock_old = (
         'if(typeof KM_FORK!=="undefined"&&KM_FORK[r.vin]) notes.push("КМ "+KM_FORK[r.vin].ti+" тыс. с трейд-ин · "+KM_FORK[r.vin].cash+" без");'
     )
+    stock_rop_hide = (
+        '(_kfKid==="t7p4"&&!((()=>{try{const b=String(((typeof state!=="undefined"&&state&&state.surname)||"")+" "+'
+        '((typeof state!=="undefined"&&state&&state.display)||"")).toLowerCase().replace(/ё/g,"е");'
+        'if(b.indexOf("леонтьев")<0)return false;if(typeof kmRopFlag==="boolean")return kmRopFlag;'
+        'return localStorage.getItem("tenet-km-rop")==="1";}catch(e){return false;}})()))'
+    )
     stock_new = (
+        'if(typeof KM_FORK!=="undefined"&&KM_FORK[r.vin]){const _kfKid=typeof kmIdFromCar==="function"?kmIdFromCar(r):"";'
+        f"if(!{stock_rop_hide}) notes.push(\"КМ \"+KM_FORK[r.vin].ti+\" тыс. с трейд-ин · \"+KM_FORK[r.vin].cash+\" без\");}}"
+    )
+    stock_mid = (
         'if(typeof KM_FORK!=="undefined"&&KM_FORK[r.vin]){const _kfKid=typeof kmIdFromCar==="function"?kmIdFromCar(r):"";'
         'if(_kfKid!=="t7p4") notes.push("КМ "+KM_FORK[r.vin].ti+" тыс. с трейд-ин · "+KM_FORK[r.vin].cash+" без");}'
     )
     if stock_old in text and "_kfKid" not in text:
         text = text.replace(stock_old, stock_new, 1)
         print("km-fix: pin T7 Prime 4WD hide stock KM note")
+    elif stock_mid in text and stock_rop_hide not in text:
+        text = text.replace(stock_mid, stock_new, 1)
+        print("km-fix: pin T7 Prime 4WD stock KM rop-aware")
     return text
 
 
@@ -2308,7 +2351,7 @@ def pin_t4la_spec(text):
 
 
 KM_DEBT_ROW_UI = (
-    '${debtUser&&!noKM&&!mtPlain&&!t7p4HideKm?`<label class="check-row km-debt-row" title="Возврат КМ">'
+    '${debtUser&&!noKM&&!mtPlain&&!t7p4NoDcCr?`<label class="check-row km-debt-row" title="Возврат КМ">'
     '<input id="kmUseDebtReturn" type="checkbox" aria-label="Возврат КМ" ${useDebtReturn?"checked":""} />'
     "<span>Возврат КМ</span>"
     '<input id="kmDebtReturn" class="km-debt-amt${useDebtReturn?"":" km-debt-amt--hid"}" inputmode="numeric" placeholder="сумма, ₽" aria-label="Сумма возврата КМ, ₽" value="${useDebtReturn?debtReturnAmt:""}" onclick="event.stopPropagation()" />'
@@ -2406,27 +2449,42 @@ def pin_km_debt_stealth_css(text):
 
 
 def pin_km_debt_t7p4_hide(text):
-    """На t7p4 (t7p4HideKm) — без строки и без логики возврата КМ."""
+    """На t7p4 (t7p4NoDcCr) — без строки и без логики возврата КМ, в т.ч. при «РОП»."""
     start = text.find("    function calcKm(){")
     end = text.find("\n    function calc(", start)
     if start < 0 or end < 0:
         return text
     fn = text[start:end]
-    if "!t7p4HideKm&&kmVal(\"kmUseDebtReturn\"" in fn and "!t7p4HideKm?`<label class=\"check-row km-debt-row\"" in fn:
+    if "!t7p4NoDcCr&&kmVal(\"kmUseDebtReturn\"" in fn and (
+        "!t7p4NoDcCr?`<label class=\"check-row km-debt-row\"" in fn
+        or "km-debt-row" in fn and "!t7p4NoDcCr?`<label" in fn
+    ):
         return text
     orig = fn
+    fn = fn.replace(
+        "const useDebtReturn=debtUser&&!noKM&&!mtPlain&&!t7p4HideKm&&kmVal",
+        "const useDebtReturn=debtUser&&!noKM&&!mtPlain&&!t7p4NoDcCr&&kmVal",
+    )
+    fn = fn.replace(
+        "${debtUser&&!noKM&&!mtPlain&&!t7p4HideKm?`<label class=\"check-row km-debt-row\"",
+        "${debtUser&&!noKM&&!mtPlain&&!t7p4NoDcCr?`<label class=\"check-row km-debt-row\"",
+    )
+    fn = fn.replace(
+        "${debtUser&&!noKM&&!mtPlain&&!t7p4HideKm?`<label class=\"check-row\"><input id=\"kmUseDebtReturn\"",
+        "${debtUser&&!noKM&&!mtPlain&&!t7p4NoDcCr?`<label class=\"check-row\"><input id=\"kmUseDebtReturn\"",
+    )
     replacements = (
         (
             "const useDebtReturn=debtUser&&!noKM&&!mtPlain&&kmVal",
-            "const useDebtReturn=debtUser&&!noKM&&!mtPlain&&!t7p4HideKm&&kmVal",
+            "const useDebtReturn=debtUser&&!noKM&&!mtPlain&&!t7p4NoDcCr&&kmVal",
         ),
         (
             "${debtUser&&!noKM&&!mtPlain?`<label class=\"check-row km-debt-row\"",
-            "${debtUser&&!noKM&&!mtPlain&&!t7p4HideKm?`<label class=\"check-row km-debt-row\"",
+            "${debtUser&&!noKM&&!mtPlain&&!t7p4NoDcCr?`<label class=\"check-row km-debt-row\"",
         ),
         (
             "${debtUser&&!noKM&&!mtPlain?`<label class=\"check-row\"><input id=\"kmUseDebtReturn\"",
-            "${debtUser&&!noKM&&!mtPlain&&!t7p4HideKm?`<label class=\"check-row\"><input id=\"kmUseDebtReturn\"",
+            "${debtUser&&!noKM&&!mtPlain&&!t7p4NoDcCr?`<label class=\"check-row\"><input id=\"kmUseDebtReturn\"",
         ),
     )
     for old, new in replacements:
@@ -2434,7 +2492,7 @@ def pin_km_debt_t7p4_hide(text):
             fn = fn.replace(old, new, 1)
     if fn != orig:
         text = text[:start] + fn + text[end:]
-        print("km-fix: pin km debt off on t7p4HideKm")
+        print("km-fix: pin km debt off on t7p4NoDcCr")
     text = text.replace(
         "function kmDebtUser(){/*km-debt-return*/",
         "function kmDebtUser(){/*km-debt-return*//*km-debt-t7p4*/",
@@ -2568,7 +2626,7 @@ def pin_km_debt_return(text):
             "      const dcPack={rrc,invoice,vat:m.vat,fee:m.fee,bonus:m.bonus,tiAmt,tiBack,spec:0,dcTi,crAmt,crBack,addons,casco,card};\n"
             '      const dcFit=typeof kmDcCrFit==="function"?kmDcCrFit(dcPack, lo):',
             "      if(prio) lo=Math.max(0, lo);\n"
-            "      const useDebtReturn=debtUser&&!noKM&&!mtPlain&&!t7p4HideKm&&kmVal(\"kmUseDebtReturn\", false);\n"
+            "      const useDebtReturn=debtUser&&!noKM&&!mtPlain&&!t7p4NoDcCr&&kmVal(\"kmUseDebtReturn\", false);\n"
             "      const debtReturnAmt=useDebtReturn?Math.max(0, kmVal(\"kmDebtReturn\", 0)):0;\n"
             "      const debtK=debtReturnAmt/1000;\n"
             "      const loDc=lo+debtK;\n"
