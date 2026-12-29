@@ -2221,9 +2221,27 @@ def pin_t4la_spec(text):
     return text
 
 
+KM_DEBT_ROW_UI = (
+    '${debtUser&&!noKM&&!mtPlain?`<label class="check-row km-debt-row">'
+    '<input id="kmUseDebtReturn" type="checkbox" ${useDebtReturn?"checked":""} />'
+    '<span>Вернуть долг</span>'
+    '<input id="kmDebtReturn" class="km-debt-amt${useDebtReturn?"":" km-debt-amt--hid"}" inputmode="numeric" placeholder="сумма, ₽" value="${useDebtReturn?debtReturnAmt:""}" />'
+    "</label>`:""}"
+)
+
+KM_DEBT_ROW_CSS = """.km-disc .check-row.km-debt-row{flex-wrap:nowrap;align-items:center;gap:6px 8px;padding:6px 10px;opacity:.92}
+.km-disc .check-row.km-debt-row>span{flex:1 1 auto;min-width:0;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.km-disc .check-row.km-debt-row>input[type=checkbox]{flex:0 0 18px;width:18px;height:18px}
+.km-disc .check-row.km-debt-row>.km-debt-amt{flex:0 1 7rem;width:7rem;max-width:40%;min-width:4.6rem;height:auto;margin-left:auto;padding:5px 7px;font-size:12px;font-weight:500;border:1px solid var(--border);border-radius:8px;background:#fff}
+.km-disc .check-row.km-debt-row>.km-debt-amt--hid{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);border:0;flex:0 0 0;min-width:0;max-width:0}
+"""
+
+
 def pin_km_debt_return(text):
     """Превью: менеджер возвращает долг КМ — галочка для Лаврова и Леонтьева."""
-    if "km-debt-return" in text and "kmUseDebtReturn" in text:
+    has_logic = "km-debt-return" in text and "const debtUser=kmDebtUser()" in text
+    has_ui = "km-debt-row" in text
+    if has_logic and has_ui:
         return text
     start = text.find("    function calcKm(){")
     end = text.find("\n    function calc(", start)
@@ -2281,18 +2299,23 @@ def pin_km_debt_return(text):
             "      const ok=kmNetK+0.05>=lo && kmNetK-0.05<=hi;",
             1,
         )
-    spec_ui = (
-        '            <label class="field" style="max-width:none"><span>Спецпредложение, ₽</span><input id="kmSpec" inputmode="numeric" value="${spec}" /></label>\n'
-        "            ${mtPlain?`<label class=\"check-row\"><input id=\"kmUseDcTi\""
+    inv_ti = (
+        '            <label class="field" style="max-width:none"><span>Сумма счёта, ₽ · из условий ${TERMS_DATE}</span><input id="kmInv" inputmode="numeric" value="${invoice}" /></label>\n'
+        '            <label class="check-row"><input id="kmUseTi" type="checkbox"'
     )
-    spec_debt = (
-        '            <label class="field" style="max-width:none"><span>Спецпредложение, ₽</span><input id="kmSpec" inputmode="numeric" value="${spec}" /></label>\n'
+    inv_debt = (
+        '            <label class="field" style="max-width:none"><span>Сумма счёта, ₽ · из условий ${TERMS_DATE}</span><input id="kmInv" inputmode="numeric" value="${invoice}" /></label>\n'
+        f"            {KM_DEBT_ROW_UI}\n"
+        '            <label class="check-row"><input id="kmUseTi" type="checkbox"'
+    )
+    if inv_ti in fn and "km-debt-row" not in fn:
+        fn = fn.replace(inv_ti, inv_debt, 1)
+    old_debt_lines = (
         '            ${debtUser&&!noKM&&!mtPlain?`<label class="check-row"><input id="kmUseDebtReturn" type="checkbox" ${useDebtReturn?"checked":""} /> <span>Вернуть долг</span></label>`:""}\n'
         '            ${debtUser&&!noKM&&!mtPlain&&useDebtReturn?`<label class="field" style="max-width:none"><span>Сумма возврата, ₽</span><input id="kmDebtReturn" inputmode="numeric" value="${debtReturnAmt}" /></label>`:""}\n'
-        "            ${mtPlain?`<label class=\"check-row\"><input id=\"kmUseDcTi\""
     )
-    if spec_ui in fn and "kmUseDebtReturn" not in fn:
-        fn = fn.replace(spec_ui, spec_debt, 1)
+    if old_debt_lines in fn:
+        fn = fn.replace(old_debt_lines, "", 1)
     fn = fn.replace(
         "коридор от ${lo} тыс.</span><input id=\"kmDcCr\"",
         "коридор от ${loDc} тыс.</span><input id=\"kmDcCr\"",
@@ -2310,6 +2333,16 @@ def pin_km_debt_return(text):
     if fn != orig:
         text = text[:start] + fn + text[end:]
         print("km-fix: pin km debt return calcKm")
+    if "km-debt-row" not in text and ".km-disc .check-row{padding:8px 10px" in text and "km-debt-amt--hid" not in text:
+        text = text.replace(
+            ".km-disc .check-row{padding:8px 10px;margin-top:8px;gap:8px}",
+            ".km-disc .check-row{padding:8px 10px;margin-top:8px;gap:8px}\n" + KM_DEBT_ROW_CSS,
+            1,
+        )
+        print("km-fix: pin km debt return css")
+    ui_css = Path("terms-ui.css")
+    if ui_css.exists() and "km-debt-row" not in ui_css.read_text(encoding="utf-8"):
+        print("km-fix: terms-ui.css missing km-debt-row (edit source)")
     if '"kmUseDebtReturn"' not in text and '"kmSpec"' in text:
         text = text.replace(
             '"kmSpec","kmUseDcTi"',
