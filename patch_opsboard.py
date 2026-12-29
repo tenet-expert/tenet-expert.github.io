@@ -16,7 +16,9 @@ NAV_ANCHOR = '<nav class="bot" id="navBot"></nav>'
 DATA = ("changes.json", "ops-config.json", "ops-appraisals.json")
 CARDS = (
     '...(typeof canSeeBeta==="function"&&canSeeBeta()?[\n'
-    '{i}  ["funnel","В","Воронка менеджера","Конверсии, слабое звено и клиенты без движения"],\n'
+    '{i}  ["funnel","В","Воронка менеджера","Конверсии, слабое звено и клиенты без движения"]\n'
+    '{i}]:[]),\n'
+    '{i}...(typeof opsBonusVisible==="function"&&opsBonusVisible()?[\n'
     '{i}  ["bonus","Б","Мой бонус","Ступени: сколько осталось до следующей"]\n'
     '{i}]:[]),'
 )
@@ -40,7 +42,7 @@ def patch(html: str, js: str) -> str:
         html = re.sub(r'(const extra=\{[^}]*?)(\})', lambda m: m.group(1) + "," + EXTRA + m.group(2), html, count=1)
     if HOOK not in html:
         html = re.sub(r'(const map=\{login,[^}]*\};)', lambda m: m.group(1) + "\n        " + HOOK, html, count=1)
-    if 'canSeeBeta()?[' not in html:
+    if 'canSeeBeta()?[' not in html or 'opsBonusVisible()?[' not in html:
         html = re.sub(
             r'(\n(\s*)\["board","L","Leaderboard","[^"]*"\],)',
             lambda m: m.group(1) + "\n" + m.group(2) + CARDS.replace("{i}", m.group(2)),
@@ -58,7 +60,7 @@ def main():
             continue
         raw = p.read_text(encoding="utf-8")
         nxt = patch(raw, js)
-        ok = all(s in nxt for s in (MARK, EXTRA, "map.news=opsViewNews", 'canSeeBeta()?[', '["funnel","В"'))
+        ok = all(s in nxt for s in (MARK, EXTRA, "map.news=opsViewNews", 'canSeeBeta()?[', 'opsBonusVisible()?[', '["funnel","В"'))
         if nxt != raw:
             p.write_text(nxt, encoding="utf-8")
         print("opsboard:", p, "ok" if ok else "INCOMPLETE", p.stat().st_size)
