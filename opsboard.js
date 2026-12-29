@@ -793,7 +793,8 @@ function opsKeyText(ki){
 /* лестница: две строки ставок; действующая подсвечена по признаку high. idx = текущая ступень (-1 нет) */
 function opsLadder(plan, idx, high, showBoth, groups){
   var T = OPS_CFG.bonus.tiers;
-  return "<div class=\"ops-ladder\">" + T.map(function(x, i){
+  return "<div class=\"ops-ladder\">" + T.map(function(x, i){ return i; }).reverse().map(function(i){
+    var x = T[i];
     var lo = opsTierRate2(i, false), hi = opsTierRate2(i, true);
     var txt;
     if (lo == null && hi == null) txt = "ставка не задана";
