@@ -38,7 +38,11 @@ function opsLoadCfg(){
   fetch("ops-config.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
     if (j && typeof j === "object") opsDeep(OPS_CFG, j);
     OPS.cfgDone = true;
-    try { if (typeof view !== "undefined" && (view === "hub" || view === "funnel" || view === "bonus" || view === "news")) render(); } catch (e) {}
+    try {
+      if (typeof view !== "undefined" && (view === "hub" || view === "funnel" || view === "bonus" || view === "news")) render();
+      try { opsRailSync(); } catch (e2) {}
+      try { opsPaintDash(); } catch (e3) {}
+    } catch (e) {}
   }).catch(function(){ OPS.cfgDone = true; });
 }
 /* Бета-разделы этапа 1 видят только Леонтьев и Спицын — проверка по фамилии вошедшего (не isRop(): туда входит код РОП).
@@ -52,7 +56,17 @@ function canSeeBeta(){
     return /(^|\s)тест(\s|$)/.test(blob);
   } catch (e) { return false; }
 }
-function opsBonusVisible(){ return canSeeBeta(); }
+function opsBonusVisible(){
+  try {
+    if (!state || !state.authed || !state.surname) return false;
+    if (canSeeBeta()) return true;
+    if (OPS_CFG.bonus && OPS_CFG.bonus.managersVisible) {
+      try { if (typeof isAo === "function" && isAo()) return false; } catch (e) {}
+      return true;
+    }
+    return false;
+  } catch (e) { return false; }
+}
 function opsNoAccess(title, sub){
   return "<div class=\"ops\">" + opsHead(title, sub) + "<div class=\"card ops-card\"><p>Раздел пока недоступен.</p></div></div>";
 }
@@ -214,6 +228,7 @@ function opsEnsureCss(){
     ".ops-home-hide{display:none!important}",
     ".ops-dash{display:flex;flex-direction:column;gap:12px;margin:0 0 14px}",
     ".ops-dash-top,.ops-dash-mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}",
+    ".ops-dash-mid.solo{grid-template-columns:minmax(0,1fr)}",
     ".ops-dash-top.solo{grid-template-columns:minmax(0,1fr)}",
     ".ops-dash .ops-prev,.ops-panel{margin:0;display:flex;flex-direction:column;min-width:0}",
     ".ops-panel{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:10px 14px 8px;box-shadow:var(--shadow)}",
@@ -693,23 +708,56 @@ function opsBonusSnap(key){
   var s = OPS_CFG.bonus && OPS_CFG.bonus.issueSnapshot;
   return s && s.month === key && s.issues ? s : null;
 }
+/* TENET+ L4/L6 не входят в план бонуса; строка с «обычной» моделью TENET (T4L и т.д.) — входит. */
+function opsBonusExcludeIssueModel(model){
+  var u = String(model || "").toUpperCase().replace(/Т/g, "T").replace(/Ё/g, "Е").replace(/Л/g, "L");
+  var isL4 = /(?:^|[^A-Z0-9])(L4)(?:[^A-Z0-9]|$)/.test(u);
+  var isL6 = /(?:^|[^A-Z0-9])(L6)(?:[^A-Z0-9]|$)/.test(u);
+  if (!isL4 && !isL6) return false;
+  var keep = ["T4", "T4L", "T7", "T8", "T9", "A8", "TA8", "TT9", "TIGGO", "ARRIZO"];
+  for (var i = 0; i < keep.length; i++) { if (opsModelIs(model, keep[i])) return false; }
+  return true;
+}
+function opsBonusTopNote(key){
+  var snap = opsBonusSnap(key);
+  var period = snap ? snap.period : opsPeriodTitle(key);
+  return "<p class=\"ops-asof ops-asof-big\">Выдачи за " + opsEsc(period) + " · без TENET+ (L4, L6)</p>";
+}
+function opsBonusFootNote(key, mName){
+  var snap = opsBonusSnap(key);
+  var core = "Ставка за авто зависит от выполнения личного плана и плана по ключевой модели. Ставка ступени применяется ко всем выдачам месяца.";
+  return snap
+    ? "<p class=\"ops-note\">Выдачи за " + opsEsc(snap.period) + ". " + core + "</p>"
+    : "<p class=\"ops-note\">Выдачи считаются по таблице трафика. " + core + "</p>";
+}
 function opsBonusAgg(m, key){
   var by = opsAgg(m && m.rows);
   var s = opsBonusSnap(key);
-  if (!s) return by;
-  Object.keys(s.issues).forEach(function(n){
-    var k = opsNorm(n);
-    var p = by[k] || (by[k] = opsZero(n));
-    p.issue = +s.issues[n] || 0;
+  if (s) {
+    Object.keys(s.issues).forEach(function(n){
+      var k = opsNorm(n);
+      var p = by[k] || (by[k] = opsZero(n));
+      p.issue = +s.issues[n] || 0;
+    });
+    return by;
+  }
+  var cut = {};
+  ((m && m.rows) || []).forEach(function(r){
+    if (!r.issue || !opsBonusExcludeIssueModel(r.model)) return;
+    var k = opsNorm(r.who);
+    cut[k] = (cut[k] || 0) + 1;
   });
+  Object.keys(cut).forEach(function(k){ if (by[k]) by[k].issue = Math.max(0, by[k].issue - cut[k]); });
   return by;
 }
 function opsBonusTeamIssues(by, roster, metric, key){
   var n = 0;
   roster.forEach(function(name){ var p = by[opsNorm(name)]; if (p) n += p[metric]; });
-  if (metric !== "issue" || !opsBonusSnap(key)) return n;
-  var d = opsFrepDept();
-  if (d && d.totals && d.totals.issue != null) return +d.totals.issue;
+  var s = opsBonusSnap(key);
+  if (metric === "issue" && s) {
+    if (s.teamTotal != null) return +s.teamTotal;
+    return n;
+  }
   return n;
 }
 function opsKeyCount(m, wk, model, key){
@@ -800,7 +848,7 @@ function opsBonusPrevHtml(){
   var key = opsMonthKey(new Date());
   var m = OPS.months[key];
   var bsnap = opsBonusSnap(key);
-  var head = "<div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-gold\">ЗП</span><b>Бонус к ЗП за выдачи · " + opsEsc(OPS_MONTHS[+key.slice(5) - 1].toLowerCase()) + "</b>" + (bsnap ? "<span class=\"ops-asof\">данные воронки за " + opsEsc(bsnap.period) + "</span>" : "") + "</div>";
+  var head = "<div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-gold\">ЗП</span><b>Бонус к ЗП за выдачи · " + opsEsc(OPS_MONTHS[+key.slice(5) - 1].toLowerCase()) + "</b>" + (bsnap ? "<span class=\"ops-asof\">данные за " + opsEsc(bsnap.period) + " · без TENET+ (L4, L6)</span>" : "<span class=\"ops-asof\">без TENET+ (L4, L6)</span>") + "</div>";
   var inner;
   if (!m) inner = "<p class=\"ops-note\">Загружаю данные трафика…</p>";
   else if (m.missing || m.fail) inner = "<p class=\"ops-note\">Не удалось получить таблицу трафика.</p>";
@@ -847,13 +895,18 @@ function opsBonusPrevHtml(){
     "<div class=\"ops-prev-foot\"><span></span><span class=\"ops-open\">Открыть бонус →</span></div></section>";
 }
 function opsDashHtml(){
-  var beta = canSeeBeta();
+  var beta = canSeeBeta(), bonus = opsBonusVisible();
   var top = "";
   if (beta) top += opsPreviewHtml();
   if (opsTermsVisible()) top += opsPrioHtml();
   var html = "<div class=\"ops-dash\" id=\"opsDash\">";
   if (top) html += "<div class=\"ops-dash-top" + (beta && opsTermsVisible() ? "" : " solo") + "\">" + top + "</div>";
-  if (beta) html += "<div class=\"ops-dash-mid\">" + opsFunnelPrevHtml() + opsBonusPrevHtml() + "</div>";
+  if (beta || bonus) {
+    var mid = "", nf = 0;
+    if (beta) { mid += opsFunnelPrevHtml(); nf++; }
+    if (bonus) { mid += opsBonusPrevHtml(); nf++; }
+    html += "<div class=\"ops-dash-mid" + (nf === 1 ? " solo" : "") + "\">" + mid + "</div>";
+  }
   return html + "</div>";
 }
 function opsHideHomeHead(app, on){
@@ -878,12 +931,14 @@ function opsSyncHub(){
     var tmp = document.createElement("div");
     tmp.innerHTML = opsDashHtml();
     grid.parentNode.insertBefore(tmp.firstChild, grid);
-    if (canSeeBeta()) {
-      if (!OPS.news) opsLoadNews().then(function(){ opsPaintDash(); });
+    if (canSeeBeta() || opsBonusVisible()) {
+      if (canSeeBeta() && !OPS.news) opsLoadNews().then(function(){ opsPaintDash(); });
       var key = opsMonthKey(new Date());
       if (!OPS.months[key]) opsLoadMonth(key).then(function(){ opsPaintDash(); });
-      var pk = opsPrevMonthKey();
-      if (!OPS.months[pk]) opsLoadMonth(pk).then(function(){ opsPaintDash(); });
+      if (canSeeBeta()) {
+        var pk = opsPrevMonthKey();
+        if (!OPS.months[pk]) opsLoadMonth(pk).then(function(){ opsPaintDash(); });
+      }
     }
   }
 }
@@ -907,7 +962,7 @@ function opsWatchHub(){
 var OPS_RAIL = [
   ["hub", "home", "Кабинет", "", "Главное"],
   ["funnel", "funnel", "Воронка менеджера", "beta", "Главное"],
-  ["bonus", "star", "Мой бонус", "beta", "Главное"],
+  ["bonus", "star", "Мой бонус", "bonus", "Главное"],
   ["board", "chart", "Leaderboard", "", "Главное"],
   ["senior", "users", "СМОП", "senior", "Главное"],
   ["sched", "calendar", "График сотрудников", "", "Графики"],
@@ -956,9 +1011,12 @@ function opsRailItems(){
   try { ao = isAo(); } catch (e) {}
   try { senior = canSenior(); } catch (e) {}
   try { rop = typeof isRop === "function" && isRop(); } catch (e) {}
+  var bonus = false;
   try { beta = canSeeBeta(); } catch (e) {}
+  try { bonus = opsBonusVisible(); } catch (e) {}
   return OPS_RAIL.filter(function(it){
     if (ao) return OPS_RAIL_AO.indexOf(it[0]) >= 0;
+    if (it[3] === "bonus") return bonus;
     if (it[3] === "beta") return beta;
     if (it[3] === "senior") return senior;
     if (it[3] === "rop") return rop;
@@ -1351,19 +1409,18 @@ function opsRatesTable(key){
 }
 function opsViewBonus(){
   var g = opsAuthGuard(); if (g) return g;
-  if (!canSeeBeta()) return opsNoAccess("Мой бонус", "TENET · Ступени");
+  if (!opsBonusVisible()) return opsNoAccess("Мой бонус", "TENET · Ступени");
   opsEnsureCss();
   var head = opsHead("Мой бонус", "TENET · Ступени");
-  if (!opsBonusVisible()) return "<div class=\"ops\">" + head + "<div class=\"card ops-card\"><p>Раздел пока доступен только руководителю.</p></div></div>";
   var key = opsMonthKey(new Date()), cur = key;
   if (OPS.period === "prev") { var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); key = opsMonthKey(d); }
   var m = OPS.months[key];
   if (!m) { opsLoadMonth(key).then(function(){ if (view === "bonus") render(); }); }
   var bar = "<div class=\"ops-bar\">" + opsChip("period", "cur", "Этот месяц", OPS.period === "cur") + opsChip("period", "prev", "Прошлый месяц", OPS.period === "prev") + "</div>";
-  var rop = canSeeBeta();
-  var warn = rop ? "<p class=\"ops-hide\">Раздел пока виден только вам (Леонтьев, Спицын).</p>" : "";
-  if (!m) return "<div class=\"ops\">" + head + warn + bar + "<p class=\"ops-note\">Загружаю таблицы трафика…</p></div>";
-  if (m.missing || m.fail) return "<div class=\"ops\">" + head + warn + bar + "<div class=\"card ops-card\"><p>Не удалось получить таблицу трафика.</p></div></div>";
+  var warn = "";
+  var topNote = opsBonusTopNote(key);
+  if (!m) return "<div class=\"ops\">" + head + warn + bar + topNote + "<p class=\"ops-note\">Загружаю таблицы трафика…</p></div>";
+  if (m.missing || m.fail) return "<div class=\"ops\">" + head + warn + bar + topNote + "<div class=\"card ops-card\"><p>Не удалось получить таблицу трафика.</p></div></div>";
   var metric = OPS_CFG.bonus.metric === "contract" ? "contract" : "issue";
   var mName = metric === "contract" ? "контракты" : "выдачи";
   var by = opsBonusAgg(m, key), roster = opsRoster();
@@ -1380,25 +1437,12 @@ function opsViewBonus(){
   var teamN = opsBonusTeamIssues(by, roster, metric, key);
   var tp = teamPlanOf(), tpct = tp ? Math.round(teamN * 100 / tp) : 0;
   var team = "<section class=\"card ops-card\"><h2>План отдела · " + opsPeriodTitle(key) + "</h2><div class=\"ops-tiles\"><div class=\"ops-tile\"><span>" + mName + " отдела</span><b>" + teamN + " / " + tp + "</b></div><div class=\"ops-tile\"><span>Выполнение</span><b>" + tpct + "%</b></div><div class=\"ops-tile\"><span>До 100% плана</span><b>" + Math.max(0, tp - teamN) + "</b></div></div></section>";
-  var body;
-  if (!rop) {
-    var me = opsMe();
-    if (roster.map(opsNorm).indexOf(me) < 0) body = "<div class=\"card ops-card\"><p>Для вашей роли личный план не задан.</p></div>";
-    else {
-      var p = by[me] || opsZero(me);
-      body = "<section class=\"card ops-card\"><h2>Моя ступень</h2>" + opsBonusCard(me, p[metric], planOf((state.display || me).split(/\s+/)[0])) + "</section>";
-    }
-  } else {
-    var kc = opsKeyActive(key) ? opsKeyCfg() : null;
-    var groups = opsTierGroups(m, key, by, roster, metric, planOf);
-    body = "<section class=\"card ops-card\"><h2>Ступени менеджеров · бонус к ЗП</h2>" + opsLadder(planOf(""), -1, false, !!kc, groups) +
-      (kc ? "<p class=\"ops-note\">Ключевая модель " + opsEsc(kc.model) + ": план " + kc.plan + " шт. за месяц на менеджера.</p>" : "") + "</section>";
-
-  }
-  var snap = opsBonusSnap(key);
-  var foot = "<p class=\"ops-note\">" + (snap ? "Выдачи за " + opsEsc(snap.period) + " — по отчёту воронки ОП T (бот воронки)" : "Считаются " + mName + " из таблицы трафика") + ". Ставки за авто — как в распоряжении (август): две строки, в зависимости от выполнения плана по ключевой модели. Ставки за авто — как в распоряжении (август): две строки, в зависимости от выполнения плана по ключевой модели. Ставка ступени применяется ко всем выдачам месяца. Личный план " + planOf() + " и план отдела " + tp + " — те же, что BOARD_PLAN и BOARD_PLAN_TEAM в Leaderboard.</p>";
-  var bsnap2 = opsBonusSnap(key) ? "<p class=\"ops-asof ops-asof-big\">Бонус: выдачи по отчёту воронки ОП T за " + opsEsc(opsBonusSnap(key).period) + "</p>" : "";
-  return "<div class=\"ops\">" + head + warn + bar + bsnap2 + team + body + foot + "</div>";
+  var kc = opsKeyActive(key) ? opsKeyCfg() : null;
+  var groups = opsTierGroups(m, key, by, roster, metric, planOf);
+  var body = "<section class=\"card ops-card\"><h2>Ступени менеджеров · бонус к ЗП</h2>" + opsLadder(planOf(""), -1, false, !!kc, groups) +
+    (kc ? "<p class=\"ops-note\">Ключевая модель " + opsEsc(kc.model) + ": план " + kc.plan + " шт. за месяц на менеджера.</p>" : "") + "</section>";
+  var foot = opsBonusFootNote(key, mName);
+  return "<div class=\"ops\">" + head + warn + bar + topNote + team + body + foot + "</div>";
 }
 
 /* ---------- обработчики ---------- */
