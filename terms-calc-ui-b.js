@@ -196,6 +196,7 @@
       const cashReset=!useLoan && window.__kmLoanPrev===true;
       window.__kmLoanPrev=useLoan;
       const t7p4NoDcCr=!!(m&&m.id==="t7p4");/*t7p4-no-dc-cr*/
+      const t7p4HideKm=t7p4NoDcCr;/*t7p4-hide-km: только UI, расчёт не трогаем*/
       const hasDealCr=m.cr>0;
       const dealCrLabel=["t7p","t7a4","t7p4"].includes(m.id)?"Выгодный кредит":"Прямая скидка";
       const dealCrNeedsLoan=["t7p","t7a4","t7p4"].includes(m.id);
@@ -240,7 +241,7 @@
         lo=fix; hi=fix;
       }
       if(prio) lo=Math.max(0, lo);
-      const useDebtReturn=debtUser&&!noKM&&!mtPlain&&kmVal("kmUseDebtReturn", false);
+      const useDebtReturn=debtUser&&!noKM&&!mtPlain&&!t7p4HideKm&&kmVal("kmUseDebtReturn", false);
       const debtReturnAmt=useDebtReturn?Math.max(0, kmVal("kmDebtReturn", 0)):0;
       const debtK=debtReturnAmt/1000;
       const loDc=lo+debtK;
@@ -488,7 +489,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
             ${ropUser?`<label class="check-row"><input id="kmRop" type="checkbox" ${ropOn?"checked":""} onchange="kmRopFlag=this.checked;try{localStorage.setItem('tenet-km-rop',this.checked?'1':'0')}catch(e){};view='calc';if(typeof render==='function')render();" /> <span>РОП</span></label>`:""}
             <label class="field" style="max-width:none;margin-top:8px"><span>РРЦ, ₽ · из условий ${TERMS_DATE}</span><input id="kmRrc" inputmode="numeric" value="${rrc}" /></label>
             <label class="field" style="max-width:none"><span>Сумма счёта, ₽ · из условий ${TERMS_DATE}</span><input id="kmInv" inputmode="numeric" value="${invoice}" /></label>
-            ${debtUser&&!noKM&&!mtPlain?`<label class="check-row km-debt-row" title="Возврат КМ"><input id="kmUseDebtReturn" type="checkbox" aria-label="Возврат КМ" ${useDebtReturn?"checked":""} /><span>Возврат КМ</span><input id="kmDebtReturn" class="km-debt-amt${useDebtReturn?"":" km-debt-amt--hid"}" inputmode="numeric" placeholder="сумма, ₽" aria-label="Сумма возврата КМ, ₽" value="${useDebtReturn?debtReturnAmt:""}" onclick="event.stopPropagation()" /></label>`:""}
+            ${debtUser&&!noKM&&!mtPlain&&!t7p4HideKm?`<label class="check-row km-debt-row" title="Возврат КМ"><input id="kmUseDebtReturn" type="checkbox" aria-label="Возврат КМ" ${useDebtReturn?"checked":""} /><span>Возврат КМ</span><input id="kmDebtReturn" class="km-debt-amt${useDebtReturn?"":" km-debt-amt--hid"}" inputmode="numeric" placeholder="сумма, ₽" aria-label="Сумма возврата КМ, ₽" value="${useDebtReturn?debtReturnAmt:""}" onclick="event.stopPropagation()" /></label>`:""}
             <label class="check-row"><input id="kmUseTi" type="checkbox" ${useTi?"checked":""} /> <span>Трейд-ин ${m.ti?rub(m.ti)+" / возмещение "+rub(m.tiBack):"нет в базе"}</span></label>
             <label class="check-row"><input id="kmUseLoan" type="checkbox" ${useLoan?"checked":""} /> <span>Кредит</span></label>
             ${showDealCr?`<label class="check-row"><input id="kmUseCr" type="checkbox" ${useCr?"checked":""} /> <span>${dealCrLabel} · ${rub(m.cr)}${m.crBack?` / возмещение ${rub(m.crBack)}`:""}</span></label>`:""}

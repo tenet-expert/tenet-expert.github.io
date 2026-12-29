@@ -2308,7 +2308,7 @@ def pin_t4la_spec(text):
 
 
 KM_DEBT_ROW_UI = (
-    '${debtUser&&!noKM&&!mtPlain?`<label class="check-row km-debt-row" title="Возврат КМ">'
+    '${debtUser&&!noKM&&!mtPlain&&!t7p4HideKm?`<label class="check-row km-debt-row" title="Возврат КМ">'
     '<input id="kmUseDebtReturn" type="checkbox" aria-label="Возврат КМ" ${useDebtReturn?"checked":""} />'
     "<span>Возврат КМ</span>"
     '<input id="kmDebtReturn" class="km-debt-amt${useDebtReturn?"":" km-debt-amt--hid"}" inputmode="numeric" placeholder="сумма, ₽" aria-label="Сумма возврата КМ, ₽" value="${useDebtReturn?debtReturnAmt:""}" onclick="event.stopPropagation()" />'
@@ -2405,6 +2405,49 @@ def pin_km_debt_stealth_css(text):
     return text
 
 
+def pin_km_debt_t7p4_hide(text):
+    """На t7p4 (t7p4HideKm) — без строки и без логики возврата КМ."""
+    start = text.find("    function calcKm(){")
+    end = text.find("\n    function calc(", start)
+    if start < 0 or end < 0:
+        return text
+    fn = text[start:end]
+    if "!t7p4HideKm&&kmVal(\"kmUseDebtReturn\"" in fn and "!t7p4HideKm?`<label class=\"check-row km-debt-row\"" in fn:
+        return text
+    orig = fn
+    replacements = (
+        (
+            "const useDebtReturn=debtUser&&!noKM&&!mtPlain&&kmVal",
+            "const useDebtReturn=debtUser&&!noKM&&!mtPlain&&!t7p4HideKm&&kmVal",
+        ),
+        (
+            "${debtUser&&!noKM&&!mtPlain?`<label class=\"check-row km-debt-row\"",
+            "${debtUser&&!noKM&&!mtPlain&&!t7p4HideKm?`<label class=\"check-row km-debt-row\"",
+        ),
+        (
+            "${debtUser&&!noKM&&!mtPlain?`<label class=\"check-row\"><input id=\"kmUseDebtReturn\"",
+            "${debtUser&&!noKM&&!mtPlain&&!t7p4HideKm?`<label class=\"check-row\"><input id=\"kmUseDebtReturn\"",
+        ),
+    )
+    for old, new in replacements:
+        if old in fn and new not in fn:
+            fn = fn.replace(old, new, 1)
+    if fn != orig:
+        text = text[:start] + fn + text[end:]
+        print("km-fix: pin km debt off on t7p4HideKm")
+    text = text.replace(
+        "function kmDebtUser(){/*km-debt-return*/",
+        "function kmDebtUser(){/*km-debt-return*//*km-debt-t7p4*/",
+        1,
+    )
+    text = text.replace(
+        "function kmDebtUser(){/*km-debt-return*//*km-debt-final*/",
+        "function kmDebtUser(){/*km-debt-return*//*km-debt-final*//*km-debt-t7p4*/",
+        1,
+    )
+    return text
+
+
 def pin_km_debt_calc_touch(text):
     """hiDc/dcMin и подписи скидок ДЦ с loDc в calcKm."""
     start = text.find("    function calcKm(){")
@@ -2478,6 +2521,7 @@ def pin_km_debt_finalize(text):
     text = pin_km_debt_stealth_css(text)
     text = pin_km_debt_copy(text)
     text = pin_km_debt_calc_touch(text)
+    text = pin_km_debt_t7p4_hide(text)
     return pin_km_debt_bind(text)
 
 
@@ -2524,7 +2568,7 @@ def pin_km_debt_return(text):
             "      const dcPack={rrc,invoice,vat:m.vat,fee:m.fee,bonus:m.bonus,tiAmt,tiBack,spec:0,dcTi,crAmt,crBack,addons,casco,card};\n"
             '      const dcFit=typeof kmDcCrFit==="function"?kmDcCrFit(dcPack, lo):',
             "      if(prio) lo=Math.max(0, lo);\n"
-            "      const useDebtReturn=debtUser&&!noKM&&!mtPlain&&kmVal(\"kmUseDebtReturn\", false);\n"
+            "      const useDebtReturn=debtUser&&!noKM&&!mtPlain&&!t7p4HideKm&&kmVal(\"kmUseDebtReturn\", false);\n"
             "      const debtReturnAmt=useDebtReturn?Math.max(0, kmVal(\"kmDebtReturn\", 0)):0;\n"
             "      const debtK=debtReturnAmt/1000;\n"
             "      const loDc=lo+debtK;\n"
