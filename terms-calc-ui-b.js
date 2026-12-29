@@ -244,9 +244,10 @@
       const debtReturnAmt=useDebtReturn?Math.max(0, kmVal("kmDebtReturn", 0)):0;
       const debtK=debtReturnAmt/1000;
       const loDc=lo+debtK;
+      const hiDc=hi+debtK;
       const dcPack={rrc,invoice,vat:m.vat,fee:m.fee,bonus:m.bonus,tiAmt,tiBack,spec:0,dcTi,crAmt,crBack,addons,casco,card};
       const dcFit=typeof kmDcCrFit==="function"?kmDcCrFit(dcPack, loDc):(typeof KM_DC_DEF==="number"?KM_DC_DEF:100000);
-      const dcMin=typeof kmDcCrMin==="function"?kmDcCrMin(dcPack, hi):0;
+      const dcMin=typeof kmDcCrMin==="function"?kmDcCrMin(dcPack, hiDc):0;
       const dcDef=typeof KM_DC_DEF==="number"?KM_DC_DEF:100000;
       let dcCr=0;
       if(useDcCr && !noKM){
@@ -487,7 +488,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
             ${ropUser?`<label class="check-row"><input id="kmRop" type="checkbox" ${ropOn?"checked":""} onchange="kmRopFlag=this.checked;try{localStorage.setItem('tenet-km-rop',this.checked?'1':'0')}catch(e){};view='calc';if(typeof render==='function')render();" /> <span>РОП</span></label>`:""}
             <label class="field" style="max-width:none;margin-top:8px"><span>РРЦ, ₽ · из условий ${TERMS_DATE}</span><input id="kmRrc" inputmode="numeric" value="${rrc}" /></label>
             <label class="field" style="max-width:none"><span>Сумма счёта, ₽ · из условий ${TERMS_DATE}</span><input id="kmInv" inputmode="numeric" value="${invoice}" /></label>
-            ${debtUser&&!noKM&&!mtPlain?`<label class="check-row km-debt-row" title="Возврат КМ"><input id="kmUseDebtReturn" type="checkbox" aria-label="Возврат КМ" ${useDebtReturn?"checked":""} /><span>Возврат КМ</span><input id="kmDebtReturn" class="km-debt-amt${useDebtReturn?"":" km-debt-amt--hid"}" inputmode="numeric" placeholder="сумма, ₽" aria-label="Сумма возврата КМ, ₽" value="${useDebtReturn?debtReturnAmt:""}" /></label>`:""}
+            ${debtUser&&!noKM&&!mtPlain?`<label class="check-row km-debt-row" title="Возврат КМ"><input id="kmUseDebtReturn" type="checkbox" aria-label="Возврат КМ" ${useDebtReturn?"checked":""} /><span>Возврат КМ</span><input id="kmDebtReturn" class="km-debt-amt${useDebtReturn?"":" km-debt-amt--hid"}" inputmode="numeric" placeholder="сумма, ₽" aria-label="Сумма возврата КМ, ₽" value="${useDebtReturn?debtReturnAmt:""}" onclick="event.stopPropagation()" /></label>`:""}
             <label class="check-row"><input id="kmUseTi" type="checkbox" ${useTi?"checked":""} /> <span>Трейд-ин ${m.ti?rub(m.ti)+" / возмещение "+rub(m.tiBack):"нет в базе"}</span></label>
             <label class="check-row"><input id="kmUseLoan" type="checkbox" ${useLoan?"checked":""} /> <span>Кредит</span></label>
             ${showDealCr?`<label class="check-row"><input id="kmUseCr" type="checkbox" ${useCr?"checked":""} /> <span>${dealCrLabel} · ${rub(m.cr)}${m.crBack?` / возмещение ${rub(m.crBack)}`:""}</span></label>`:""}
@@ -599,7 +600,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
           ${mtPlain||(selected&&selected.invoice&&_pg)?"":`<div class="card dc-result ${ok?"ok":"bad"}"><!--spec-no-km-->
             ${noKM?"":`<p class="eyebrow">КМ без НДС${selected&&selected.invoice&&_pg?" · спеццена":""}</p>
             <div class="calc-out">${rub(Math.round((selected&&selected.invoice&&_pg?pKm:km)/1000)*1000)} ₽</div>
-            <p class="calc-note">${(m.id==="l6e"||m.id==="l6u"||m.id==="l6u4")&&typeof kmFixPair==="function"?("КМ "+kmFixPair(kmVin, prio, m)+" · "):""}${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · ${debtK>0?`КМ ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} → после возврата КМ ${Math.round((selected&&selected.invoice&&_pg?pKmK:kmNetK))}`:`КМ ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)}`} тыс. · ${(selected&&selected.invoice&&_pg?pOk:ok)?(lo===hi?"на фиксе":"в коридоре"):"вне коридора"}</p>`}
+            <p class="calc-note">${(m.id==="l6e"||m.id==="l6u"||m.id==="l6u4")&&typeof kmFixPair==="function"?("КМ "+kmFixPair(kmVin, prio, m)+" · "):""}${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · ${debtK>0?`КМ ${Math.round(selected&&isPangoDeal(selected,m.id)&&_pg?pKmK:kmK)} → после возврата КМ ${Math.round((selected&&isPangoDeal(selected,m.id)&&_pg?pKmK:kmNetK))}`:`сейчас ${Math.round(selected&&isPangoDeal(selected,m.id)&&_pg?pKmK:kmK)}`} тыс. · ${(selected&&isPangoDeal(selected,m.id)&&_pg?pOk:ok)?(lo===hi?"на фиксе":"в коридоре"):"вне коридора"}</p>`}
             <div class="note-box">${selected&&selected.invoice&&_pg?`Спеццена <b>${rub(pFix)} ₽</b> · скидка от РРЦ ${rub(pDiscount)}<br/>Маржа 1С ${rub(Math.round(pMargin))} · бонус ${rub(Math.round(pBonus))} · доход на железе ${rub(Math.round(pIron))}<br/>Каско 80 000 + GAP/ДМС ${rub(pCard)} внутри PANGO${useTi?" · возмещение трейд-ин "+rub(pTiBack):""}`:`Цена авто <b>${rub(Math.round(carPrice))} ₽</b> · клиенту с Д/О <b>${rub(Math.round(client))} ₽</b><br/>Скидка ${rub(Math.round(discount))} · маржа 1С ${rub(Math.round(margin))}<br/>Бонус ${rub(Math.round(bonus))} (${Math.round(m.bonus*100)}%) · доход на железе ${rub(Math.round(iron))}<br/>НДС ${m.vat===1.22?"22%":"20%"}${mtPlain?"":` · сбор ${Math.round(m.fee*100)}% от цены авто`}${prio?" · приоритет":""}`}</div>
           </div>`}
           ${!mtPlain&&((useLoan&&showSplit)||pShow)?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}

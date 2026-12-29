@@ -2225,8 +2225,8 @@ KM_DEBT_ROW_UI = (
     '${debtUser&&!noKM&&!mtPlain?`<label class="check-row km-debt-row" title="Возврат КМ">'
     '<input id="kmUseDebtReturn" type="checkbox" aria-label="Возврат КМ" ${useDebtReturn?"checked":""} />'
     "<span>Возврат КМ</span>"
-    '<input id="kmDebtReturn" class="km-debt-amt${useDebtReturn?"":" km-debt-amt--hid"}" inputmode="numeric" placeholder="сумма, ₽" aria-label="Сумма возврата КМ, ₽" value="${useDebtReturn?debtReturnAmt:""}" />'
-    "</label>`:""}"
+    '<input id="kmDebtReturn" class="km-debt-amt${useDebtReturn?"":" km-debt-amt--hid"}" inputmode="numeric" placeholder="сумма, ₽" aria-label="Сумма возврата КМ, ₽" value="${useDebtReturn?debtReturnAmt:""}" onclick="event.stopPropagation()" />'
+    '</label>`:""}'
 )
 
 KM_DEBT_ROW_CSS_LEGACY = """.km-disc .check-row.km-debt-row{flex-wrap:nowrap;align-items:center;gap:6px 8px;padding:6px 10px;opacity:.92}
@@ -2247,22 +2247,38 @@ KM_DEBT_ROW_CSS = """/*km-debt-stealth*/
 """
 
 
+KM_DEBT_COR_NOTE = (
+    "${(m.id===\"l6e\"||m.id===\"l6u\"||m.id===\"l6u4\")&&typeof kmFixPair===\"function\"?("
+    '"КМ "+kmFixPair(kmVin, prio, m)+" · "):""}${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · '
+    "${debtK>0?`КМ ${Math.round(selected&&isPangoDeal(selected,m.id)&&_pg?pKmK:kmK)} → после возврата КМ ${Math.round((selected&&isPangoDeal(selected,m.id)&&_pg?pKmK:kmNetK))}`:`сейчас ${Math.round(selected&&isPangoDeal(selected,m.id)&&_pg?pKmK:kmK)}`} тыс. · "
+    '${(selected&&isPangoDeal(selected,m.id)&&_pg?pOk:ok)?(lo===hi?"на фиксе":"в коридоре"):"вне коридора"}'
+)
+
+
 def pin_km_debt_copy(text):
     """Тексты UI: «Возврат КМ», без слова «долг» в карточке КМ."""
-    if "после возврата КМ" in text and "<span>Возврат КМ</span>" in text:
-        return text
-    cor_old = (
-        '${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс.${debtK>0?` · треб. +${Math.round(debtK)} тыс. с долгом`:""} · '
-        "КМ сделки ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} тыс."
-        '${debtK>0?` · после возврата долга ${Math.round((selected&&selected.invoice&&_pg?pKmK:kmNetK))} тыс.`:""} · '
-    )
-    cor_new = (
-        '${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · '
-        "${debtK>0?`КМ ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} → после возврата КМ ${Math.round((selected&&selected.invoice&&_pg?pKmK:kmNetK))}`:`КМ ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)}`} тыс. · "
-    )
-    if cor_old in text:
-        text = text.replace(cor_old, cor_new, 1)
-        print("km-fix: pin km debt return corridor note")
+    cor_variants = [
+        (
+            '${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс.${debtK>0?` · треб. +${Math.round(debtK)} тыс. с долгом`:""} · '
+            "КМ сделки ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} тыс."
+            '${debtK>0?` · после возврата долга ${Math.round((selected&&selected.invoice&&_pg?pKmK:kmNetK))} тыс.`:""} · '
+        ),
+        (
+            '${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · '
+            "${debtK>0?`КМ ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} → после возврата КМ ${Math.round((selected&&selected.invoice&&_pg?pKmK:kmNetK))}`:`КМ ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)}`} тыс. · "
+        ),
+        (
+            '${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · '
+            "${debtK>0?`КМ ${Math.round(selected&&isPangoDeal(selected,m.id)&&_pg?pKmK:kmK)} → после возврата КМ ${Math.round((selected&&isPangoDeal(selected,m.id)&&_pg?pKmK:kmNetK))}`:`КМ ${Math.round(selected&&isPangoDeal(selected,m.id)&&_pg?pKmK:kmK)}`} тыс. · "
+        ),
+        '${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · сейчас ${Math.round(selected&&isPangoDeal(selected,m.id)&&_pg?pKmK:kmK)} тыс. · ',
+        '${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · сейчас ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} тыс. · ',
+    ]
+    for old in cor_variants:
+        if old in text:
+            text = text.replace(old, KM_DEBT_COR_NOTE, 1)
+            print("km-fix: pin km debt corridor note")
+            break
     row_old = (
         '<label class="check-row km-debt-row"><input id="kmUseDebtReturn" type="checkbox" ${useDebtReturn?"checked":""} />'
         "<span>Вернуть долг</span>"
@@ -2303,12 +2319,85 @@ def pin_km_debt_stealth_css(text):
     return text
 
 
+def pin_km_debt_calc_touch(text):
+    """hiDc/dcMin и подписи скидок ДЦ с loDc в calcKm."""
+    start = text.find("    function calcKm(){")
+    end = text.find("\n    function calc(", start)
+    if start < 0 or end < 0 or "const loDc=lo+debtK;" not in text[start:end]:
+        return text
+    fn = text[start:end]
+    orig = fn
+    if "const hiDc=hi+debtK;" not in fn:
+        fn = fn.replace(
+            "      const loDc=lo+debtK;\n",
+            "      const loDc=lo+debtK;\n      const hiDc=hi+debtK;\n",
+            1,
+        )
+    fn = fn.replace("kmDcCrMin(dcPack, hi)", "kmDcCrMin(dcPack, hiDc)")
+    fn = fn.replace("под КМ ${lo} тыс", "под КМ ${loDc} тыс")
+    fn = fn.replace("под фикс КМ ${lo} тыс", "под фикс КМ ${loDc} тыс")
+    fn = fn.replace("КМ ${lo} тыс. ${useTi", "КМ ${loDc} тыс. ${useTi")
+    fn = fn.replace("подобрана под КМ ${lo} тыс", "подобрана под КМ ${loDc} тыс")
+    fn = fn.replace('под КМ ${lo} тыс.`:"', 'под КМ ${loDc} тыс.`:"')
+    if fn != orig:
+        text = text[:start] + fn + text[end:]
+        print("km-fix: pin km debt hiDc/dcMin labels")
+    return text
+
+
+def pin_km_debt_bind(text):
+    """Фокус в поле суммы возврата КМ при перерисовке."""
+    if "/*km-debt-bind*/" in text:
+        return text
+    needle = "        bind();\n        if(view===\"stock\"){\n          if(typeof stockSyncHist==="
+    insert = (
+        "        bind();\n"
+        "        if(view===\"calc\" && window.__kmDebtFocus){\n"
+        "          const k=window.__kmDebtFocus; window.__kmDebtFocus=null;\n"
+        '          const el=document.getElementById("kmDebtReturn");\n'
+        "          if(el){ el.focus(); try{el.setSelectionRange(k.s,k.e);}catch(e){} }\n"
+        "        }\n"
+        "        if(view===\"stock\"){\n          if(typeof stockSyncHist==="
+    )
+    if needle in text:
+        text = text.replace(needle, insert, 1)
+        print("km-fix: pin km debt focus restore")
+    bind_needle = (
+        '      ["kmRrc","kmInv","kmUseTi"'
+    )
+    bind_extra = (
+        "      /*km-debt-bind*/(function(){\n"
+        '        const el=document.getElementById("kmDebtReturn");\n'
+        "        if(el && !el.dataset.kmDebtIn){\n"
+        '          el.dataset.kmDebtIn="1";\n'
+        '          el.addEventListener("input",()=>{window.__kmDebtFocus={s:el.selectionStart,e:el.selectionEnd};view="calc";render();});\n'
+        "        }\n"
+        "      })();\n"
+    )
+    if "/*km-debt-bind*/" not in text and '"kmUseDebtReturn"' in text:
+        idx = text.find('if(el) el.addEventListener("change", ()=>{\n          if(id==="cDown"')
+        if idx > 0:
+            text = text[:idx] + bind_extra + text[idx:]
+    if "/*km-debt-final*/" not in text and "km-debt-return" in text:
+        text = text.replace(
+            "function kmDebtUser(){/*km-debt-return*/",
+            "function kmDebtUser(){/*km-debt-return*//*km-debt-final*/",
+            1,
+        )
+    return text
+
+
+def pin_km_debt_finalize(text):
+    text = pin_km_debt_return(text)
+    text = pin_km_debt_stealth_css(text)
+    text = pin_km_debt_copy(text)
+    text = pin_km_debt_calc_touch(text)
+    return pin_km_debt_bind(text)
+
+
 def pin_km_debt_return(text):
-    """Превью: менеджер возвращает долг КМ — галочка для Лаврова и Леонтьева."""
-    has_logic = "km-debt-return" in text and "const debtUser=kmDebtUser()" in text
-    has_ui = "km-debt-row" in text
-    has_stealth = "km-debt-stealth" in text
-    if has_logic and has_ui and has_stealth:
+    """Превью: возврат КМ — галочка для Лаврова и Леонтьева."""
+    if "/*km-debt-final*/" in text:
         return text
     start = text.find("    function calcKm(){")
     end = text.find("\n    function calc(", start)
@@ -2387,15 +2476,6 @@ def pin_km_debt_return(text):
         "коридор от ${lo} тыс.</span><input id=\"kmDcCr\"",
         "коридор от ${loDc} тыс.</span><input id=\"kmDcCr\"",
     )
-    old_cor = (
-        '${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · сейчас ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} тыс. · '
-    )
-    new_cor = (
-        '${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · '
-        "${debtK>0?`КМ ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} → после возврата КМ ${Math.round((selected&&selected.invoice&&_pg?pKmK:kmNetK))}`:`КМ ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)}`} тыс. · "
-    )
-    if old_cor in fn:
-        fn = fn.replace(old_cor, new_cor, 1)
     if fn != orig:
         text = text[:start] + fn + text[end:]
         print("km-fix: pin km debt return calcKm")
@@ -2419,14 +2499,12 @@ def pin_km_debt_return(text):
     src_b = Path("terms-calc-ui-b.js")
     if src_b.exists() and "km-debt-return" not in src_b.read_text(encoding="utf-8"):
         print("km-fix: terms-calc-ui-b.js missing km-debt-return (edit source)")
-    return pin_km_debt_stealth_css(text)
+    return text
 
 
 def apply(text):
     text = pin_t4la_spec(pin_km_rop(pin_t7p4(pin_t4la_t4lp_t7a_bonus_fee(pin_t7a4_bonus_fee(pin_t4l_mt(pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))))))))))))))
-    text = pin_km_debt_return(text)
-    text = pin_km_debt_stealth_css(text)
-    return pin_km_debt_copy(text)
+    return pin_km_debt_finalize(text)
 
 
 def main():

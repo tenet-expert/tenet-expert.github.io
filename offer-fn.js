@@ -864,7 +864,7 @@
         spec:num("kmSpec", 0),
         useDcTi:useTi && on("kmUseDcTi"),
         dcTi:num("kmDcTi", typeof KM_DC_DEF==="number"?KM_DC_DEF:100000),
-        useDcCr:useLoan && on("kmUseDcCr"),
+        useDcCr:useLoan?on("kmUseDcCr"):on("kmUseDcCash"),
         dcCr:num("kmDcCr", typeof KM_DC_DEF==="number"?KM_DC_DEF:100000),
         addons:num("kmDo", 0),
         pack:num("kmPack", 150000),
@@ -1408,9 +1408,9 @@
       return offerScreen("Оценка сервиса", offerFormNew(d), offerDocNew(d));
     }
     function offerLease(){
-      const models=(typeof KM_MODELS!=="undefined"?KM_MODELS:[]).filter(x=>x.id!=="t4p"&&x.id!=="t7l");
+      const models=typeof KM_MODELS!=="undefined"?KM_MODELS:[];
       const fset=typeof FLEET_BFS!=="undefined"?FLEET_BFS:{};
-      const fleetIds=Object.keys(fset).filter(id=>id!=="t4p"&&id!=="t7l");
+      const fleetIds=Object.keys(fset);
       const options=fleetIds.length?fleetIds.map(id=>{ const km=models.find(x=>x.id===id); return {id,brand:km&&km.brand,name:(fset[id]&&fset[id].name)||id,rrc:(fset[id]&&(fset[id].rrc||fset[id].tidy))||0}; }):models;
       const fid=offerVal("olModel", options[0]?options[0].id:(models[0]?models[0].id:"t7a"));
       const m=models.find(x=>x.id===fid)||options.find(x=>x.id===fid)||{id:fid,name:"TENET",rrc:0};
