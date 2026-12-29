@@ -2222,10 +2222,10 @@ def pin_t4la_spec(text):
 
 
 KM_DEBT_ROW_UI = (
-    '${debtUser&&!noKM&&!mtPlain?`<label class="check-row km-debt-row">'
-    '<input id="kmUseDebtReturn" type="checkbox" ${useDebtReturn?"checked":""} />'
-    '<span>Вернуть долг</span>'
-    '<input id="kmDebtReturn" class="km-debt-amt${useDebtReturn?"":" km-debt-amt--hid"}" inputmode="numeric" placeholder="сумма, ₽" value="${useDebtReturn?debtReturnAmt:""}" />'
+    '${debtUser&&!noKM&&!mtPlain?`<label class="check-row km-debt-row" title="Возврат КМ">'
+    '<input id="kmUseDebtReturn" type="checkbox" aria-label="Возврат КМ" ${useDebtReturn?"checked":""} />'
+    "<span>Возврат КМ</span>"
+    '<input id="kmDebtReturn" class="km-debt-amt${useDebtReturn?"":" km-debt-amt--hid"}" inputmode="numeric" placeholder="сумма, ₽" aria-label="Сумма возврата КМ, ₽" value="${useDebtReturn?debtReturnAmt:""}" />'
     "</label>`:""}"
 )
 
@@ -2245,6 +2245,46 @@ KM_DEBT_ROW_CSS = """/*km-debt-stealth*/
 .km-disc .check-row.km-debt-row>.km-debt-amt:focus{outline:none;border-color:#2a2a2a;box-shadow:none;background:#1e1e1e;color:#505050;-webkit-text-fill-color:#505050}
 .km-disc .check-row.km-debt-row>.km-debt-amt--hid{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);border:0;flex:0 0 0;min-width:0;max-width:0}
 """
+
+
+def pin_km_debt_copy(text):
+    """Тексты UI: «Возврат КМ», без слова «долг» в карточке КМ."""
+    if "после возврата КМ" in text and "<span>Возврат КМ</span>" in text:
+        return text
+    cor_old = (
+        '${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс.${debtK>0?` · треб. +${Math.round(debtK)} тыс. с долгом`:""} · '
+        "КМ сделки ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} тыс."
+        '${debtK>0?` · после возврата долга ${Math.round((selected&&selected.invoice&&_pg?pKmK:kmNetK))} тыс.`:""} · '
+    )
+    cor_new = (
+        '${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · '
+        "${debtK>0?`КМ ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} → после возврата КМ ${Math.round((selected&&selected.invoice&&_pg?pKmK:kmNetK))}`:`КМ ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)}`} тыс. · "
+    )
+    if cor_old in text:
+        text = text.replace(cor_old, cor_new, 1)
+        print("km-fix: pin km debt return corridor note")
+    row_old = (
+        '<label class="check-row km-debt-row"><input id="kmUseDebtReturn" type="checkbox" ${useDebtReturn?"checked":""} />'
+        "<span>Вернуть долг</span>"
+    )
+    row_new = (
+        '<label class="check-row km-debt-row" title="Возврат КМ"><input id="kmUseDebtReturn" type="checkbox" aria-label="Возврат КМ" ${useDebtReturn?"checked":""} />'
+        "<span>Возврат КМ</span>"
+    )
+    if row_old in text:
+        text = text.replace(row_old, row_new, 1)
+        print("km-fix: pin km debt return label")
+    if 'placeholder="сумма, ₽" value=' in text and 'aria-label="Сумма возврата КМ' not in text:
+        text = text.replace(
+            'id="kmDebtReturn" class="km-debt-amt',
+            'id="kmDebtReturn" aria-label="Сумма возврата КМ, ₽" class="km-debt-amt',
+            1,
+        )
+    text = text.replace("<span>Вернуть долг</span>", "<span>Возврат КМ</span>")
+    text = text.replace("после возврата долга", "после возврата КМ")
+    text = text.replace(" · треб. +${Math.round(debtK)} тыс. с долгом", "")
+    text = text.replace(" · КМ сделки ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} тыс.", "")
+    return text
 
 
 def pin_km_debt_stealth_css(text):
@@ -2351,9 +2391,8 @@ def pin_km_debt_return(text):
         '${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · сейчас ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} тыс. · '
     )
     new_cor = (
-        '${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс.${debtK>0?` · треб. +${Math.round(debtK)} тыс. с долгом`:""} · '
-        "КМ сделки ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} тыс."
-        '${debtK>0?` · после возврата долга ${Math.round((selected&&selected.invoice&&_pg?pKmK:kmNetK))} тыс.`:""} · '
+        '${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · '
+        "${debtK>0?`КМ ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} → после возврата КМ ${Math.round((selected&&selected.invoice&&_pg?pKmK:kmNetK))}`:`КМ ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)}`} тыс. · "
     )
     if old_cor in fn:
         fn = fn.replace(old_cor, new_cor, 1)
@@ -2386,7 +2425,8 @@ def pin_km_debt_return(text):
 def apply(text):
     text = pin_t4la_spec(pin_km_rop(pin_t7p4(pin_t4la_t4lp_t7a_bonus_fee(pin_t7a4_bonus_fee(pin_t4l_mt(pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))))))))))))))
     text = pin_km_debt_return(text)
-    return pin_km_debt_stealth_css(text)
+    text = pin_km_debt_stealth_css(text)
+    return pin_km_debt_copy(text)
 
 
 def main():
