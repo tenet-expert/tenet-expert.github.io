@@ -14,18 +14,48 @@ ROOT = Path(__file__).resolve().parent
 MARK = "/* Ops · «Что нового»"
 NAV_ANCHOR = '<nav class="bot" id="navBot"></nav>'
 DATA = ("changes.json", "ops-config.json", "ops-appraisals.json")
-CARDS = (
-    '...(typeof canSeeBeta==="function"&&canSeeBeta()?[\n'
-    '{i}  ["funnel","В","Воронка менеджера","Конверсии, слабое звено и клиенты без движения"]\n'
-    '{i}]:[]),\n'
-    '{i}...(typeof opsBonusVisible==="function"&&opsBonusVisible()?[\n'
-    '{i}  ["bonus","Б","Мой бонус","Ступени: сколько осталось до следующей"]\n'
-    '{i}]:[]),'
-)
 EXTRA = 'news:"Что нового",funnel:"Воронка",bonus:"Мой бонус"'
 HOOK = ('if(typeof opsViewNews==="function") map.news=opsViewNews;'
         ' if(typeof opsViewFunnel==="function") map.funnel=opsViewFunnel;'
         ' if(typeof opsViewBonus==="function") map.bonus=opsViewBonus;')
+
+CARDS_COMBINED = re.compile(
+    r'\.\.\.\(typeof canSeeBeta==="function"&&canSeeBeta\(\)\?\[\s*'
+    r'\["funnel","В","Воронка менеджера","[^"]*"\],\s*'
+    r'\["bonus","Б","Мой бонус","[^"]*"\]\s*'
+    r'\]:\[\]\),',
+    re.MULTILINE,
+)
+
+
+def hub_cards_split(indent: str) -> str:
+    i = indent
+    return (
+        '...(typeof canSeeBeta==="function"&&canSeeBeta()?[\n'
+        f'{i}  ["funnel","В","Воронка менеджера","Конверсии, слабое звено и клиенты без движения"]\n'
+        f'{i}]:[]),\n'
+        f'{i}...(typeof opsBonusVisible==="function"&&opsBonusVisible()?[\n'
+        f'{i}  ["bonus","Б","Мой бонус","Ступени: сколько осталось до следующей"]\n'
+        f'{i}]:[]),'
+    )
+
+
+def patch_hub_cards(html: str) -> str:
+    m = CARDS_COMBINED.search(html)
+    if m:
+        line = html.rfind("\n", 0, m.start()) + 1
+        indent = re.match(r"[ \t]*", html[line:m.start()]).group(0)
+        return html[:m.start()] + hub_cards_split(indent) + html[m.end():]
+    if 'opsBonusVisible()?' in html and '["bonus","Б","Мой бонус"' in html:
+        return html
+    if 'canSeeBeta()?[' not in html:
+        html = re.sub(
+            r'(\n(\s*)\["board","L","Leaderboard","[^"]*"\],)',
+            lambda x: x.group(1) + "\n" + hub_cards_split(x.group(2)),
+            html,
+            count=1,
+        )
+    return html
 
 
 def patch(html: str, js: str) -> str:
@@ -42,12 +72,7 @@ def patch(html: str, js: str) -> str:
         html = re.sub(r'(const extra=\{[^}]*?)(\})', lambda m: m.group(1) + "," + EXTRA + m.group(2), html, count=1)
     if HOOK not in html:
         html = re.sub(r'(const map=\{login,[^}]*\};)', lambda m: m.group(1) + "\n        " + HOOK, html, count=1)
-    if 'canSeeBeta()?[' not in html or 'opsBonusVisible()?[' not in html:
-        html = re.sub(
-            r'(\n(\s*)\["board","L","Leaderboard","[^"]*"\],)',
-            lambda m: m.group(1) + "\n" + m.group(2) + CARDS.replace("{i}", m.group(2)),
-            html, count=1,
-        )
+    html = patch_hub_cards(html)
     # NEWS больше не карточка-раздел: превью сверху кабинета (opsboard.js)
     html = re.sub(r'\n[ \t]*\["news","Н","Что нового","[^"]*"\],', "", html)
     return html
