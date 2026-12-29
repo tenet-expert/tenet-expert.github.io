@@ -2206,7 +2206,7 @@ var OPS_DEF = {
   }
 };
 var OPS_CFG = JSON.parse(JSON.stringify(OPS_DEF));
-var OPS = { period: "cur", team: "all", who: "", newsRange: 1, months: {}, loading: {}, news: null, newsLoading: false, apr: null, cfgDone: false, fdept: "t" };
+var OPS = { period: "cur", team: "all", who: "", newsRange: 1, months: {}, loading: {}, news: null, newsLoading: false, apr: null, cfgDone: false };
 var OPS_MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 var OPS_STAGE = { td: 4, meet: 3, visit: 3, call: 2, web: 1, none: 0 };
 var OPS_STAGE_NAME = ["—", "Интернет", "Звонок", "Визит", "Тест-драйв"];
@@ -2239,17 +2239,7 @@ function canSeeBeta(){
     return /(^|\s)тест(\s|$)/.test(blob);
   } catch (e) { return false; }
 }
-function opsBonusVisible(){
-  try {
-    if (!state || !state.authed || !state.surname) return false;
-    if (canSeeBeta()) return true;
-    if (OPS_CFG.bonus && OPS_CFG.bonus.managersVisible) {
-      try { if (typeof isAo === "function" && isAo()) return false; } catch (e) {}
-      return true;
-    }
-    return false;
-  } catch (e) { return false; }
-}
+function opsBonusVisible(){ return canSeeBeta(); }
 function opsNoAccess(title, sub){
   return "<div class=\"ops\">" + opsHead(title, sub) + "<div class=\"card ops-card\"><p>Раздел пока недоступен.</p></div></div>";
 }
@@ -2317,7 +2307,7 @@ function opsEnsureCss(){
     ".ops-prev-more,.ops-prev-stock{border:0;background:transparent;color:#1c1a17;font:700 13px/1 Inter,Arial,sans-serif;padding:8px 4px;cursor:pointer}",
     ".ops-prev-stock{color:var(--muted)}",
     "body.ops-rail-on .wrap{padding-left:96px;transition:padding-left .24s cubic-bezier(.2,.8,.2,1)}",
-    "@media(min-width:769px){body.ops-rail-on.ops-rail-open .wrap{padding-left:calc(max(20vw, 240px) + 28px)}}",
+    "@media(min-width:721px){body.ops-rail-on.ops-rail-open .wrap{padding-left:calc(max(20vw, 240px) + 28px)}}",
     "#opsRail{position:fixed;left:12px;top:12px;bottom:12px;width:68px;z-index:60;background:#fffcf7;color:#1c1a17;border:1px solid #e4dfd4;border-radius:18px;box-shadow:0 10px 30px rgba(17,17,20,.08);display:flex;flex-direction:column;transition:width .24s cubic-bezier(.2,.8,.2,1);overflow:visible}",
     "#opsRail[hidden]{display:none}",
     "body.ops-rail-open #opsRail{width:20vw;min-width:240px}",
@@ -2335,26 +2325,7 @@ function opsEnsureCss(){
     ".ops-rail-list::-webkit-scrollbar{width:0;height:0;display:none}",
     "#opsRailTip{position:fixed;z-index:80;background:#1c1a17;color:#fff;font:600 12px/1 Inter,Arial,sans-serif;padding:8px 10px;border-radius:8px;pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.18)}",
     "#opsRailTip.show{opacity:1}",
-        "#opsTabBar{display:none}",
-    "@media(max-width:768px){" +
-      "body.ops-rail-on .wrap{padding-left:12px!important;padding-right:12px!important;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}" +
-      "#opsRail{left:0;right:0;top:auto;bottom:calc(56px + env(safe-area-inset-bottom,0px));width:100%;min-width:0;max-height:min(82vh,720px);border-radius:20px 20px 0 0;padding-bottom:0;transform:translateY(calc(100% + 56px + env(safe-area-inset-bottom,0px) + 12px));transition:transform .26s cubic-bezier(.2,.8,.2,1);z-index:70;box-shadow:0 -8px 30px rgba(17,17,20,.14)}" +
-      "body.ops-rail-open #opsRail{width:100%;min-width:0;transform:none}" +
-      "#opsRail::before{content:\"\";display:block;width:40px;height:4px;border-radius:2px;background:#ddd4c4;margin:8px auto 2px}" +
-      "body.ops-rail-on #opsRailBd{display:block;position:fixed;inset:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));background:rgba(20,18,16,.32);z-index:65;opacity:0;pointer-events:none;transition:opacity .22s}" +
-      "body.ops-rail-open #opsRailBd{opacity:1;pointer-events:auto}" +
-      "#opsRail .ops-rail-toggle{display:none}" +
-      "#opsRail .ops-rail-ico{flex-basis:34px;width:34px;height:34px;border-radius:10px;color:#5b554d}" +
-      "#opsRail .ops-rail-ico svg{width:19px;height:19px;stroke-width:1.5}" +
-      "#opsRail .ops-rail-label{opacity:1;transform:none;font-weight:500}" +
-      "#opsRail .ops-rail-cap{display:inline}" +
-      "#opsRail .ops-rail-item{font-weight:500;padding:3px 4px}" +
-      "body.ops-rail-on #opsTabBar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:72;height:calc(56px + env(safe-area-inset-bottom,0px));padding:4px 6px env(safe-area-inset-bottom,0px);background:rgba(255,252,247,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid #e9e1d3;box-shadow:0 -2px 12px rgba(17,17,20,.05)}" +
-      ".ops-tab{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:#7a736a;font:500 10.5px/1.1 Inter,Arial,sans-serif;padding:4px 2px;border-radius:12px;cursor:pointer}" +
-      ".ops-tab svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}" +
-      ".ops-tab.on{color:#c81e2b;font-weight:700}" +
-      "body.ops-rail-open #opsTabBar{z-index:72}" +
-    "}",
+    "@media(max-width:720px){body.ops-rail-on .wrap{padding-left:76px;padding-right:8px}#opsRail{left:6px;top:6px;bottom:6px;width:60px;border-radius:16px}body.ops-rail-open #opsRail{width:80vw;min-width:0}body.ops-rail-open #opsRailBd{display:block;position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:55}}",
     ".ops-rail-grp{display:flex;align-items:center;gap:8px;height:22px;margin:4px 14px 0}",
     ".ops-rail-grp::after{content:\"\";flex:1;height:1px;background:#e4dfd4}",
     ".ops-rail-grp:first-child{margin-top:0}",
@@ -2365,8 +2336,7 @@ function opsEnsureCss(){
     ".ops-nf-chip i{font-style:normal;color:var(--muted);font-weight:600;margin-left:3px}",
     ".ops-nf-chip.on{background:#1c1a17;border-color:#1c1a17;color:#fff}.ops-nf-chip.on i{color:#d8d2c4}",
     ".ops-prev-list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;padding-right:4px;overscroll-behavior:contain}",
-    ".ops-dash-top .ops-prev{height:460px;overflow:hidden}",
-    ".ops-dash-top .ops-prio{min-height:460px;height:auto;overflow:visible}",
+    ".ops-dash-top .ops-prev,.ops-dash-top .ops-prio{height:460px;overflow:hidden}",
     ".ops-prev-list .ops-empty{padding:18px 0}",
     ".ops-dot.spec{background:#7c3aed}",
     ".ops-fbs{display:flex;flex-direction:column;gap:5px;margin:2px 0 8px}",
@@ -2419,67 +2389,6 @@ function opsEnsureCss(){
     ".ops-tag-dark{background:#1c1a17!important}",
     ".ops-prio-body{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}",
     ".ops-prio-body .prio-list{margin:6px 0 4px}",
-    ".ts-badge{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:999px;background:#f3e3c3;color:#7a5410;font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap}",
-    ".prio-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 10px}",
-    ".prio-table{width:100%;border-collapse:collapse;table-layout:auto;font-size:13px;background:#fff;border:1px solid #e4dfd4}",
-    ".prio-table th,.prio-table td{border:1px solid #e4dfd4;padding:6px 7px;text-align:left;vertical-align:middle;line-height:1.3;overflow-wrap:normal;word-break:normal}",
-    ".prio-table th{background:#f7f1e6;color:#6b6257;font-weight:700;font-size:11px}",
-    ".prio-table td.prio-car b{font-weight:700}",
-    ".prio-table .prio-vin{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:11px;color:#6b6257;margin-top:1px}",
-    ".prio-table td.prio-num{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}",
-    ".prio-table tr.prio-gone td{color:#9a9a9a}",
-    "@media(max-width:520px){.prio-table{font-size:12px}.prio-table th,.prio-table td{padding:5px 5px}.prio-table .prio-vin{font-size:10px}}",
-    ".prio-fine{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#fbe9e7;color:#a33a2a;border:1px solid #f0c4bc;font-size:12px;font-weight:700;vertical-align:middle;white-space:nowrap}",
-    ".prio-table td.prio-days{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}",
-    ".prio-table .prio-rrc{font-size:11px;color:#6b6257;margin-top:1px;white-space:nowrap}",
-    ".prio-table .prio-arr{font-size:10px;color:#8a8073;margin-top:1px}",
-    ".prio-table td.prio-sale{text-align:center;white-space:normal;line-height:1.25;min-width:64px;overflow-wrap:break-word}",
-    ".prio-table th.prio-sale-h{text-align:center;white-space:normal;line-height:1.15;hyphens:manual}",
-    "@media(max-width:520px){.prio-table th.prio-sale-h{font-size:8.5px;padding-left:2px;padding-right:2px}.prio-table td.prio-sale{padding-left:3px;padding-right:3px;font-size:11px}}",
-    ".prio-table .prio-nostock{font-size:10px;color:#a33a2a}",
-    ".ops-fdept{margin:4px 0 8px;display:flex;gap:6px}",
-    ".ops-nm{white-space:normal}",
-    ".ops-nm .ops-medal{white-space:nowrap}",
-    ".ops-medal{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:4px;border-radius:50%;font-size:10px;font-weight:800;line-height:1;vertical-align:-3px;border:1px solid rgba(0,0,0,.15)}",
-    ".ops-medal-gold{background:linear-gradient(135deg,#f9e08a,#d4a72c);color:#5a4200}",
-    ".ops-medal-silver{background:linear-gradient(135deg,#f1f1f1,#bfc3c9);color:#3d4147}",
-    ".ops-medal-bronze{background:linear-gradient(135deg,#f0c39a,#c47a45);color:#5a2e10}",
-    ".ops-mini .ops-medal{width:14px;height:14px;font-size:9px}",
-    ".ops-table td.ops-cv{font-weight:700}",
-    ".ops-cv-gold{background:#f6e3a1!important;color:#6b4e00!important}",
-    ".ops-cv-green{background:#cfead3!important;color:#1d6b32!important}",
-    ".ops-cv-yellow{background:#fff3b0!important;color:#6d5a00!important}",
-    ".ops-cv-red{background:#f8d2cc!important;color:#a3261a!important}",
-    ".ops-cv-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0 0;font-size:10px;color:#6b6257}",
-    ".ops-cv-legend i{font-style:normal;padding:1px 6px;border-radius:999px;font-weight:700}",
-    ".ops-ftiles{grid-template-columns:repeat(7,minmax(0,1fr))}",
-    ".ops-table.ops-ftable{min-width:0;font-size:12px;table-layout:fixed}",
-    ".ops-ftable th{white-space:normal;line-height:1.15}",
-    ".ops-ftable th:first-child,.ops-ftable td:first-child{width:22%;white-space:normal}",
-    ".ops-table.ops-ftable th,.ops-table.ops-ftable td{text-align:center;padding:5px 2px}",
-    ".ops-table.ops-ftable th{white-space:normal;letter-spacing:0}",
-    ".ops-wrap:has(>.ops-ftable){container-type:inline-size}",
-    ".ops-fh-m{display:none}",
-    "@media(max-width:560px){.ops-fh-d{display:none}.ops-fh-m{display:inline}}",
-    "@container (max-width:500px){.ops-fh-d{display:none}.ops-fh-m{display:inline}.ops-table.ops-ftable th{font-size:8.5px}}",
-    "@media(max-width:560px){.ops-table.ops-ftable th{font-size:8.5px}}",
-    ".ops-table.ops-ftable td:not(:first-child){white-space:nowrap}",
-    "@media(max-width:560px){.ops-table.ops-ftable th,.ops-table.ops-ftable td{padding-left:1px;padding-right:1px}.ops-table.ops-ftable td:not(:first-child){font-size:10px}}",
-    ".ops-ftable th:first-child,.ops-ftable td:first-child{text-align:left}",
-    ".ops-ftable tr.ops-tot td{font-weight:700;border-top:2px solid #d8cdb8}",
-    ".ops-sec{margin-top:16px;padding-top:12px;border-top:1px solid #efe6d6}",
-    ".ops-sec h3{margin:0 0 4px;font-size:17px}",
-    ".ops-sec-sub{margin:0 0 8px;font-size:12px;color:var(--muted)}",
-    ".ops-table.ops-stable{min-width:640px;font-size:12px}",
-    ".ops-table.ops-stable th,.ops-table.ops-stable td{text-align:center;padding:5px 4px}",
-    ".ops-table.ops-stable th{white-space:normal;line-height:1.15;letter-spacing:0}",
-    ".ops-stable th:first-child,.ops-stable td:first-child{text-align:left;white-space:nowrap}",
-    ".ops-stable td small{display:block;font-size:10px;color:var(--muted);font-weight:400}",
-    ".ops-stable td.ops-na{color:var(--muted);font-size:11px;white-space:normal}",
-    ".ops-stable tr.ops-tot td{font-weight:700;border-top:2px solid #d8cdb8}",
-    ".ops-fpdf{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}",
-    ".ops-fpdf-btn{font-size:13px;padding:6px 12px}",
-    "@media(max-width:560px){.ops-ftiles{grid-template-columns:repeat(4,minmax(0,1fr))}.ops-ftable{font-size:10.5px}.ops-ftable th,.ops-ftable td{padding:4px 3px}}",
     ".ops-prio-body .prio-scales{margin-top:4px}",
     ".ops-mini{cursor:pointer;transition:box-shadow .15s,transform .15s}",
     ".ops-mini:hover{box-shadow:0 10px 26px rgba(17,17,20,.10)}",
@@ -2489,7 +2398,7 @@ function opsEnsureCss(){
     ".ops-conv.ops-conv-4{grid-template-columns:repeat(4,minmax(0,1fr))}",
     ".ops-mini-table{min-width:0!important;font-size:12px}",
     ".ops-rail-logout{margin-top:auto;border-top:1px solid #eee6d8;border-radius:0;padding-top:6px;padding-bottom:6px}",
-    "@media(max-width:860px){.ops-dash-top,.ops-dash-mid{grid-template-columns:minmax(0,1fr)}.ops-dash-top .ops-prev{height:420px}.ops-dash-top .ops-prio{height:auto;max-height:none;overflow:visible}.ops-prio-body{overflow:visible}.ops-tiles.ops-tiles-5{grid-template-columns:repeat(3,minmax(0,1fr))}.ops-conv.ops-conv-4{grid-template-columns:repeat(2,minmax(0,1fr))}}",
+    "@media(max-width:860px){.ops-dash-top,.ops-dash-mid{grid-template-columns:minmax(0,1fr)}.ops-dash-top .ops-prev,.ops-dash-top .ops-prio{height:420px}.ops-tiles.ops-tiles-5{grid-template-columns:repeat(3,minmax(0,1fr))}.ops-conv.ops-conv-4{grid-template-columns:repeat(2,minmax(0,1fr))}}",
     ".ops-asof{font-size:12px;font-weight:700;color:#1f7a4d;background:#e8f6ee;border-radius:999px;padding:3px 9px;white-space:nowrap}",
     ".ops-asof-big{display:inline-block;margin:10px 0 0;font-size:13px}",
     ".ops{max-width:980px;margin:0 auto}",
@@ -2670,7 +2579,7 @@ function opsPrioHtml(){
   try { body = (typeof prioList === "function") ? prioList() : ""; } catch (e) { body = ""; }
   var n = 0;
   try { n = (typeof TERMS_PRIO !== "undefined") ? TERMS_PRIO.length : 0; } catch (e) {}
-  return "<section class=\"ops-panel ops-prio\" id=\"opsPrio\"><div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-gold\">ПРИОРИТЕТ</span><b>Приоритеты · декабрь 2026</b>" + (n ? "<span class=\"ops-prev-sub\">" + n + " авто</span>" : "") + "<span class=\"prio-fine\">Штраф 1000</span>" + "</div>" +
+  return "<section class=\"ops-panel ops-prio\" id=\"opsPrio\"><div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-gold\">ПРИОРИТЕТ</span><b>Приоритетные авто</b>" + (n ? "<span class=\"ops-prev-sub\">" + n + " авто</span>" : "") + "</div>" +
     "<div class=\"ops-prio-body\">" + (body || "<p class=\"ops-note\">Список приоритетов недоступен.</p>") + "</div>" +
     "<div class=\"ops-prev-foot\"><span></span><button type=\"button\" class=\"ops-prev-stock\" data-go=\"terms\">Торговые условия →</button></div></section>";
 }
@@ -2704,119 +2613,7 @@ function opsArrow(cur, prev){
   if (d === 0) return "<span class=\"ops-dlt\">= к пр. мес.</span>";
   return "<span class=\"ops-dlt " + (d > 0 ? "up" : "dn") + "\">" + (d > 0 ? "▲ +" : "▼ ") + d + " п.п.</span>";
 }
-/* Воронка из отчёта бота воронки: ops-config.json → funnelReport (сейчас только ОП T; ОП T+ появится, когда будет отчёт). План декабря (предварительный): depts.t.planIssue / planTd. */
-function opsFrep(){
-  var f = OPS_CFG.funnelReport;
-  return f && f.depts && f.depts.t ? f : null;
-}
-function opsFrepDept(){
-  var f = opsFrep(); if (!f) return null;
-  var k = OPS.fdept === "plus" && f.depts.plus ? "plus" : "t";
-  return f.depts[k];
-}
-function opsFrepPct(v){
-  if (v == null) return "–";
-  return (Math.round(v * 10) / 10).toFixed(1).replace(".", ",") + "%";
-}
-function opsFrepTabs(){
-  var f = opsFrep(); if (!f) return "";
-  var cur = OPS.fdept === "plus" && f.depts.plus ? "plus" : "t";
-  if (!f.depts.plus) return "";
-  return "<div class=\"ops-bar ops-fdept\">" + ["t", "plus"].filter(function(k){ return f.depts[k]; }).map(function(k){
-    return "<button type=\"button\" class=\"chip" + (k === cur ? " on" : "") + "\" data-ops-fdept=\"" + k + "\">" + opsEsc(f.depts[k].label) + "</button>";
-  }).join("") + "</div>";
-}
-function opsFrepAsOf(){
-  var f = opsFrep(); if (!f) return "";
-  return "данные на " + f.asOf + ", период " + f.periodLabel;
-}
-function opsFrepTiles(d){
-  var t = d.totals;
-  var items = [["Визиты", t.vis], ["Звонки", t.calls], ["Интернет", t.web], ["Обращения", t.leads], ["ТД", t.td], ["Выдачи", d.planIssue ? t.issue + " / " + d.planIssue : t.issue], ["Конверсия", opsFrepPct(t.conv)]];
-  var html = "<div class=\"ops-tiles ops-ftiles\">" + items.map(function(x){
-    return "<div class=\"ops-tile\"><span>" + x[0] + "</span><b>" + x[1] + "</b></div>";
-  }).join("") + "</div>";
-  if (t.visAll != null) {
-    html += "<p class=\"ops-note\">Общие визиты: " + t.visAll + " (" + t.vis + " первичных" +
-      (t.visCall != null ? ", " + t.visCall + " после звонков" : "") +
-      (t.visWeb != null ? ", " + t.visWeb + " после интернета" : "") +
-      "). Тест-драйвы считаются от общих визитов" +
-      (t.tdVisit != null ? ": " + t.td + " / " + t.visAll + " = " + opsFrepPct(t.tdVisit) : "") + ".</p>";
-  }
-  return html;
-}
-/* pt365u: подсветка конверсии: >30% золото, 15–30% зелёный, 10–14,99% жёлтый, <10% красный. */
-function opsConvCls(v){
-  if (v == null || v === "" || isNaN(+v)) return "";
-  v = +v;
-  return " class=\"ops-cv " + (v > 30 ? "ops-cv-gold" : v >= 15 ? "ops-cv-green" : v >= 10 ? "ops-cv-yellow" : "ops-cv-red") + "\"";
-}
-function opsConvLegend(){
-  return "<div class=\"ops-cv-legend\"><span>Конверсия:</span><i class=\"ops-cv-gold\">&gt;30%</i><i class=\"ops-cv-green\">15–30%</i><i class=\"ops-cv-yellow\">10–14,99%</i><i class=\"ops-cv-red\">&lt;10%</i></div>";
-}
-function opsFrepTable(d){
-  var t = d.totals;
-  function fh(full, mob){ return mob ? "<span class=\"ops-fh-d\">" + full + "</span><span class=\"ops-fh-m\">" + mob + "</span>" : full; }
-  var head = "<tr><th>" + fh("Менеджер", "Мен.") + "</th><th>" + fh("Визиты", "Виз.") + "</th><th>" + fh("Звонки", "Зв.") + "</th><th>" + fh("Интернет", "Инт.") + "</th><th>" + fh("Обращения", "Обр.") + "</th><th>ТД</th><th>" + fh("Выдачи", "Выд.") + "</th><th>" + fh("Конверсия", "Конв.") + "</th></tr>";
-  var rows = d.rows.map(function(r){
-    var tdc = (d.planTd && r.name !== "Остальные") ? r.td + " / " + d.planTd : r.td;
-    return "<tr><td>" + opsEsc(r.name) + "</td><td>" + r.vis + "</td><td>" + r.calls + "</td><td>" + r.web + "</td><td>" + r.leads + "</td><td>" + tdc + "</td><td>" + r.issue + "</td><td" + opsConvCls(r.conv) + ">" + opsFrepPct(r.conv) + "</td></tr>";
-  }).join("");
-  var tot = "<tr class=\"ops-tot\"><td>" + opsEsc(d.label) + "</td><td>" + t.vis + "</td><td>" + t.calls + "</td><td>" + t.web + "</td><td>" + t.leads + "</td><td>" + t.td + "</td><td>" + t.issue + "</td><td" + opsConvCls(t.conv) + ">" + opsFrepPct(t.conv) + "</td></tr>";
-  return "<div class=\"ops-wrap\"><table class=\"ops-table ops-ftable\"><thead>" + head + "</thead><tbody>" + rows + tot + "</tbody></table></div>" + opsConvLegend();
-}
-/* pt450u: «Вторичный трафик» из отчёта 1С «Воронка продаж» (ops-config.json → funnelReport.depts.t.secondary). */
-function opsFrepSecondary(d){
-  var s = d && d.secondary; if (!s || !s.rows) return "";
-  function fh(full, mob){ return "<span class=\"ops-fh-d\">" + full + "</span><span class=\"ops-fh-m\">" + mob + "</span>"; }
-  function pc(a, b){ return b ? (Math.round(a / b * 1000) / 10).toFixed(1).replace(".", ",") + "%" : "—"; }
-  function cell(v, sub){ return "<td>" + v + (sub ? "<small>" + sub + "</small>" : "") + "</td>"; }
-  var head = "<tr><th>" + fh("Менеджер", "Мен.") + "</th><th>" + fh("Визиты после звонка", "Виз. после зв.") + "</th><th>" + fh("Визиты после интернета", "Виз. после инт.") + "</th><th>" + fh("Контракты после звонка", "Контр. после зв.") + "</th><th>" + fh("Контракты после интернета", "Контр. после инт.") + "</th><th>" + fh("Контракты после визита", "Контр. после виз.") + "</th><th>" + fh("Выдачи после звонка / интернета / визита", "Выдачи по каналам") + "</th><th>Оценки</th><th>Кредиты</th></tr>";
-  var iss = {};
-  (d.rows || []).forEach(function(x){ iss[x.name] = x.issue; });
-  function issOf(r, tot){
-    if (tot) return d.totals ? d.totals.issue : null;
-    if (iss[r.name] != null) return iss[r.name];
-    var k = Object.keys(iss).filter(function(n){ return n.split(" ")[0] === String(r.name).split(" ")[0]; });
-    return k.length === 1 ? iss[k[0]] : null;
-  }
-  function ifv(r, tot){
-    var i = issOf(r, tot);
-    if (i == null || r.contrCall == null || r.contrWeb == null) return "—";
-    return Math.max(0, i - r.contrCall - r.contrWeb);
-  }
-  function tr(r, tot){
-    return "<tr" + (tot ? " class=\"ops-tot\"" : "") + "><td>" + opsEsc(r.name) + "</td>" +
-      cell(r.meetCall, pc(r.meetCall, r.calls) + " от " + r.calls + " зв.") +
-      cell(r.meetWeb, pc(r.meetWeb, r.web) + " от " + r.web + " заяв.") +
-      cell(r.contrCall, r.meetCall ? pc(r.contrCall, r.meetCall) + " от визитов" : "") +
-      cell(r.contrWeb, r.meetWeb ? pc(r.contrWeb, r.meetWeb) + " от визитов" : "") +
-      cell(ifv(r, tot), (function(){ var i = issOf(r, tot); return i == null ? "" : "из " + i + " выд."; })()) +
-      "<td class=\"ops-na\">в отчёте нет</td>" +
-      "<td>" + r.appr + "</td><td>" + r.ecredit + "</td></tr>";
-  }
-  var body = s.rows.map(function(r){ return tr(r, false); }).join("") + tr(Object.assign({ name: "Итого " + d.label }, s.totals), true);
-  var link = s.pdf ? "<div class=\"ops-fpdf\"><a class=\"btn ivory ops-fpdf-btn\" href=\"" + opsEsc(s.pdf) + "\" target=\"_blank\" rel=\"noopener\">Отчёт " + opsEsc(d.label) + " · PDF</a></div>" : "";
-  return "<div class=\"ops-sec\"><h3>" + opsEsc(s.title || "Вторичный трафик") + " · " + opsEsc(d.label) + "</h3>" +
-    "<p class=\"ops-sec-sub\">Источник: " + opsEsc(s.source || "отчёт 1С «Воронка продаж»") + ". Новые показатели, которых не было в отчёте воронки.</p>" +
-    "<div class=\"ops-wrap\"><table class=\"ops-table ops-stable\"><thead>" + head + "</thead><tbody>" + body + "</tbody></table></div>" +
-    "<p class=\"ops-note\">Визиты после звонка = «Встречи по звонкам», после интернета = «Встречи по заявкам». Контракты = выдачи. Контракты после визита = выдачи менеджера по воронке (столбец «Факт» в Leaderboard) − контракт со звонка − контракт с интернета, не меньше 0. Оценки = «Оценка авто клиента», кредиты = «E-credit». Выдачи в отчёте 1С не разбиты по каналам, поэтому выдачи после звонка, интернета и визита не рассчитаны. Звонки и интернет-заявки (база для долей) взяты из этого же отчёта 1С.</p>" + link + "</div>";
-}
-function opsFrepLinks(){
-  var f = opsFrep(); if (!f) return "";
-  return "<div class=\"ops-fpdf\">" + ["t", "plus"].filter(function(k){ return f.depts[k] && f.depts[k].pdf; }).map(function(k){
-    return "<a class=\"btn ivory ops-fpdf-btn\" href=\"" + opsEsc(f.depts[k].pdf) + "\" target=\"_blank\" rel=\"noopener\">Отчёт " + opsEsc(f.depts[k].label) + " · PDF</a>";
-  }).join("") + "</div>";
-}
-function opsFunnelReportPrevHtml(){
-  var d = opsFrepDept();
-  var head = "<div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-dark\">ВОРОНКА</span><b>Воронка · " + opsEsc(d.label) + "</b><span class=\"ops-asof\">" + opsEsc(opsFrepAsOf()) + "</span></div>";
-  var inner = opsFrepTabs() + opsFrepTiles(d) + opsFrepTable(d) + opsFrepLinks();
-  return "<section class=\"ops-panel ops-mini\" data-go=\"funnel\" role=\"button\" tabindex=\"0\">" + head + inner +
-    "<div class=\"ops-prev-foot\"><span></span><span class=\"ops-open\">Открыть воронку →</span></div></section>";
-}
 function opsFunnelPrevHtml(){
-  if (opsFrep() && opsMonthKey(new Date()) === "2026-12") return opsFunnelReportPrevHtml();
   var key = opsMonthKey(new Date());
   var A = opsMonthAgg(key), P = opsMonthAgg(opsPrevMonthKey());
   var asof = opsDataAsOf(OPS.months[key]);
@@ -2885,37 +2682,7 @@ function opsModelIs(s, model){
   var re = new RegExp("(^|[^A-Z0-9])" + String(model).toUpperCase().replace(/Т/g, "T") + "([^A-Z0-9]|$)");
   return re.test(n);
 }
-/* Бонус: выдачи за декабрь — из отчёта воронки (ops-config.json → bonus.issueSnapshot), а не из таблицы трафика. */
-function opsBonusSnap(key){
-  var s = OPS_CFG.bonus && OPS_CFG.bonus.issueSnapshot;
-  return s && s.month === key && s.issues ? s : null;
-}
-function opsBonusAgg(m, key){
-  var by = opsAgg(m && m.rows);
-  var s = opsBonusSnap(key);
-  if (!s) return by;
-  Object.keys(s.issues).forEach(function(n){
-    var k = opsNorm(n);
-    var p = by[k] || (by[k] = opsZero(n));
-    p.issue = +s.issues[n] || 0;
-  });
-  return by;
-}
-function opsBonusTeamIssues(by, roster, metric, key){
-  var n = 0;
-  roster.forEach(function(name){ var p = by[opsNorm(name)]; if (p) n += p[metric]; });
-  var s = opsBonusSnap(key);
-  if (metric === "issue" && s) {
-    if (s.teamTotal != null) return +s.teamTotal;
-    return n;
-  }
-  return n;
-}
-function opsKeyCount(m, wk, model, key){
-  var s = opsBonusSnap(key);
-  if (s && s.keyIssues) {
-    for (var nm in s.keyIssues) { if (opsNorm(nm) === wk) return +s.keyIssues[nm] || 0; }
-  }
+function opsKeyCount(m, wk, model){
   var n = 0;
   ((m && m.rows) || []).forEach(function(r){ if (r.issue && opsNorm(r.who) === wk && opsModelIs(r.model, model)) n++; });
   return n;
@@ -2934,7 +2701,7 @@ function opsTierRange(plan, i){
 }
 function opsKeyInfo(m, wk, key){
   if (!opsKeyActive(key)) return null;
-  var k = opsKeyCfg(), n = opsKeyCount(m, wk, k.model, key), plan = +k.plan || 0;
+  var k = opsKeyCfg(), n = opsKeyCount(m, wk, k.model), plan = +k.plan || 0;
   return { model: k.model, plan: plan, n: n, done: plan > 0 && n >= plan };
 }
 function opsKeyText(ki){
@@ -2965,23 +2732,7 @@ function opsTierGroups(m, key, by, roster, metric, planOf){
       rate: r, sum: r != null ? r * q[metric] : null, left: nx ? opsNeed(pl, q[metric], nx.from) : null });
   });
   groups.forEach(function(g){ g.sort(function(a, b){ return b.n - a.n || a.name.localeCompare(b.name, "ru"); }); });
-  /* pt365u: медали первым трём по выдачам (плотный рейтинг: равные выдачи — одна медаль; 0 выдач — без медали). */
-  var vals = [];
-  groups.forEach(function(g){ g.forEach(function(x){ if (x.n > 0 && vals.indexOf(x.n) < 0) vals.push(x.n); }); });
-  vals.sort(function(a, b){ return b - a; });
-  var med = ["gold", "silver", "bronze"];
-  if (key !== "2026-12") vals = [];
-  groups.forEach(function(g){ g.forEach(function(x){ var r = x.n > 0 ? vals.indexOf(x.n) : -1; x.medal = (r >= 0 && r < 3) ? med[r] : ""; }); });
   return groups;
-}
-var OPS_MEDAL = {
-  gold: { ico: "1", label: "1 место" },
-  silver: { ico: "2", label: "2 место" },
-  bronze: { ico: "3", label: "3 место" }
-};
-function opsMedalHtml(x){
-  if (!x || !x.medal || !OPS_MEDAL[x.medal]) return "";
-  return " <span class=\"ops-medal ops-medal-" + x.medal + "\" title=\"" + OPS_MEDAL[x.medal].label + " по выдачам\">" + OPS_MEDAL[x.medal].ico + "</span>";
 }
 function opsTierMembersHtml(list){
   if (!list || !list.length) return "<div class=\"ops-tm ops-tm-empty\">—</div>";
@@ -2989,7 +2740,7 @@ function opsTierMembersHtml(list){
   var km = hasKey ? opsEsc(list.filter(function(x){ return x.keyModel; })[0].keyModel) : "";
   return "<div class=\"ops-tm\"><table class=\"ops-grid\"><thead><tr><th>Менеджер</th><th>Выдачи</th>" + (hasKey ? "<th>" + km + "</th>" : "") +
     "<th>Ставка за авто</th><th>До след. ступени</th></tr></thead><tbody>" + list.map(function(x){
-    return "<tr><td class=\"ops-grid-name\"><span class=\"ops-nm\">" + opsEsc(x.name) + opsMedalHtml(x) + "</span></td><td>" + x.n + "/" + x.plan + "</td>" +
+    return "<tr><td class=\"ops-grid-name\">" + opsEsc(x.name) + "</td><td>" + x.n + "/" + x.plan + "</td>" +
       (hasKey ? "<td>" + x.key + "/" + x.keyPlan + "</td>" : "") +
       "<td>" + (x.rate != null ? opsNum(x.rate) : "—") + "</td>" +
       "<td>" + (x.left != null ? x.left : "макс.") + "</td></tr>";
@@ -2998,14 +2749,13 @@ function opsTierMembersHtml(list){
 function opsBonusPrevHtml(){
   var key = opsMonthKey(new Date());
   var m = OPS.months[key];
-  var bsnap = opsBonusSnap(key);
-  var head = "<div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-gold\">ЗП</span><b>Бонус к ЗП за выдачи · " + opsEsc(OPS_MONTHS[+key.slice(5) - 1].toLowerCase()) + "</b>" + (bsnap ? "<span class=\"ops-asof\">данные воронки за " + opsEsc(bsnap.period) + "</span>" : "") + "</div>";
+  var head = "<div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-gold\">ЗП</span><b>Бонус к ЗП за выдачи · " + opsEsc(OPS_MONTHS[+key.slice(5) - 1].toLowerCase()) + "</b></div>";
   var inner;
   if (!m) inner = "<p class=\"ops-note\">Загружаю данные трафика…</p>";
   else if (m.missing || m.fail) inner = "<p class=\"ops-note\">Не удалось получить таблицу трафика.</p>";
   else {
     var metric = OPS_CFG.bonus.metric === "contract" ? "contract" : "issue";
-    var by = opsBonusAgg(m, key), roster = opsRoster();
+    var by = opsAgg(m.rows), roster = opsRoster();
     var planOf = function(n){
       var o = OPS_CFG.bonus.personalPlanOverride || {};
       if (n && o[n] != null && o[n] !== "") return +o[n] || 0;
@@ -3016,7 +2766,7 @@ function opsBonusPrevHtml(){
     var kc = opsKeyActive(key) ? opsKeyCfg() : null;
     var me = opsMe(), personal = !opsIsTest() && roster.map(opsNorm).indexOf(me) >= 0;
     var intro = "<p class=\"ops-note\" style=\"margin:0 0 6px\">Премия к зарплате за каждую выдачу. Чем выше выполнение личного плана — тем выше ступень и ставка за автомобиль." + (kc ? " Две строки ставок на ступени: слева — ключевая " + opsEsc(kc.model) + " не выполнена, справа — выполнена." : "") + "</p>";
-    var teamN = opsBonusTeamIssues(by, roster, metric, key);
+    var teamN = 0; roster.forEach(function(n){ var q = by[opsNorm(n)]; if (q) teamN += q[metric]; });
     var tp = 75; try { if (typeof BOARD_PLAN_TEAM === "number") tp = BOARD_PLAN_TEAM; } catch (e) {}
     if (personal) {
       var nm = (state.display || me).split(/\s+/)[0];
@@ -3046,18 +2796,13 @@ function opsBonusPrevHtml(){
     "<div class=\"ops-prev-foot\"><span></span><span class=\"ops-open\">Открыть бонус →</span></div></section>";
 }
 function opsDashHtml(){
-  var beta = canSeeBeta(), bonus = opsBonusVisible();
+  var beta = canSeeBeta();
   var top = "";
   if (beta) top += opsPreviewHtml();
   if (opsTermsVisible()) top += opsPrioHtml();
   var html = "<div class=\"ops-dash\" id=\"opsDash\">";
   if (top) html += "<div class=\"ops-dash-top" + (beta && opsTermsVisible() ? "" : " solo") + "\">" + top + "</div>";
-  if (beta || bonus) {
-    var mid = "";
-    if (beta) mid += opsFunnelPrevHtml();
-    if (bonus) mid += opsBonusPrevHtml();
-    html += "<div class=\"ops-dash-mid\">" + mid + "</div>";
-  }
+  if (beta) html += "<div class=\"ops-dash-mid\">" + opsFunnelPrevHtml() + opsBonusPrevHtml() + "</div>";
   return html + "</div>";
 }
 function opsHideHomeHead(app, on){
@@ -3082,14 +2827,12 @@ function opsSyncHub(){
     var tmp = document.createElement("div");
     tmp.innerHTML = opsDashHtml();
     grid.parentNode.insertBefore(tmp.firstChild, grid);
-    if (canSeeBeta() || opsBonusVisible()) {
-      if (canSeeBeta() && !OPS.news) opsLoadNews().then(function(){ opsPaintDash(); });
+    if (canSeeBeta()) {
+      if (!OPS.news) opsLoadNews().then(function(){ opsPaintDash(); });
       var key = opsMonthKey(new Date());
       if (!OPS.months[key]) opsLoadMonth(key).then(function(){ opsPaintDash(); });
-      if (canSeeBeta()) {
-        var pk = opsPrevMonthKey();
-        if (!OPS.months[pk]) opsLoadMonth(pk).then(function(){ opsPaintDash(); });
-      }
+      var pk = opsPrevMonthKey();
+      if (!OPS.months[pk]) opsLoadMonth(pk).then(function(){ opsPaintDash(); });
     }
   }
 }
@@ -3113,7 +2856,7 @@ function opsWatchHub(){
 var OPS_RAIL = [
   ["hub", "home", "Кабинет", "", "Главное"],
   ["funnel", "funnel", "Воронка менеджера", "beta", "Главное"],
-  ["bonus", "star", "Мой бонус", "bonus", "Главное"],
+  ["bonus", "star", "Мой бонус", "beta", "Главное"],
   ["board", "chart", "Leaderboard", "", "Главное"],
   ["senior", "users", "СМОП", "senior", "Главное"],
   ["sched", "calendar", "График сотрудников", "", "Графики"],
@@ -3162,12 +2905,9 @@ function opsRailItems(){
   try { ao = isAo(); } catch (e) {}
   try { senior = canSenior(); } catch (e) {}
   try { rop = typeof isRop === "function" && isRop(); } catch (e) {}
-  var bonus = false;
   try { beta = canSeeBeta(); } catch (e) {}
-  try { bonus = opsBonusVisible(); } catch (e) {}
   return OPS_RAIL.filter(function(it){
     if (ao) return OPS_RAIL_AO.indexOf(it[0]) >= 0;
-    if (it[3] === "bonus") return bonus;
     if (it[3] === "beta") return beta;
     if (it[3] === "senior") return senior;
     if (it[3] === "rop") return rop;
@@ -3188,28 +2928,6 @@ function opsRailHtml(){
     "<button type=\"button\" class=\"ops-rail-item ops-rail-logout\" data-ops-logout=\"1\" data-tip=\"Выйти\" aria-label=\"Выйти\"><span class=\"ops-rail-ico\">" + opsIcon("logout") + "</span><span class=\"ops-rail-label\">Выйти</span></button>";
 }
 function opsRailSig(){ return opsRailItems().map(function(i){ return i[0]; }).join(",") + "|" + opsCurView() + "|" + (OPS_UI.railOpen ? 1 : 0); }
-/* pt368u: мобильная нижняя панель вкладок (≤768px): Калькулятор, Склад, ТУ, Ещё (полное меню — нижний лист). */
-var OPS_TABS = [["calc", "calc", "Калькулятор"], ["stock", "car", "Склад"], ["terms", "tag", "ТУ"], ["more", "menu", "Ещё"]];
-function opsTabBarSync(show){
-  var bar = document.getElementById("opsTabBar");
-  if (!show) { if (bar) bar.hidden = true; document.body.classList.remove("ops-tabbar-on"); return; }
-  if (!bar) {
-    bar = document.createElement("nav");
-    bar.id = "opsTabBar";
-    bar.setAttribute("aria-label", "Основные разделы");
-    document.body.appendChild(bar);
-  }
-  bar.hidden = false;
-  document.body.classList.add("ops-tabbar-on");
-  var cur = opsCurView();
-  var allowed = opsRailItems().map(function(i){ return i[0]; });
-  var html = OPS_TABS.filter(function(tb){ return tb[0] === "more" || allowed.indexOf(tb[0]) >= 0; }).map(function(tb){
-    var on = tb[0] === "more" ? OPS_UI.railOpen : (!OPS_UI.railOpen && tb[0] === cur);
-    return "<button type=\"button\" class=\"ops-tab" + (on ? " on" : "") + "\" data-ops-tab=\"" + tb[0] + "\" aria-label=\"" + (tb[0] === "more" ? "Ещё — все разделы" : tb[2]) + "\"" + (tb[0] === "more" ? " aria-expanded=\"" + (OPS_UI.railOpen ? "true" : "false") + "\"" : "") + ">" + opsIcon(tb[1]) + "<span>" + tb[2] + "</span></button>";
-  }).join("");
-  var sig = html;
-  if (bar.getAttribute("data-sig") !== sig) { bar.innerHTML = html; bar.setAttribute("data-sig", sig); }
-}
 function opsRailSync(){
   var v = opsCurView();
   var logged = false;
@@ -3219,7 +2937,6 @@ function opsRailSync(){
   if (hide) {
     if (rail) rail.hidden = true;
     document.body.classList.remove("ops-rail-on", "ops-rail-open");
-    opsTabBarSync(false);
     return;
   }
   if (!rail) {
@@ -3236,7 +2953,6 @@ function opsRailSync(){
   document.body.classList.toggle("ops-rail-open", OPS_UI.railOpen);
   var sig = opsRailSig();
   if (rail.getAttribute("data-sig") !== sig) { rail.innerHTML = opsRailHtml(); rail.setAttribute("data-sig", sig); }
-  opsTabBarSync(true);
 }
 /* подсказка с названием раздела при наведении на свёрнутую полосу */
 function opsTip(btn){
@@ -3260,28 +2976,6 @@ if (!window.__opsTipBound) {
     var b = ev.target && ev.target.closest ? ev.target.closest("#opsRail .ops-rail-item") : null;
     if (b && !(ev.relatedTarget && b.contains(ev.relatedTarget))) opsTip(null);
   });
-}
-
-/* pt368u: свайп вниз по нижнему листу меню закрывает его (мобильный). */
-if (!window.__opsSheetSwipe) {
-  window.__opsSheetSwipe = true;
-  var swY = null, swX = null;
-  document.addEventListener("touchstart", function(ev){
-    if (!OPS_UI.railOpen || !window.matchMedia || !window.matchMedia("(max-width:768px)").matches) { swY = null; return; }
-    var r = document.getElementById("opsRail");
-    if (!r || !r.contains(ev.target) || ev.touches.length !== 1) { swY = null; return; }
-    swY = ev.touches[0].clientY; swX = ev.touches[0].clientX;
-  }, { passive: true });
-  document.addEventListener("touchend", function(ev){
-    if (swY == null) return;
-    var tch = ev.changedTouches && ev.changedTouches[0];
-    if (tch) {
-      var dy = tch.clientY - swY, dx = Math.abs(tch.clientX - swX);
-      var list = ev.target && ev.target.closest ? ev.target.closest(".ops-rail-list") : null;
-      if (dy > 60 && dx < 50 && (!list || list.scrollTop <= 0)) opsRailSet(false);
-    }
-    swY = null;
-  }, { passive: true });
 }
 function opsRailSet(open){
   OPS_UI.railOpen = !!open;
@@ -3480,14 +3174,6 @@ function opsViewFunnel(){
     Promise.all(need.map(opsLoadMonth)).then(function(){ if (view === "funnel") render(); });
   }
   var head = opsHead("Воронка менеджера", "TENET · Продажи");
-  if (opsFrep() && key === "2026-12") {
-    var fd = opsFrepDept();
-    var rbar = "<p class=\"ops-asof ops-asof-big\">Воронка: " + opsEsc(opsFrepAsOf()) + "</p><div class=\"ops-bar\">" + opsChip("period", "cur", "Этот месяц · " + OPS_MONTHS[+curKey.slice(5) - 1], OPS.period === "cur") + opsChip("period", "prev", "Прошлый · " + OPS_MONTHS[+prevKey.slice(5) - 1], OPS.period === "prev") + "</div>" + opsFrepTabs();
-    var rbody = "<section class=\"card ops-card\"><h2>" + opsEsc(fd.label) + " · " + opsEsc(opsFrep().periodLabel) + "</h2>" + opsFrepTiles(fd) + opsFrepTable(fd) +
-      opsFrepLinks() + opsFrepSecondary(fd) +
-      "<p class=\"ops-note\">Источник: отчёт воронки бота воронки за " + opsEsc(opsFrep().periodLabel) + ".2026, только ОП T (ОП T+ пока не ведём). Обращения = визиты + звонки + интернет. Конверсия = выдачи / обращения. Общие визиты = первичные + после звонка + после интернета. Тест-драйвы считаются от общих визитов. «Остальные» — записи менеджеров вне состава отдела, отнесённые к отделу по модели." + (fd.planIssue ? " План декабря предварительный: выдачи отдела " + fd.planIssue + (fd.planTd ? ", тест-драйвы " + fd.planTd + " шт. на менеджера (в ячейке «ТД» — факт / план)" : "") + "." : "") + "</p></section>";
-    return "<div class=\"ops\">" + head + rbar + rbody + "</div>";
-  }
   var asofFull = opsDataAsOf(OPS.months[key]);
   var bar = (asofFull ? "<p class=\"ops-asof ops-asof-big\">Воронка: " + opsEsc(asofFull) + "</p>" : "") + "<div class=\"ops-bar\">" + opsChip("period", "cur", "Этот месяц · " + OPS_MONTHS[+curKey.slice(5) - 1], OPS.period === "cur") + opsChip("period", "prev", "Прошлый · " + OPS_MONTHS[+prevKey.slice(5) - 1], OPS.period === "prev") + "</div>";
   var m = OPS.months[key];
@@ -3560,9 +3246,10 @@ function opsRatesTable(key){
 }
 function opsViewBonus(){
   var g = opsAuthGuard(); if (g) return g;
-  if (!opsBonusVisible()) return opsNoAccess("Мой бонус", "TENET · Ступени");
+  if (!canSeeBeta()) return opsNoAccess("Мой бонус", "TENET · Ступени");
   opsEnsureCss();
   var head = opsHead("Мой бонус", "TENET · Ступени");
+  if (!opsBonusVisible()) return "<div class=\"ops\">" + head + "<div class=\"card ops-card\"><p>Раздел пока доступен только руководителю.</p></div></div>";
   var key = opsMonthKey(new Date()), cur = key;
   if (OPS.period === "prev") { var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); key = opsMonthKey(d); }
   var m = OPS.months[key];
@@ -3574,7 +3261,7 @@ function opsViewBonus(){
   if (m.missing || m.fail) return "<div class=\"ops\">" + head + warn + bar + "<div class=\"card ops-card\"><p>Не удалось получить таблицу трафика.</p></div></div>";
   var metric = OPS_CFG.bonus.metric === "contract" ? "contract" : "issue";
   var mName = metric === "contract" ? "контракты" : "выдачи";
-  var by = opsBonusAgg(m, key), roster = opsRoster();
+  var by = opsAgg(m.rows), roster = opsRoster();
   var planOf = function(n){
     var o = OPS_CFG.bonus.personalPlanOverride || {};
     if (n && o[n] != null && o[n] !== "") return +o[n] || 0;
@@ -3585,7 +3272,7 @@ function opsViewBonus(){
     try { if (typeof BOARD_PLAN_TEAM === "number") return BOARD_PLAN_TEAM; } catch (e) {}
     return +(OPS_CFG.bonus.teamPlan) || 70;
   };
-  var teamN = opsBonusTeamIssues(by, roster, metric, key);
+  var teamN = 0; roster.forEach(function(n){ var p = by[opsNorm(n)]; if (p) teamN += p[metric]; });
   var tp = teamPlanOf(), tpct = tp ? Math.round(teamN * 100 / tp) : 0;
   var team = "<section class=\"card ops-card\"><h2>План отдела · " + opsPeriodTitle(key) + "</h2><div class=\"ops-tiles\"><div class=\"ops-tile\"><span>" + mName + " отдела</span><b>" + teamN + " / " + tp + "</b></div><div class=\"ops-tile\"><span>Выполнение</span><b>" + tpct + "%</b></div><div class=\"ops-tile\"><span>До 100% плана</span><b>" + Math.max(0, tp - teamN) + "</b></div></div></section>";
   var body;
@@ -3603,11 +3290,8 @@ function opsViewBonus(){
       (kc ? "<p class=\"ops-note\">Ключевая модель " + opsEsc(kc.model) + ": план " + kc.plan + " шт. за месяц на менеджера.</p>" : "") + "</section>";
 
   }
-  var snap = opsBonusSnap(key);
-  var noTenetPlus = snap ? " Выдачи в плане считаются без TENET+ (L4, L6)." : "";
-  var foot = "<p class=\"ops-note\">" + (snap ? "Выдачи за " + opsEsc(snap.period) + " — по отчёту воронки ОП T (бот воронки)." + noTenetPlus : "Считаются " + mName + " из таблицы трафика") + " Ставки за авто — как в распоряжении (август): две строки, в зависимости от выполнения плана по ключевой модели. Ставка ступени применяется ко всем выдачам месяца. Личный план " + planOf() + " и план отдела " + tp + " — те же, что BOARD_PLAN и BOARD_PLAN_TEAM в Leaderboard.</p>";
-  var bsnap2 = opsBonusSnap(key) ? "<p class=\"ops-asof ops-asof-big\">Бонус: выдачи по отчёту воронки ОП T за " + opsEsc(opsBonusSnap(key).period) + " · без TENET+ (L4, L6)</p>" : "";
-  return "<div class=\"ops\">" + head + warn + bar + bsnap2 + team + body + foot + "</div>";
+  var foot = "<p class=\"ops-note\">Считаются " + mName + " из таблицы трафика. Ставки за авто — как в распоряжении (август): две строки, в зависимости от выполнения плана по ключевой модели. Ставка ступени применяется ко всем выдачам месяца. Личный план " + planOf() + " и план отдела " + tp + " — те же, что BOARD_PLAN и BOARD_PLAN_TEAM в Leaderboard.</p>";
+  return "<div class=\"ops\">" + head + warn + bar + team + body + foot + "</div>";
 }
 
 /* ---------- обработчики ---------- */
@@ -3636,18 +3320,6 @@ if (!window.__opsUiBound) {
       } catch (e) {}
       return;
     }
-    var tb = ev.target && ev.target.closest ? ev.target.closest("[data-ops-tab]") : null;
-    if (tb) {
-      var tid = tb.getAttribute("data-ops-tab");
-      if (tid === "more") { opsRailSet(!OPS_UI.railOpen); return; }
-      if (OPS_UI.railOpen) opsRailSet(false);
-      try { if (typeof goSection === "function") goSection(tid); } catch (e) {}
-      opsTabBarSync(true);
-      return;
-    }
-    if (ev.target && ev.target.closest && ev.target.closest(".ops-fpdf a")) return;
-    var fd = ev.target && ev.target.closest ? ev.target.closest("[data-ops-fdept]") : null;
-    if (fd) { OPS.fdept = fd.getAttribute("data-ops-fdept") === "plus" ? "plus" : "t"; try { if (typeof render === "function") render(); } catch (e) {} ev.stopPropagation(); return; }
     var el = ev.target && ev.target.closest ? ev.target.closest("[data-ops-nf],[data-ops-rail]") : null;
     if (!el) {
       var ps = ev.target && ev.target.closest ? ev.target.closest("#opsDash [data-go]") : null;
@@ -3673,181 +3345,6 @@ if (!window.__opsUiBound) {
 window.opsViewNews = opsViewNews; window.opsViewFunnel = opsViewFunnel; window.opsViewBonus = opsViewBonus;
 opsLoadCfg();
 opsWatchHub();
-</script>
-  <script>
-/* TO-PRICES · «Цены ТО» — стоимость регламентного ТО TENET и CHERY (файлы от 09.12.26, загружены 15.12.2026). */
-(function(){
-  var TO_DATA = {"tenet": [{"m": "T4", "v": "1.5T 6DCT Prime", "p": [16894, 23665, 23665, 32543, 31955, 23655, 62749, 23665, 31955, 32543, 23655]}, {"m": "T4", "v": "1.5T 7DCT 4WD", "p": [16894, 24231, 24231, 31393, 32521, 24231, 76018, 24231, 32521, 31293, 24231]}, {"m": "T4", "v": "1.5 MT Line", "p": [16730, 23500, 23500, 41697, 30040, 23500, 41700, 23500, 30040, 43696, 23500]}, {"m": "T4", "v": "1.5 CVT Line", "p": [16730, 23500, 23500, 32750, 53734, 23500, 33800, 23500, 62344, 32750, 23500]}, {"m": "T7", "v": "1.6T 2WD", "p": [17369, 25158, 25158, 32244, 31547, 25158, 63704, 25158, 31547, 32244, 25158]}, {"m": "T7", "v": "1.6T 4WD", "p": [17369, 25158, 25158, 32244, 31547, 50683, 63704, 25158, 31547, 33994, 50683]}, {"m": "T8", "v": "2.0T 4WD", "p": [18409, 25733, 25733, 35631, 32122, 51258, 64830, 25733, 32122, 37097, 51258]}, {"m": "T4L", "v": "1.5T FWD", "p": [16894, 24117, 24117, 32645, 32407, 24117, 62500, 24117, 32407, 32645, 24117]}, {"m": "T9", "v": "2.0T 4WD", "p": [18246, 25570, 25570, 37284, 32110, 44733, 56972, 25570, 32110, 35912, 44733]}, {"m": "T9", "v": "2.0T 4WD", "p": [18246, 25570, 25570, 37284, 32110, 44733, 56972, 25570, 32110, 35912, 44733]}, {"m": "A8", "v": "1.6T 2WD", "p": [18409, 26200, 26200, 37912, 32100, 26200, 57100, 26200, 32100, 37950, 26200]}, {"m": "A8", "v": "2.0T 2WD", "p": [18409, 26200, 26200, 37912, 32100, 26200, 57100, 26200, 32100, 37950, 26200]}], "chery": [{"m": "TIGGO 7L", "v": "1.6T DCT 2WD", "p": [16860, 24182, 24182, 31270, 30723, 24182, 62730, 24182, 30723, 31270, 24182]}, {"m": "TIGGO 7L", "v": "1.6T DCT 4WD", "p": [16860, 24182, 24182, 31270, 30723, 49707, 62730, 24182, 30723, 31270, 49707]}, {"m": "TIGGO 7 PRO MAX", "v": "1.5T CVT", "p": [17334, 24557, 24557, 31643, 50681, 24557, 31643, 24557, 61100, 31870, 28675]}, {"m": "TIGGO 7 PRO MAX", "v": "1.6T 4WD", "p": [17334, 25123, 25123, 32909, 27648, 37672, 64019, 25123, 27648, 32909, 41687]}, {"m": "ARRIZO 8", "v": "1.6T DCT", "p": [17903, 25227, 25227, 34129, 27752, 25227, 70729, 25227, 27752, 34129, 29242]}, {"m": "TIGGO 8 PRO MAX NEW", "v": "2.0T", "p": [18373, 25697, 25697, 35595, 28222, 43786, 64560, 25697, 28222, 35595, 47801]}, {"m": "TIGGO 8 PRO MAX NEW", "v": "1.6T FWD", "p": [16859, 24648, 24648, 31731, 27172, 24648, 69384, 24648, 27172, 31731, 30214]}, {"m": "TIGGO 8 PRO MAX", "v": "2.0T", "p": [18373, 25697, 25697, 35595, 28222, 43786, 64560, 25697, 28222, 35595, 47801]}, {"m": "TIGGO 9", "v": "2.0T 8AT 4WD", "p": [18210, 25535, 25535, 37250, 32075, 44698, 54840, 25535, 32075, 37250, 44698]}, {"m": "TIGGO 4 NEW", "v": "1.5T 6DCT", "p": [16858, 23629, 23629, 32507, 31919, 23629, 61815, 23629, 31919, 32507, 23629]}, {"m": "TIGGO 4 NEW", "v": "1.5 MT Line", "p": [16695, 22078, 22078, 29513, 34788, 22078, 29513, 22078, 34788, 29513, 22078]}, {"m": "TIGGO 4 NEW", "v": "1.5 CVT Line", "p": [16695, 22078, 22078, 29513, 48184, 22078, 29513, 22078, 58571, 29513, 22078]}, {"m": "TIGGO 4 PRO", "v": "1.5 CVT18", "p": [16695, 22078, 22078, 31701, 49786, 22078, 31701, 22078, 60174, 31701, 22078]}, {"m": "TIGGO 4 PRO", "v": "1.5T CVT025", "p": [17334, 24557, 24557, 31993, 50426, 24557, 31993, 24557, 60814, 31993, 29821]}, {"m": "TIGGO 4 PRO MT", "v": "", "p": [16695, 23918, 23918, 40298, 26443, 23918, 40298, 23918, 26443, 40298, 27432]}, {"m": "TIGGO 8 PRO", "v": "1.6 Т", "p": [18216, 25540, 25540, 32626, 28065, 25540, 62561, 25540, 28065, 32626, 29555]}, {"m": "TIGGO 7 PRO HYBRID", "v": "", "p": [17340, 25040, 25040, 34040, 55940, 25040, 64560, 25040, 25040, 55940, 34040]}, {"m": "TIGGO 8 PRO HYBRID", "v": "", "p": [17340, 25040, 25040, 34040, 55940, 25040, 54840, 25040, 25040, 55940, 34040]}]};
-  var TO = { brand: "all", model: "", q: "" };
-  var BRANDS = [["all", "Все"], ["tenet", "TENET"], ["chery", "CHERY"]];
-  /* Базовые модели для фильтра; варианты двигателя/коробки сгруппированы под ними. [ключ, подпись, марка, [названия строк в файле]] */
-  var MODELS = [
-    ["t4", "T4", "tenet", ["T4"]],
-    ["t4l", "T4L", "tenet", ["T4L"]],
-    ["t7", "T7", "tenet", ["T7"]],
-    ["t8", "T8", "tenet", ["T8"]],
-    ["t9", "T9", "tenet", ["T9"]],
-    ["a8", "A8", "tenet", ["A8"]],
-    ["tg4", "Tiggo 4", "chery", ["TIGGO 4 NEW"]],
-    ["tg4pro", "Tiggo 4 Pro", "chery", ["TIGGO 4 PRO", "TIGGO 4 PRO MT"]],
-    ["tg7l", "Tiggo 7L", "chery", ["TIGGO 7L"]],
-    ["tg7pm", "Tiggo 7 Pro Max", "chery", ["TIGGO 7 PRO MAX"]],
-    ["tg7hyb", "Tiggo 7 Pro Hybrid", "chery", ["TIGGO 7 PRO HYBRID"]],
-    ["tg8pro", "Tiggo 8 Pro", "chery", ["TIGGO 8 PRO"]],
-    ["tg8pm", "Tiggo 8 Pro Max", "chery", ["TIGGO 8 PRO MAX"]],
-    ["tg8pmn", "Tiggo 8 Pro Max New", "chery", ["TIGGO 8 PRO MAX NEW"]],
-    ["tg8hyb", "Tiggo 8 Pro Hybrid", "chery", ["TIGGO 8 PRO HYBRID"]],
-    ["tg9", "Tiggo 9", "chery", ["TIGGO 9"]],
-    ["arr8", "Arrizo 8", "chery", ["ARRIZO 8"]]
-  ];
-  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-  function money(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f"); }
-  var ALIAS = {"тигго": "tiggo", "арризо": "arrizo", "тенет": "tenet", "чери": "chery", "гибрид": "hybrid"};
-  function words(s){ return String(s || "").toLowerCase().replace(/ё/g, "е").split(/[^a-zа-я0-9]+/).filter(Boolean).map(function(w){ return ALIAS[w] || w; }); }
-  function match(r, brand, q){
-    if (!q) return true;
-    var ws = words(r.m + " " + r.v + " " + brand);
-    var joined = ws.join("");
-    var parts = words(q);
-    return parts.every(function(p){
-      if (ws.some(function(w){ return w.indexOf(p) === 0; })) return true;
-      return /[a-zа-я]/.test(p) && joined.indexOf(p) === 0;
-    });
-  }
-  function modelOf(key){ for (var i = 0; i < MODELS.length; i++) if (MODELS[i][0] === key) return MODELS[i]; return null; }
-  function inModel(r){
-    var m = modelOf(TO.model);
-    return !m || m[3].indexOf(r.m) >= 0;
-  }
-  function modelsForBrand(){
-    return MODELS.filter(function(m){ return TO.brand === "all" || m[2] === TO.brand; });
-  }
-  function modelSelectHtml(){
-    var list = modelsForBrand();
-    if (TO.model && !list.some(function(m){ return m[0] === TO.model; })) TO.model = "";
-    var opts = '<option value="">Все модели</option>';
-    [["tenet", "TENET"], ["chery", "CHERY"]].forEach(function(b){
-      var ms = list.filter(function(m){ return m[2] === b[0]; });
-      if (!ms.length) return;
-      opts += '<optgroup label="' + b[1] + '">' + ms.map(function(m){ return '<option value="' + m[0] + '"' + (TO.model === m[0] ? " selected" : "") + ">" + esc(m[1]) + "</option>"; }).join("") + "</optgroup>";
-    });
-    return '<label class="to-model"><span>Модель</span><select id="toModel" aria-label="Фильтр по модели">' + opts + "</select></label>";
-  }
-  function refreshModelSelect(){
-    var box = document.getElementById("toModelBox");
-    if (box) box.innerHTML = modelSelectHtml();
-  }
-  function tableHtml(brand, title, file){
-    var rows = TO_DATA[brand].filter(function(r){ return inModel(r) && match(r, title, TO.q); });
-    if (!rows.length) return "";
-    var cols = [0,1,2,3,4,5,6,7,8,9,10];
-    var head = '<tr><th class="to-c-model" scope="col">Модель</th><th class="to-c-ver" scope="col">Версия</th>' + cols.map(function(i){ return '<th scope="col">ТО-' + i + "</th>"; }).join("") + "</tr>";
-    var last = null, zi = 0;
-    var body = rows.map(function(r){
-      var grp = "";
-      if (r.m !== last) { grp = '<tr class="grp"><th class="to-c-model" scope="rowgroup"><span>' + esc(r.m) + '</span></th><td colspan="12"></td></tr>'; zi = 0; }
-      last = r.m;
-      var z = (zi++ % 2) ? " to-odd" : "";
-      return grp + '<tr class="to-row' + z + '"><th class="to-c-model" scope="row">' + esc(r.m) + '</th><td class="to-c-ver">' + esc(r.v || "—") + "</td>" + r.p.map(function(n){ return '<td class="to-num">' + money(n) + "</td>"; }).join("") + "</tr>";
-    }).join("");
-    return '<div class="card to-card"><p class="eyebrow">' + esc(title) + ' · стоимость регламентного ТО</p><h3 style="margin:4px 0 8px">' + esc(title) + "</h3>" +
-      '<p class="tune-note">Цены в рублях, как в файле «' + esc(file) + "». Строк: " + rows.length + ".</p>" +
-      '<div class="to-scroll" tabindex="0" role="region" aria-label="' + esc(title) + ': таблица цен ТО"><table class="to-table"><thead>' + head + "</thead><tbody>" + body + "</tbody></table></div></div>";
-  }
-  function resultsHtml(){
-    var out = "";
-    if (TO.brand === "all" || TO.brand === "tenet") out += tableHtml("tenet", "TENET", "Калькулятор ТО TENET 09.12.26");
-    if (TO.brand === "all" || TO.brand === "chery") out += tableHtml("chery", "CHERY", "Таблица стоимости ТО CHERY 09.12.26");
-    if (!out) out = '<div class="card"><p class="tune-note">Ничего не найдено' + (TO.q ? ' по запросу «' + esc(TO.q) + "»" : "") + '. Попробуйте другую модель или сбросьте фильтры.</p></div>';
-    return out;
-  }
-  function refreshResults(){
-    var box = document.getElementById("toResults");
-    if (box) box.innerHTML = resultsHtml();
-  }
-  function css(){
-    if (document.getElementById("toPricesCss")) return;
-    var s = document.createElement("style"); s.id = "toPricesCss";
-    s.textContent =
-      ".to-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}" +
-      ".to-search{flex:1 1 220px;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--v2-line-strong,#d6cfc2);border-radius:12px;background:var(--v2-surface,#fff);color:var(--v2-ink,#141417)}" +
-      ".to-brands{display:flex;gap:6px;flex-wrap:wrap}" +
-      ".to-model{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--v2-ink-2,#4b4943)}" +
-      ".to-model select{font:inherit;font-size:15px;font-weight:600;min-height:42px;padding:8px 32px 8px 12px;border:1px solid var(--v2-line-strong,#d6cfc2);border-radius:12px;background-color:var(--v2-surface,#fff);color:var(--v2-ink,#141417);max-width:100%}" +
-      "#toModelBox{display:flex}" +
-      /* сетка */
-      ".to-scroll{overflow:auto;-webkit-overflow-scrolling:touch;max-width:100%;max-height:min(78vh,760px);margin-top:8px;border:1px solid var(--to-grid,#cfc7b8);border-radius:10px;background:var(--to-bg,#fff)}" +
-      ".to-scroll{--to-bg:#ffffff;--to-zebra:#f6f2ea;--to-head:#ece6da;--to-grp:#e3dccd;--to-grid:#cfc7b8;--to-ink:#141417;--to-muted:#5d594f;}" +
-        "#app table.to-table.v2-wide{display:table!important;overflow:visible!important;max-width:none!important}" +
-        ".to-table{" +
-        "width:100%;min-width:900px;border-collapse:separate;border-spacing:0;font-size:13px;color:var(--to-ink);font-variant-numeric:tabular-nums}" +
-      ".to-table th,.to-table td{padding:8px 10px;border-right:1px solid var(--to-grid);border-bottom:1px solid var(--to-grid);text-align:right;white-space:nowrap;vertical-align:middle;background:var(--to-bg)}" +
-      ".to-table th:last-child,.to-table td:last-child{border-right:0}" +
-      ".to-table tbody tr:last-child > *{border-bottom:0}" +
-      ".to-table thead th{position:sticky;top:0;z-index:3;background:var(--to-head);color:var(--to-ink);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;font-weight:800;text-align:center;border-bottom:2px solid var(--to-grid)}" +
-      ".to-table .to-c-model{position:sticky;left:0;z-index:2;text-align:left;font-weight:700;min-width:118px;box-shadow:1px 0 0 var(--to-grid)}" +
-      ".to-table thead th.to-c-model{z-index:4;text-align:left}" +
-      ".to-table .to-c-ver{text-align:left;font-weight:500;color:var(--to-ink)}" +
-      ".to-table thead th.to-c-ver{text-align:left}" +
-      ".to-table tbody tr.to-odd > *{background:var(--to-zebra)}" +
-      ".to-table tbody tr.grp > *{background:var(--to-grp);font-weight:800;text-align:left;padding-top:6px;padding-bottom:6px}" +
-      ".to-table tbody tr.grp th.to-c-model{background:var(--to-grp)}" +
-      ".to-table tbody tr.grp span{position:sticky;left:10px}" +
-      ".to-files{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.to-files a{text-decoration:none}" +
-      ".to-date{display:inline-block;padding:3px 10px;border-radius:999px;background:#f3e3c3;color:#7a5410;font-size:12px;font-weight:700}" +
-      "@media(max-width:520px){.to-tools{gap:6px}#toModelBox{flex:1 1 100%}.to-model{width:100%}.to-model select{flex:1 1 auto;min-width:0}" +
-        ".to-table{font-size:12px;min-width:760px}.to-table th,.to-table td{padding:7px 7px}.to-table .to-c-model{min-width:92px}.to-scroll{max-height:72vh}}" +
-      /* тёмная тема — если её включат атрибутом или классом на странице */
-      "/*dark*/html[data-theme='dark'] .to-scroll,html.dark .to-scroll,body.dark .to-scroll,body.theme-dark .to-scroll{--to-bg:#1c1b19;--to-zebra:#252320;--to-head:#302d28;--to-grp:#3a352d;--to-grid:#4a453d;--to-ink:#f1ede6;--to-muted:#bdb6aa}html[data-theme='dark'] .to-search,html[data-theme='dark'] .to-model select,html.dark .to-search,html.dark .to-model select,body.dark .to-search,body.dark .to-model select,body.theme-dark .to-search,body.theme-dark .to-model select{background:var(--to-bg,#1c1b19);color:#f1ede6;border-color:#4a453d}html[data-theme='dark'] .to-date,html.dark .to-date,body.dark .to-date,body.theme-dark .to-date{background:#4a3a17;color:#f3d38a}";
-    document.head.appendChild(s);
-  }
-  window.toPrices = function toPrices(){
-    try { if (typeof needAuth === "function" && needAuth()) return login(); } catch (e) {}
-    css();
-    var brands = BRANDS.map(function(b){ return '<button type="button" class="btn ' + (TO.brand === b[0] ? "ivory" : "ghost") + '" data-to-brand="' + b[0] + '" aria-pressed="' + (TO.brand === b[0]) + '">' + b[1] + "</button>"; }).join("");
-    var ban = (typeof banner === "function") ? banner("Цены ТО", "Стоимость регламентного ТО · TENET и CHERY", "TENET") : "<h2>Цены ТО</h2>";
-    return ban +
-      '<div class="card to-card"><p style="margin:0 0 6px"><span class="to-date">актуально на 15.12.2026</span></p>' +
-      '<p class="tune-note">Источник: «Калькулятор ТО TENET 09.12.26» и «Таблица стоимости ТО CHERY 09.12.26». В файле TENET у T9 две строки «2.0T 4WD» с одинаковыми ценами — показаны обе, как в файле.</p>' +
-      '<div class="to-files">' +
-      '<a class="btn ghost" href="files/to/to-tenet-09-12-26.pdf" target="_blank" rel="noopener">TENET · PDF</a>' +
-      '<a class="btn ghost" href="files/to/to-tenet-09-12-26.pptx" download="Калькулятор ТО TENET 09.12.26.pptx">TENET · оригинал PPTX</a>' +
-      '<a class="btn ghost" href="files/to/to-chery-09-12-26.pdf" target="_blank" rel="noopener">CHERY · PDF</a>' +
-      '<a class="btn ghost" href="files/to/to-chery-09-12-26.pptx" download="Таблица стоимости ТО CHERY 09.12.26.pptx">CHERY · оригинал PPTX</a>' +
-      "</div></div>" +
-      '<div class="to-tools"><div class="to-brands" role="group" aria-label="Марка">' + brands + "</div>" +
-      '<div id="toModelBox">' + modelSelectHtml() + "</div>" +
-      '<input class="to-search" id="toSearch" type="search" placeholder="Поиск, например T7 или Tiggo 8" aria-label="Поиск по модели" autocomplete="off" value="' + esc(TO.q) + '"></div>' +
-      '<div id="toResults">' + resultsHtml() + "</div>" +
-      '<div class="who-line"><button class="btn ghost" data-go="hub" type="button">В кабинет</button></div>';
-  };
-  if (!window.__toPricesBound2) {
-    window.__toPricesBound2 = true;
-    document.addEventListener("input", function(ev){
-      var t = ev.target;
-      if (!t || t.id !== "toSearch") return;
-      TO.q = t.value;
-      refreshResults();
-    });
-    document.addEventListener("change", function(ev){
-      var t = ev.target;
-      if (!t || t.id !== "toModel") return;
-      TO.model = t.value || "";
-      refreshResults();
-    });
-    document.addEventListener("click", function(ev){
-      var b = ev.target && ev.target.closest ? ev.target.closest("[data-to-brand]") : null;
-      if (!b) return;
-      TO.brand = b.getAttribute("data-to-brand") || "all";
-      document.querySelectorAll("[data-to-brand]").forEach(function(x){
-        var on = x === b;
-        x.classList.toggle("ivory", on); x.classList.toggle("ghost", !on); x.setAttribute("aria-pressed", on ? "true" : "false");
-      });
-      refreshModelSelect();
-      refreshResults();
-    });
-  }
-})();
 </script>
   <nav class="bot" id="navBot"></nav>
   <script>
@@ -6559,7 +6056,6 @@ async function pingTelegram(body){
         if(!MODELS[model]) model="t4l";
         nav(view==="play"?"quiz":view);
         const map={login,hub,board,boardrep,home,study,quiz:brief,play,rate,hist:rate,review,terms,calc,stock,docs,epts,duty,gibdd,offer,tune,senior,sched,issue};
-        if(typeof tuneToRedirect==="function") map.toprices=tuneToRedirect; else if(typeof toPrices==="function") map.toprices=toPrices;
         if(typeof opsViewNews==="function") map.news=opsViewNews; if(typeof opsViewFunnel==="function") map.funnel=opsViewFunnel; if(typeof opsViewBonus==="function") map.bonus=opsViewBonus;
         if(typeof vydacha==="function") map.vydacha=vydacha; if(typeof fleetCalcView==="function") map.fleetcalc=fleetCalcView;
         const fn=map[view]||hub;
@@ -6818,9 +6314,7 @@ async function pingTelegram(body){
         ["calc","%","Калькулятор","Платёж и калькулятор КМ от 10.09"],
         ["board","L","Leaderboard","Трафик, контракты и выдача отдела"],
         ...(typeof canSeeBeta==="function"&&canSeeBeta()?[
-          ["funnel","В","Воронка менеджера","Конверсии, слабое звено и клиенты без движения"]
-        ]:[]),
-        ...(typeof opsBonusVisible==="function"&&opsBonusVisible()?[
+          ["funnel","В","Воронка менеджера","Конверсии, слабое звено и клиенты без движения"],
           ["bonus","Б","Мой бонус","Ступени: сколько осталось до следующей"]
         ]:[]),
         ["terms","₽","Торговые условия","МПТ, спец инвойс, приоритет"],
