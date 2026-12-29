@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru" class="dash-wait">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TENET · Дашборд</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="dash.css?v=dash1" />
+  <script src="gate.js?v=dash1"></script>
+</head>
+<body>
+  <div class="dash-waves" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="dash-shell">
+    <aside class="dash-side">
+      <div class="dash-brand">
+        <span class="dash-mark">T</span>
+        <div><b>Дашборд</b><span>TENET · отдел продаж</span></div>
+      </div>
+      <nav class="dash-nav" id="dashNav" aria-label="Разделы дашборда"></nav>
+      <div class="dash-profile">
+        <span class="dash-avatar" id="dashAvatar">Р</span>
+        <div><b id="dashWho">РОП</b><span>Только РОП</span></div>
+        <a href="../index.html">В кабинет</a>
+      </div>
+    </aside>
+    <main class="dash-main">
+      <header class="dash-top">
+        <div>
+          <p class="dash-hello" id="dashHello">Дашборд</p>
+          <p class="dash-sub" id="dashSub">Загружаю данные сайта…</p>
+        </div>
+        <div class="dash-tabs" id="dashTabs" role="tablist" aria-label="Период графика"></div>
+      </header>
+      <section class="dash-kpis" id="dashKpis"></section>
+      <section class="dash-grid">
+        <article class="dash-card dash-chart-card">
+          <div class="dash-card-h">
+            <div><h2>Склад по дням</h2><p>События журнала склада, не продажи. Наведите или коснитесь точки.</p></div>
+          </div>
+          <div class="dash-plot" id="dashPlot"></div>
+          <div class="dash-legend" id="dashChartLegend"></div>
+        </article>
+        <article class="dash-card">
+          <div class="dash-card-h">
+            <div><h2 id="dashDonutTitle">Склад по моделям</h2><p>Нажмите сегмент или строку легенды.</p></div>
+          </div>
+          <div class="dash-donut-wrap" id="dashDonut"></div>
+        </article>
+      </section>
+      <section class="dash-card">
+        <div class="dash-card-h">
+          <div><h2>Быстрые действия</h2><p>Переход в раздел основного сайта.</p></div>
+        </div>
+        <div class="dash-actions" id="dashActions"></div>
+      </section>
+    </main>
+  </div>
+  <div class="dash-tip" id="dashTip" hidden></div>
+  <script src="dash.js?v=dash1"></script>
+</body>
+</html>

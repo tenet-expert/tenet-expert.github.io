@@ -88,3 +88,10 @@ if __name__ == "__main__":
             _to_rp.run_path(str(ROOT / "patch_to_prices.py"), run_name="__main__")
     except Exception as _to_e:
         print("to-prices: skipped:", _to_e)
+    # Эксперимент «Дашборд» для РОП: после opsboard, чтобы пункт меню не затёрся.
+    try:
+        import runpy as _rd_rp
+        if (ROOT / "patch_rop_dash.py").exists():
+            _rd_rp.run_path(str(ROOT / "patch_rop_dash.py"), run_name="__main__")
+    except Exception as _rd_e:
+        print("rop-dash: skipped:", _rd_e)
