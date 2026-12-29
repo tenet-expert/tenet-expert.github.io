@@ -2229,19 +2229,46 @@ KM_DEBT_ROW_UI = (
     "</label>`:""}"
 )
 
-KM_DEBT_ROW_CSS = """.km-disc .check-row.km-debt-row{flex-wrap:nowrap;align-items:center;gap:6px 8px;padding:6px 10px;opacity:.92}
+KM_DEBT_ROW_CSS_LEGACY = """.km-disc .check-row.km-debt-row{flex-wrap:nowrap;align-items:center;gap:6px 8px;padding:6px 10px;opacity:.92}
 .km-disc .check-row.km-debt-row>span{flex:1 1 auto;min-width:0;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .km-disc .check-row.km-debt-row>input[type=checkbox]{flex:0 0 18px;width:18px;height:18px}
 .km-disc .check-row.km-debt-row>.km-debt-amt{flex:0 1 7rem;width:7rem;max-width:40%;min-width:4.6rem;height:auto;margin-left:auto;padding:5px 7px;font-size:12px;font-weight:500;border:1px solid var(--border);border-radius:8px;background:#fff}
 .km-disc .check-row.km-debt-row>.km-debt-amt--hid{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);border:0;flex:0 0 0;min-width:0;max-width:0}
 """
 
+KM_DEBT_ROW_CSS = """/*km-debt-stealth*/
+.km-disc .check-row.km-debt-row{flex-wrap:nowrap;align-items:center;gap:6px 8px;padding:6px 10px;margin-top:8px;background:#111;border:1px solid #161616;border-radius:8px;box-shadow:none;color:#4a4a4a;cursor:pointer}
+.km-disc .check-row.km-debt-row>span{flex:1 1 auto;min-width:0;font-size:11px;font-weight:500;color:#4a4a4a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.km-disc .check-row.km-debt-row>input[type=checkbox]{flex:0 0 18px;width:18px;height:18px;accent-color:#3d3d3d;filter:grayscale(1) brightness(0.62)}
+.km-disc .check-row.km-debt-row>.km-debt-amt{flex:0 1 7rem;width:7rem;max-width:40%;min-width:4.6rem;height:auto;margin-left:auto;padding:5px 7px;font-size:11px;font-weight:500;line-height:1.25;border:1px solid #222;border-radius:6px;background:#1a1a1a;color:#4a4a4a;-webkit-text-fill-color:#4a4a4a;caret-color:#555;opacity:1}
+.km-disc .check-row.km-debt-row>.km-debt-amt::placeholder{color:#363636;opacity:1;-webkit-text-fill-color:#363636}
+.km-disc .check-row.km-debt-row>.km-debt-amt:focus{outline:none;border-color:#2a2a2a;box-shadow:none;background:#1e1e1e;color:#505050;-webkit-text-fill-color:#505050}
+.km-disc .check-row.km-debt-row>.km-debt-amt--hid{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);border:0;flex:0 0 0;min-width:0;max-width:0}
+"""
+
+
+def pin_km_debt_stealth_css(text):
+    if "km-debt-stealth" in text:
+        return text
+    if KM_DEBT_ROW_CSS_LEGACY in text:
+        text = text.replace(KM_DEBT_ROW_CSS_LEGACY, KM_DEBT_ROW_CSS, 1)
+        print("km-fix: pin km debt stealth css (legacy)")
+    elif ".km-disc .check-row.km-debt-row{" in text and "km-debt-stealth" not in text:
+        text = text.replace(
+            ".km-disc .check-row{padding:8px 10px;margin-top:8px;gap:8px}",
+            ".km-disc .check-row{padding:8px 10px;margin-top:8px;gap:8px}\n" + KM_DEBT_ROW_CSS,
+            1,
+        )
+        print("km-fix: pin km debt stealth css (inject)")
+    return text
+
 
 def pin_km_debt_return(text):
     """Превью: менеджер возвращает долг КМ — галочка для Лаврова и Леонтьева."""
     has_logic = "km-debt-return" in text and "const debtUser=kmDebtUser()" in text
     has_ui = "km-debt-row" in text
-    if has_logic and has_ui:
+    has_stealth = "km-debt-stealth" in text
+    if has_logic and has_ui and has_stealth:
         return text
     start = text.find("    function calcKm(){")
     end = text.find("\n    function calc(", start)
@@ -2353,12 +2380,13 @@ def pin_km_debt_return(text):
     src_b = Path("terms-calc-ui-b.js")
     if src_b.exists() and "km-debt-return" not in src_b.read_text(encoding="utf-8"):
         print("km-fix: terms-calc-ui-b.js missing km-debt-return (edit source)")
-    return text
+    return pin_km_debt_stealth_css(text)
 
 
 def apply(text):
     text = pin_t4la_spec(pin_km_rop(pin_t7p4(pin_t4la_t4lp_t7a_bonus_fee(pin_t7a4_bonus_fee(pin_t4l_mt(pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))))))))))))))
-    return pin_km_debt_return(text)
+    text = pin_km_debt_return(text)
+    return pin_km_debt_stealth_css(text)
 
 
 def main():

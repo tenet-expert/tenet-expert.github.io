@@ -1127,10 +1127,13 @@ input,textarea{width:100%;background:#fff;border:1px solid var(--border);color:v
 .km-layout > *{min-width:0}
 .km-disc{padding:12px}
 .km-disc .check-row{padding:8px 10px;margin-top:8px;gap:8px}
-.km-disc .check-row.km-debt-row{flex-wrap:nowrap;align-items:center;gap:6px 8px;padding:6px 10px;opacity:.92}
-.km-disc .check-row.km-debt-row>span{flex:1 1 auto;min-width:0;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.km-disc .check-row.km-debt-row>input[type=checkbox]{flex:0 0 18px;width:18px;height:18px}
-.km-disc .check-row.km-debt-row>.km-debt-amt{flex:0 1 7rem;width:7rem;max-width:40%;min-width:4.6rem;height:auto;margin-left:auto;padding:5px 7px;font-size:12px;font-weight:500;border:1px solid var(--border);border-radius:8px;background:#fff}
+/*km-debt-stealth*/
+.km-disc .check-row.km-debt-row{flex-wrap:nowrap;align-items:center;gap:6px 8px;padding:6px 10px;margin-top:8px;background:#111;border:1px solid #161616;border-radius:8px;box-shadow:none;color:#4a4a4a;cursor:pointer}
+.km-disc .check-row.km-debt-row>span{flex:1 1 auto;min-width:0;font-size:11px;font-weight:500;color:#4a4a4a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.km-disc .check-row.km-debt-row>input[type=checkbox]{flex:0 0 18px;width:18px;height:18px;accent-color:#3d3d3d;filter:grayscale(1) brightness(0.62)}
+.km-disc .check-row.km-debt-row>.km-debt-amt{flex:0 1 7rem;width:7rem;max-width:40%;min-width:4.6rem;height:auto;margin-left:auto;padding:5px 7px;font-size:11px;font-weight:500;line-height:1.25;border:1px solid #222;border-radius:6px;background:#1a1a1a;color:#4a4a4a;-webkit-text-fill-color:#4a4a4a;caret-color:#555;opacity:1}
+.km-disc .check-row.km-debt-row>.km-debt-amt::placeholder{color:#363636;opacity:1;-webkit-text-fill-color:#363636}
+.km-disc .check-row.km-debt-row>.km-debt-amt:focus{outline:none;border-color:#2a2a2a;box-shadow:none;background:#1e1e1e;color:#505050;-webkit-text-fill-color:#505050}
 .km-disc .check-row.km-debt-row>.km-debt-amt--hid{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);border:0;flex:0 0 0;min-width:0;max-width:0}
 .check-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .check-pair .check-row{margin-top:0;padding:8px 10px;min-width:0;gap:8px}
