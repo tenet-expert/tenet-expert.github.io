@@ -2221,8 +2221,111 @@ def pin_t4la_spec(text):
     return text
 
 
+def pin_km_debt_return(text):
+    """Превью: менеджер возвращает долг КМ — галочка для Лаврова и Леонтьева."""
+    if "km-debt-return" in text and "kmUseDebtReturn" in text:
+        return text
+    start = text.find("    function calcKm(){")
+    end = text.find("\n    function calc(", start)
+    if start < 0 or end < 0:
+        return text
+    fn = text[start:end]
+    orig = fn
+    rop_on = (
+        '      function kmRopOn(){\n'
+        '        if(!kmRopUser()) return false;\n'
+        '        if(typeof kmRopFlag==="boolean") return kmRopFlag;\n'
+        '        try{ return localStorage.getItem("tenet-km-rop")==="1"; }catch(e){ return false; }\n'
+        '      }\n'
+        '      const ropUser=kmRopUser();\n'
+        '      const ropOn=kmRopOn();'
+    )
+    rop_debt = (
+        '      function kmRopOn(){\n'
+        '        if(!kmRopUser()) return false;\n'
+        '        if(typeof kmRopFlag==="boolean") return kmRopFlag;\n'
+        '        try{ return localStorage.getItem("tenet-km-rop")==="1"; }catch(e){ return false; }\n'
+        '      }\n'
+        '      function kmDebtUser(){/*km-debt-return*/\n'
+        '        try{\n'
+        '          const blob=String(((typeof state!=="undefined"&&state&&state.surname)||"")+" "+((typeof state!=="undefined"&&state&&state.display)||"")).toLowerCase().replace(/ё/g,"е");\n'
+        '          return blob.indexOf("лавров")>=0 || blob.indexOf("леонтьев")>=0;\n'
+        '        }catch(e){ return false; }\n'
+        '      }\n'
+        '      const ropUser=kmRopUser();\n'
+        '      const ropOn=kmRopOn();\n'
+        '      const debtUser=kmDebtUser();'
+    )
+    if rop_on in fn and "kmDebtUser" not in fn:
+        fn = fn.replace(rop_on, rop_debt, 1)
+    if "const loDc=lo+debtK;" not in fn:
+        fn = fn.replace(
+            "      if(prio) lo=Math.max(0, lo);\n"
+            "      const dcPack={rrc,invoice,vat:m.vat,fee:m.fee,bonus:m.bonus,tiAmt,tiBack,spec:0,dcTi,crAmt,crBack,addons,casco,card};\n"
+            '      const dcFit=typeof kmDcCrFit==="function"?kmDcCrFit(dcPack, lo):',
+            "      if(prio) lo=Math.max(0, lo);\n"
+            "      const useDebtReturn=debtUser&&!noKM&&!mtPlain&&kmVal(\"kmUseDebtReturn\", false);\n"
+            "      const debtReturnAmt=useDebtReturn?Math.max(0, kmVal(\"kmDebtReturn\", 0)):0;\n"
+            "      const debtK=debtReturnAmt/1000;\n"
+            "      const loDc=lo+debtK;\n"
+            "      const dcPack={rrc,invoice,vat:m.vat,fee:m.fee,bonus:m.bonus,tiAmt,tiBack,spec:0,dcTi,crAmt,crBack,addons,casco,card};\n"
+            '      const dcFit=typeof kmDcCrFit==="function"?kmDcCrFit(dcPack, loDc):',
+            1,
+        )
+    if "const kmNetK=kmK-debtK;" not in fn:
+        fn = fn.replace(
+            "      const kmK=km/1000;\n"
+            "      const ok=kmK+0.05>=lo && kmK-0.05<=hi;",
+            "      const kmK=km/1000;\n"
+            "      const kmNetK=kmK-debtK;\n"
+            "      const ok=kmNetK+0.05>=lo && kmNetK-0.05<=hi;",
+            1,
+        )
+    spec_ui = (
+        '            <label class="field" style="max-width:none"><span>Спецпредложение, ₽</span><input id="kmSpec" inputmode="numeric" value="${spec}" /></label>\n'
+        "            ${mtPlain?`<label class=\"check-row\"><input id=\"kmUseDcTi\""
+    )
+    spec_debt = (
+        '            <label class="field" style="max-width:none"><span>Спецпредложение, ₽</span><input id="kmSpec" inputmode="numeric" value="${spec}" /></label>\n'
+        '            ${debtUser&&!noKM&&!mtPlain?`<label class="check-row"><input id="kmUseDebtReturn" type="checkbox" ${useDebtReturn?"checked":""} /> <span>Вернуть долг</span></label>`:""}\n'
+        '            ${debtUser&&!noKM&&!mtPlain&&useDebtReturn?`<label class="field" style="max-width:none"><span>Сумма возврата, ₽</span><input id="kmDebtReturn" inputmode="numeric" value="${debtReturnAmt}" /></label>`:""}\n'
+        "            ${mtPlain?`<label class=\"check-row\"><input id=\"kmUseDcTi\""
+    )
+    if spec_ui in fn and "kmUseDebtReturn" not in fn:
+        fn = fn.replace(spec_ui, spec_debt, 1)
+    fn = fn.replace(
+        "коридор от ${lo} тыс.</span><input id=\"kmDcCr\"",
+        "коридор от ${loDc} тыс.</span><input id=\"kmDcCr\"",
+    )
+    old_cor = (
+        '${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · сейчас ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} тыс. · '
+    )
+    new_cor = (
+        '${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс.${debtK>0?` · треб. +${Math.round(debtK)} тыс. с долгом`:""} · '
+        "КМ сделки ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} тыс."
+        '${debtK>0?` · после возврата долга ${Math.round((selected&&selected.invoice&&_pg?pKmK:kmNetK))} тыс.`:""} · '
+    )
+    if old_cor in fn:
+        fn = fn.replace(old_cor, new_cor, 1)
+    if fn != orig:
+        text = text[:start] + fn + text[end:]
+        print("km-fix: pin km debt return calcKm")
+    if '"kmUseDebtReturn"' not in text and '"kmSpec"' in text:
+        text = text.replace(
+            '"kmSpec","kmUseDcTi"',
+            '"kmSpec","kmUseDebtReturn","kmDebtReturn","kmUseDcTi"',
+            1,
+        )
+        print("km-fix: pin km debt return bind")
+    src_b = Path("terms-calc-ui-b.js")
+    if src_b.exists() and "km-debt-return" not in src_b.read_text(encoding="utf-8"):
+        print("km-fix: terms-calc-ui-b.js missing km-debt-return (edit source)")
+    return text
+
+
 def apply(text):
-    return pin_t4la_spec(pin_km_rop(pin_t7p4(pin_t4la_t4lp_t7a_bonus_fee(pin_t7a4_bonus_fee(pin_t4l_mt(pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))))))))))))))
+    text = pin_t4la_spec(pin_km_rop(pin_t7p4(pin_t4la_t4lp_t7a_bonus_fee(pin_t7a4_bonus_fee(pin_t4l_mt(pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))))))))))))))
+    return pin_km_debt_return(text)
 
 
 def main():

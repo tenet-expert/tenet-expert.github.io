@@ -80,8 +80,15 @@
         if(typeof kmRopFlag==="boolean") return kmRopFlag;
         try{ return localStorage.getItem("tenet-km-rop")==="1"; }catch(e){ return false; }
       }
+      function kmDebtUser(){/*km-debt-return*/
+        try{
+          const blob=String(((typeof state!=="undefined"&&state&&state.surname)||"")+" "+((typeof state!=="undefined"&&state&&state.display)||"")).toLowerCase().replace(/ё/g,"е");
+          return blob.indexOf("лавров")>=0 || blob.indexOf("леонтьев")>=0;
+        }catch(e){ return false; }
+      }
       const ropUser=kmRopUser();
       const ropOn=kmRopOn();
+      const debtUser=kmDebtUser();
       function kmMgrModel(model){
         const table=typeof KM_MGR_OVR!=="undefined"?KM_MGR_OVR:null;
         if(!table||!model||!table.models) return model;
@@ -233,8 +240,12 @@
         lo=fix; hi=fix;
       }
       if(prio) lo=Math.max(0, lo);
+      const useDebtReturn=debtUser&&!noKM&&!mtPlain&&kmVal("kmUseDebtReturn", false);
+      const debtReturnAmt=useDebtReturn?Math.max(0, kmVal("kmDebtReturn", 0)):0;
+      const debtK=debtReturnAmt/1000;
+      const loDc=lo+debtK;
       const dcPack={rrc,invoice,vat:m.vat,fee:m.fee,bonus:m.bonus,tiAmt,tiBack,spec:0,dcTi,crAmt,crBack,addons,casco,card};
-      const dcFit=typeof kmDcCrFit==="function"?kmDcCrFit(dcPack, lo):(typeof KM_DC_DEF==="number"?KM_DC_DEF:100000);
+      const dcFit=typeof kmDcCrFit==="function"?kmDcCrFit(dcPack, loDc):(typeof KM_DC_DEF==="number"?KM_DC_DEF:100000);
       const dcMin=typeof kmDcCrMin==="function"?kmDcCrMin(dcPack, hi):0;
       const dcDef=typeof KM_DC_DEF==="number"?KM_DC_DEF:100000;
       let dcCr=0;
@@ -256,7 +267,8 @@
       const iron=margin-discount+tiBack+crBack+bonus*1.2;
       const km=(addons*0.3+casco*0.3+card*0.8+iron)/m.vat-carPrice*m.fee;
       const kmK=km/1000;
-      const ok=kmK+0.05>=lo && kmK-0.05<=hi;
+      const kmNetK=kmK-debtK;
+      const ok=kmNetK+0.05>=lo && kmNetK-0.05<=hi;
       const price=Math.round(carPrice);
       const feeDefault=(typeof kmRopFeeZero==="function"&&kmRopFeeZero())?0:(typeof KM_BANK_FEE==="number"?KM_BANK_FEE:100000);/*km-rop-fee*/
       const fee=feeDefault;
@@ -479,10 +491,12 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
             <label class="check-row"><input id="kmUseLoan" type="checkbox" ${useLoan?"checked":""} /> <span>Кредит</span></label>
             ${showDealCr?`<label class="check-row"><input id="kmUseCr" type="checkbox" ${useCr?"checked":""} /> <span>${dealCrLabel} · ${rub(m.cr)}${m.crBack?` / возмещение ${rub(m.crBack)}`:""}</span></label>`:""}
             <label class="field" style="max-width:none"><span>Спецпредложение, ₽</span><input id="kmSpec" inputmode="numeric" value="${spec}" /></label>
+            ${debtUser&&!noKM&&!mtPlain?`<label class="check-row"><input id="kmUseDebtReturn" type="checkbox" ${useDebtReturn?"checked":""} /> <span>Вернуть долг</span></label>`:""}
+            ${debtUser&&!noKM&&!mtPlain&&useDebtReturn?`<label class="field" style="max-width:none"><span>Сумма возврата, ₽</span><input id="kmDebtReturn" inputmode="numeric" value="${debtReturnAmt}" /></label>`:""}
             ${mtPlain?`<label class="check-row"><input id="kmUseDcTi" type="checkbox" ${kmVal("kmUseDcTi", false)?"checked":""} /> <span>Скидка от ДЦ за трейд-ин ${rub(50000)}</span></label>`:(noKM?"":`${useTi?`<label class="check-row"><input id="kmUseDcTi" type="checkbox" ${useDcTi?"checked":""} /> <span>Скидка от ДЦ за трейд-ин ${rub(KM_DC_DEF)}</span></label>`:""}`)}
             ${mtPlain||noKM?"":`${useTi&&useDcTi?`<label class="field" style="max-width:none"><span>Сумма скидки ДЦ за трейд-ин, ₽</span><input id="kmDcTi" inputmode="numeric" value="${dcTi||KM_DC_DEF}" /></label>`:""}`}
             ${mtPlain||noKM||t7p4NoDcCr?"":`${useLoan?`<label class="check-row"><input id="kmUseDcCr" type="checkbox" ${useDcCr?"checked":""} /> <span>Скидка от ДЦ за кредит${dcFit?` · до ${rub(dcFit)} в коридоре`:""}</span></label>`:""}`}
-            ${mtPlain||noKM||t7p4NoDcCr?"":`${useLoan&&useDcCr?`<label class="field" style="max-width:none"><span>Сумма скидки ДЦ за кредит, ₽ · коридор от ${lo} тыс.</span><input id="kmDcCr" inputmode="numeric" value="${dcCr}" /></label>`:""}`}
+            ${mtPlain||noKM||t7p4NoDcCr?"":`${useLoan&&useDcCr?`<label class="field" style="max-width:none"><span>Сумма скидки ДЦ за кредит, ₽ · коридор от ${loDc} тыс.</span><input id="kmDcCr" inputmode="numeric" value="${dcCr}" /></label>`:""}`}
             <label class="field" style="max-width:none"><span>Д/О, ₽</span><input id="kmDo" inputmode="numeric" value="${addons}" /></label>
             <div class="note-box" style="margin-top:14px">
               <p class="eyebrow" style="margin:0 0 6px">Итоговая цена для клиента</p>
@@ -586,7 +600,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
           ${mtPlain||(selected&&selected.invoice&&_pg)?"":`<div class="card dc-result ${ok?"ok":"bad"}"><!--spec-no-km-->
             ${noKM?"":`<p class="eyebrow">КМ без НДС${selected&&selected.invoice&&_pg?" · спеццена":""}</p>
             <div class="calc-out">${rub(Math.round((selected&&selected.invoice&&_pg?pKm:km)/1000)*1000)} ₽</div>
-            <p class="calc-note">${(m.id==="l6e"||m.id==="l6u"||m.id==="l6u4")&&typeof kmFixPair==="function"?("КМ "+kmFixPair(kmVin, prio, m)+" · "):""}${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс. · сейчас ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} тыс. · ${(selected&&selected.invoice&&_pg?pOk:ok)?(lo===hi?"на фиксе":"в коридоре"):"вне коридора"}</p>`}
+            <p class="calc-note">${(m.id==="l6e"||m.id==="l6u"||m.id==="l6u4")&&typeof kmFixPair==="function"?("КМ "+kmFixPair(kmVin, prio, m)+" · "):""}${lo===hi?"Фикс "+lo:"Коридор "+lo+" … "+hi} тыс.${debtK>0?` · треб. +${Math.round(debtK)} тыс. с долгом`:""} · КМ сделки ${Math.round(selected&&selected.invoice&&_pg?pKmK:kmK)} тыс.${debtK>0?` · после возврата долга ${Math.round((selected&&selected.invoice&&_pg?pKmK:kmNetK))} тыс.`:""} · ${(selected&&selected.invoice&&_pg?pOk:ok)?(lo===hi?"на фиксе":"в коридоре"):"вне коридора"}</p>`}
             <div class="note-box">${selected&&selected.invoice&&_pg?`Спеццена <b>${rub(pFix)} ₽</b> · скидка от РРЦ ${rub(pDiscount)}<br/>Маржа 1С ${rub(Math.round(pMargin))} · бонус ${rub(Math.round(pBonus))} · доход на железе ${rub(Math.round(pIron))}<br/>Каско 80 000 + GAP/ДМС ${rub(pCard)} внутри PANGO${useTi?" · возмещение трейд-ин "+rub(pTiBack):""}`:`Цена авто <b>${rub(Math.round(carPrice))} ₽</b> · клиенту с Д/О <b>${rub(Math.round(client))} ₽</b><br/>Скидка ${rub(Math.round(discount))} · маржа 1С ${rub(Math.round(margin))}<br/>Бонус ${rub(Math.round(bonus))} (${Math.round(m.bonus*100)}%) · доход на железе ${rub(Math.round(iron))}<br/>НДС ${m.vat===1.22?"22%":"20%"}${mtPlain?"":` · сбор ${Math.round(m.fee*100)}% от цены авто`}${prio?" · приоритет":""}`}</div>
           </div>`}
           ${!mtPlain&&((useLoan&&showSplit)||pShow)?kmSideList(m, price, downPct, months, extras, {useTi, spec, useDcTi, dcTi, useDcCr, dcCr, downMode, down, finDelta, useLoan}):""}
