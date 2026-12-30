@@ -127,7 +127,34 @@ if "apple-touch-icon.png" not in html:
     html = html.replace("</title>", "</title>\n" + ICONS_HEAD, 1)
     print("icons head injected")
 
-pins = {}
+_LOGIN_PINS_RE = re.compile(r"const LOGIN_PINS = (\{.*?\});", re.S)
+
+def _pin_key(k):
+    return str(k).replace("ё", "е").replace("Ё", "е").lower()
+
+def login_pins_from_text(text):
+    m = _LOGIN_PINS_RE.search(text)
+    if not m:
+        return {}
+    try:
+        raw = json.loads(m.group(1))
+    except json.JSONDecodeError:
+        return {}
+    return {_pin_key(k): str(v) for k, v in raw.items() if k and v}
+
+def login_pins_seed():
+    root = Path("index.html")
+    if root.exists():
+        pins = login_pins_from_text(root.read_text(encoding="utf-8"))
+        if pins:
+            return pins
+    return login_pins_from_text(html)
+
+pins = login_pins_seed()
+base_pin_n = len(pins)
+print("seed login pins", base_pin_n)
+
+cloud_pins = {}
 try:
     body = urllib.parse.urlencode({"edit_code": "4fmBrr2H"}).encode()
     req = urllib.request.Request("https://rentry.co/api/fetch/o6nq7rki", data=body, headers={"Content-Type":"application/x-www-form-urlencoded"})
@@ -138,10 +165,12 @@ try:
     lst = json.loads(text or "[]")
     for x in lst:
         if x and x.get("type")=="login" and x.get("surname") and x.get("code"):
-            pins[str(x["surname"]).replace("ё","е").replace("Ё","е").lower()] = str(x["code"])
-    print("baked pins", pins)
+            cloud_pins[_pin_key(x["surname"])] = str(x["code"])
+    print("cloud login pins", len(cloud_pins))
 except Exception as e:
     print("pins fetch fail", e)
+
+pins.update(cloud_pins)
 
 pfile = Path("pins.json")
 if pfile.exists():
@@ -150,10 +179,14 @@ if pfile.exists():
         if isinstance(override, dict):
             for k, v in override.items():
                 if k and v:
-                    pins[str(k).replace("ё", "е").replace("Ё", "е").lower()] = str(v)
+                    pins[_pin_key(k)] = str(v)
         print("merged pins.json", len(override))
     except Exception as e:
         print("pins.json merge fail", e)
+
+if len(pins) < base_pin_n:
+    pins = {**login_pins_seed(), **pins}
+    print("login pins guard", len(pins))
 
 if pins:
     html = re.sub(r"const LOGIN_PINS = \{.*?\};", "const LOGIN_PINS = " + json.dumps(pins, ensure_ascii=False) + ";", html, count=1, flags=re.S)
