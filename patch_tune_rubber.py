@@ -362,6 +362,17 @@ PAIRS += [
      '["T4L / L6",[["Автошины Triangle TRIN PL01 225/60 R18 104R липучка",11500,46000,"2"],["Автошина 225/60 R18 TRIANGLE TI501 IceLynX 104T XL (шип.)",14000,56000,"3"],["Автошина 225/60 R18 Pirelli Formula 104T XL Ice TL (шип.)",15500,62000,"1"],["Автошина 225/60 R18 NORDMAN 7 SUV 104T шип XL",16500,66000,"1"]]]'),
 ]
 
+
+# Drive 29.12.2026 12:54 Samara (сверка 30.12): T8 R18 Pirelli Formula ×2 заменена на Sailun RXFrost WH12 13 000/52 000 ×2;
+# T7 R18 Ikon Character Ice 7 SUV в наличии 12 (было 3)
+PAIRS += [
+    ('["T8 R18",[["Pirelli Formula 235/55 R18 104T XL Ice TL, шип.",15500,62000,"2"],["Автошина Ikon Tyres 235/55R18 104T XL Character Ice 7 SUV TL (шип.)",17500,70000,"1"]]]',
+     '["T8 R18",[["Автошина 235/55 R18 Sailun 100H RXFrost WH12 TL (112 шип.)",13000,52000,"2"],["Автошина Ikon Tyres 235/55R18 104T XL Character Ice 7 SUV TL (шип.)",17500,70000,"1"]]]'),
+    ('["T7 R18",[["Автошина 225/55 R18 Pirelli Formula 102T XL Ice TL (шип.)",15000,60000,"2"],["Ikon Tyres 225/55 R18 Ikon Character Ice 7 SUV 102T XL (шип.)",16000,64000,"3"]]]',
+     '["T7 R18",[["Автошина 225/55 R18 Pirelli Formula 102T XL Ice TL (шип.)",15000,60000,"2"],["Ikon Tyres 225/55 R18 Ikon Character Ice 7 SUV 102T XL (шип.)",16000,64000,"12"]]]'),
+]
+
+
 def patch(path: Path) -> bool:
     if not path.exists():
         return False
