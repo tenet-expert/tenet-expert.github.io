@@ -143,5 +143,17 @@ try:
 except Exception as e:
     print("pins fetch fail", e)
 
+pfile = Path("pins.json")
+if pfile.exists():
+    try:
+        override = json.loads(pfile.read_text(encoding="utf-8"))
+        if isinstance(override, dict):
+            for k, v in override.items():
+                if k and v:
+                    pins[str(k).replace("ё", "е").replace("Ё", "е").lower()] = str(v)
+        print("merged pins.json", len(override))
+    except Exception as e:
+        print("pins.json merge fail", e)
+
 if pins:
     html = re.sub(r"const LOGIN_PINS = \{.*?\};", "const LOGIN_PINS = " + json.dumps(pins, ensure_ascii=False) + ";", html, count=1, flags=re.S)
