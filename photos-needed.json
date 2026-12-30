@@ -1,23 +1,23 @@
 {
-  "updated": "29.12.2026",
+  "updated": "30.12.2026",
   "note": "Полный склад LS: в наличии и в пути. Съёмка, неподтверждённые комплекты и проверка загрузки показаны отдельно. Наличие фото в выгрузке не доказывает их загрузку на Авито.",
   "sources": {
-    "stock": "Склад: сайт https://tenet-expert.github.io/ после вечернего синка LS 28.12.2026 17:26 MSK: stock.json 94 TENET и TENET+ 42 в patch_fleet_dcti.py (136 VIN). Экспорт LS вечер 28.12.2026 (/workspace/sync-2812e/dl) совпадает с этим составом. CM.Expert 29.12 утро Самара (TENET in 133, Chery in 21, TENET PLUS in 20), только чтение: выбытие DMS = продажа. Убран TENET+ L6 Ультра 4WD оранжевый EDEMD31B1TE160801 (check_set): его нет в экспорте LS вечер 28.12 (ни в отложенных, ни в непроданных), нет на сайте после вечернего синка 28.12 и нет в CM.Expert. Группа опустела и удалена. Ранее убранные по DMS не возвращены, хотя часть ещё есть на сайте: EDELB31B0TE106553, EDEFB32B7TE114791, EDEFB32B6TE114782, EDEFB32B8TE122298, EDEHD24BXTE106209, EDXGD34B3TE150433, EDELB31B7TE153577, EDELB31B4TE153682, EDELB11B4TE165318, EFEDB21B1T3003996, EFEDB21B3T3002803, EDEMD31B4TE147914, EFEDB21B0T3001351. Новых VIN нет, статусы «в салоне»/«в пути» у оставшихся не менялись. Итого 124 VIN в чек-листе (136 на сайте минус 12 ранее проданных по DMS).",
-    "drive": "Живой поиск папок Drive 29.12.2026 утро (коннектор searchFiles: mimeType folder, title contains, по T4/T4L/4L/T7/T8/T9/A8/Arrizo/L4/L6/Tenet/PLUS, кириллическим Т4–Т9/А8, Active/Prime/Ultra/Elegant/Style и русским названиям комплектаций, 4WD/4x4/2WD, Авито; все владельцы) плюс обход «Авито фото», TENET и подпапок 4, 4L, 7, 8, Т9, А8, TENET PLUS и TENET PLUS/«Авито», «Фото Новый Год». Только чтение. После утра 28.12 новых папок комплектов нет. Папка «Т9 Ультра черная 5 мест» (копия 28.12 07:18 Самара) уже учтена 28.12 и относится к T9 Ультра чёрный 5 мест, не к съёмке. Для shoot-групп подходящих папок нет: T9 Прайм 4WD белый, L6 Ультра 4WD чёрный/белый/серебристый. Папка «T9 white 092948» относится к T9 Ультра 5 мест, не к T9 Прайм 4WD белый. «L6 Ultra 4wd» — оранжевая.",
-    "feeds": "Файл 1 CM.Expert (XML, снимок 24.11.2026 06:52 Самара) и отчёт автозагрузки Авито 24.11.2026 06:50 (файл 1 + файл 2, оба кабинета); не равно факту активной публикации",
-    "avito_errors": "Отчёт Авито API 29.12.2026 06:48 Самара (/workspace/avito_no_photo_2026-12-29.json). Наличие фото в выгрузке не доказывает успешную загрузку. Стадия upload_error у EDXGB32B8TE110275 и EDXGD34B8TE095641 сохранена, хотя в активных объявлениях verdict ok и по 15 фото. У машин на съёмке в CM.Expert photosAmount 0, в выгрузках файл 2 от 28.12 этих VIN нет.",
-    "limitations": "29.12: склад по сайту и экспорту LS вечер 28.12.2026. EDEMD31B1TE160801 убран как выбывший из LS и с сайта, в CME его нет. Ранее выбывшие по DMS не возвращены. L6 Ультра 4WD чёрный, белый и серебристый оставлены на съёмке — папки с явным 4WD для этих цветов нет. Авто, не заведённые в CME (в основном в пути), по выбытию DMS проверить нельзя; они есть в последнем LS и на сайте. Arrizo 8 2024 в складе нет. feed_photos_present перенесён без пересчёта."
+    "stock": "Склад: сайт https://tenet-expert.github.io/ после вечернего синка LS 29.12.2026 17:04 MSK: stock.json 85 TENET и TENET+ 42 в patch_fleet_dcti.py (127 VIN). Экспорт LS вечер 29.12.2026 (/workspace/sync-2912e/dl) совпадает с этим составом. CM.Expert 30.12 утро Самара (TENET in 131, Chery in 21, TENET PLUS in 19), только чтение: выбытие DMS = продажа. Убраны: T4L Актив белый EDELB31B0TE154098 (нет на сайте после вечернего синка 29.12, CME out saleAt 28.12); T7 Прайм красный EDEFB32B2TE153174 (CME out saleAt 29.12, LS и сайт ещё показывают); TENET+ L4 Стайл красный EFEDB21B1T3003416 (CME out saleAt 29.12, LS и сайт ещё показывают). Добавлены с вечернего синка 29.12, в пути: L4 Элегант белый EFEDB21B2T3002629, L4 Элегант серый EFEDB21B2T3004686 и EFEDB21B2T3004669 (check_set, папки L4 Elegant белый и L4 Elegant серый), L6 Ультра 4WD серебристый EDEMD31B8TE165669 (shoot, фото в выгрузках нет). Ранее убранные по DMS не возвращены.",
+    "drive": "Живой поиск папок Drive 30.12.2026 утро (коннектор searchFiles: mimeType folder, title contains, по T4/T4L/4L/T7/T8/T9/A8/Arrizo/L4/L6/Tenet/PLUS, кириллическим Т4–Т9/А8, Active/Prime/Ultra/Elegant и русским названиям комплектаций, 4WD, Авито; все владельцы) плюс обход «Авито фото», TENET и подпапок 4, 4L, 7, 8, Т9, А8, TENET PLUS и TENET PLUS/«Авито», «Фото Новый Год». Только чтение. Новых папок комплектов для съёмки нет. Папка «1-27» от 28.12 — таблицы и картинка воронки, не комплект фото машины. Для shoot остаются T9 Прайм 4WD белый и новая L6 Ультра 4WD серебристый в пути. Папки «L6 ultra черный», «L6 Ultra белый», «L6 Ultra серебро» без указания привода; «L6 Ultra 4wd» — оранжевая.",
+    "feeds": "Файл 1 CM.Expert XML 30.12.2026 06:47 Самара (/workspace/dec30/morning) и отчёт Авито API 30.12.2026 06:45 Самара (/workspace/avito_no_photo_2026-12-30.json). Пять L6 Ультра 4WD в салоне, ранее стоявшие на съёмке, есть в файле 1 TENET+ и в активных объявлениях Авито с фото (verdict ok): чёрные EDEMD31B1TE160359, EDEMD31B1TE160328, EDEMD31B8TE159791 по 10 фото; белая EDEMD31BXTE162823 10 фото; серебристая EDEMD31B2TE165621 11 фото. Они переведены в check_set и дежурному не показываются. Наличие фото в выгрузке не доказывает полноту комплекта 4WD.",
+    "avito_errors": "Отчёт Авито API 30.12.2026 06:45 Самара. Стадия upload_error у EDXGB32B8TE110275 и EDXGD34B8TE095641 сохранена. У T9 Прайм 4WD белый EDEHD24B7TE098862 в CM.Expert photosAmount 0. У новой L6 Ультра 4WD серебристый EDEMD31B8TE165669 карточки CME нет и в выгрузках VIN нет.",
+    "limitations": "30.12: склад по сайту и экспорту LS вечер 29.12.2026. Выбытие DMS не отменяется, даже если LS ещё показывает машину. Авто в пути, не заведённые в CME, по выбытию DMS проверить нельзя; новые четыре есть в LS вечер 29.12 и на сайте. Arrizo 8 2024 в складе нет. feed_photos_present перенесён без пересчёта."
   },
   "summary": {
     "TENET": {
       "shoot": 1,
-      "check_set": 83,
+      "check_set": 81,
       "upload_error": 2,
       "feed_photos_present": 20
     },
     "TENET PLUS": {
-      "shoot": 5,
-      "check_set": 33,
+      "shoot": 1,
+      "check_set": 40,
       "feed_photos_present": 10
     }
   },
@@ -449,10 +449,6 @@
           "state": "в салоне"
         },
         {
-          "vin": "EDELB31B0TE154098",
-          "state": "в салоне"
-        },
-        {
           "vin": "EDELB31B1TE167930",
           "state": "в салоне"
         },
@@ -699,10 +695,6 @@
       },
       "cars": [
         {
-          "vin": "EDEFB32B2TE153174",
-          "state": "в салоне"
-        },
-        {
           "vin": "EDEFB32B9TE153172",
           "state": "в салоне"
         }
@@ -797,6 +789,10 @@
         {
           "vin": "EFEDB21B1T3002041",
           "state": "в салоне"
+        },
+        {
+          "vin": "EFEDB21B2T3002629",
+          "state": "в пути"
         }
       ]
     },
@@ -908,10 +904,6 @@
       "cars": [
         {
           "vin": "EFEDB21B1T3000922",
-          "state": "в салоне"
-        },
-        {
-          "vin": "EFEDB21B1T3003416",
           "state": "в салоне"
         }
       ]
@@ -1291,16 +1283,20 @@
       ]
     },
     {
-      "id": "tenet-plus-l6-ultra-4wd-chernyy-shoot",
-      "queue": 1,
+      "id": "tenet-plus-l6-ultra-4wd-chernyy-check-set",
+      "queue": 2,
       "brand": "TENET PLUS",
       "model": "L6",
       "trim": "Ультра 4WD",
       "drive": "4WD",
       "color": "чёрный",
-      "stage": "shoot",
-      "reason": "В проверенном каталоге Drive нет подходящего комплекта; в текущих выгрузках фото для VIN не найдены. Папка «L6 ultra черный» без указания привода привязана к 2WD-группе; привод 4WD не подтверждён (как для оранжевого 4WD).",
-      "photo_folder": null,
+      "stage": "check_set",
+      "reason": "Фото VIN есть в текущей выгрузке файла 1 TENET+ (30.12) и в активных объявлениях Авито (по 10 фото, verdict ok). Папка «L6 ultra черный» без указания привода ранее была привязана к 2WD; отдельной папки 4WD этого цвета нет. Съёмка дежурному не нужна: фото уже в выгрузке. Наличие фото не доказывает полноту комплекта 4WD.",
+      "photo_folder": {
+        "id": "1V3G7Z7T8gk_eFoZJUuaaDcmmyGSMj6Se",
+        "name": "L6 ultra черный",
+        "url": "https://drive.google.com/drive/folders/1V3G7Z7T8gk_eFoZJUuaaDcmmyGSMj6Se"
+      },
       "cars": [
         {
           "vin": "EDEMD31B1TE160359",
@@ -1339,16 +1335,20 @@
       ]
     },
     {
-      "id": "tenet-plus-l6-ultra-4wd-belyy-shoot",
-      "queue": 1,
+      "id": "tenet-plus-l6-ultra-4wd-belyy-check-set",
+      "queue": 2,
       "brand": "TENET PLUS",
       "model": "L6",
       "trim": "Ультра 4WD",
       "drive": "4WD",
       "color": "белый",
-      "stage": "shoot",
-      "reason": "В проверенном каталоге Drive нет подходящего комплекта для L6 Ультра 4WD белый: папка «L6 Ultra белый» без указания привода, новая «L6 Ultra 4wd» — оранжевая. В текущих выгрузках фото для VIN не найдены.",
-      "photo_folder": null,
+      "stage": "check_set",
+      "reason": "29.12 Александр подтвердил выкладку белой L6 Ультра 4WD EDEMD31BXTE162823 с фото из папки 2WD без кадров задней части. Фото VIN есть в файле 1 TENET+ 30.12 и в активном объявлении Авито (10 фото, verdict ok). Папка «L6 Ultra белый» без указания привода. Съёмка дежурному не нужна.",
+      "photo_folder": {
+        "id": "1xtmgzfqZsQYrsWJG9uoI7QaBfee1Z-ZX",
+        "name": "L6 Ultra белый",
+        "url": "https://drive.google.com/drive/folders/1xtmgzfqZsQYrsWJG9uoI7QaBfee1Z-ZX"
+      },
       "cars": [
         {
           "vin": "EDEMD31BXTE162823",
@@ -1423,16 +1423,20 @@
       ]
     },
     {
-      "id": "tenet-plus-l6-ultra-4wd-serebristyy-shoot",
-      "queue": 1,
+      "id": "tenet-plus-l6-ultra-4wd-serebristyy-check-set",
+      "queue": 2,
       "brand": "TENET PLUS",
       "model": "L6",
       "trim": "Ультра 4WD",
       "drive": "4WD",
       "color": "серебристый",
-      "stage": "shoot",
-      "reason": "В проверенном каталоге Drive нет подходящего комплекта для L6 Ультра 4WD серебристый: папка «L6 Ultra серебро» без указания привода привязана к 2WD-группе; «L6 Ultra 4wd» — оранжевая. В текущих выгрузках фото для VIN не найдены.",
-      "photo_folder": null,
+      "stage": "check_set",
+      "reason": "29.12 Александр подтвердил выкладку серебристой L6 Ультра 4WD EDEMD31B2TE165621 с фото из папки 2WD без кадров задней части. Фото VIN есть в файле 1 TENET+ 30.12 и в активном объявлении Авито (11 фото, verdict ok). Папка «L6 Ultra серебро» без указания привода. Съёмка дежурному не нужна. Новая серебристая L6 Ультра 4WD в пути EDEMD31B8TE165669 в эту группу не входит: её фото в выгрузках нет.",
+      "photo_folder": {
+        "id": "1fhhj4gTq79fFNZQjT8z8q7zPldoee4rF",
+        "name": "L6 Ultra серебро",
+        "url": "https://drive.google.com/drive/folders/1fhhj4gTq79fFNZQjT8z8q7zPldoee4rF"
+      },
       "cars": [
         {
           "vin": "EDEMD31B2TE165621",
@@ -1507,6 +1511,50 @@
         {
           "vin": "EDXGD34B6TE158283",
           "state": "в салоне"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l4-elegant-seryy-check-set",
+      "queue": 2,
+      "brand": "TENET PLUS",
+      "model": "L4",
+      "trim": "Элегант",
+      "drive": "2WD",
+      "color": "серый",
+      "stage": "check_set",
+      "reason": "Подходящая папка на Drive есть; фото данного VIN в текущих выгрузках не найдены. Проверить комплект и возможность использования/загрузки, не считать автоматически новой съёмкой.",
+      "photo_folder": {
+        "id": "15SlrjoKYphO3FYhFLppLJR4bYVgx2WVI",
+        "name": "L4 Elegant серый",
+        "url": "https://drive.google.com/drive/folders/15SlrjoKYphO3FYhFLppLJR4bYVgx2WVI"
+      },
+      "cars": [
+        {
+          "vin": "EFEDB21B2T3004686",
+          "state": "в пути"
+        },
+        {
+          "vin": "EFEDB21B2T3004669",
+          "state": "в пути"
+        }
+      ]
+    },
+    {
+      "id": "tenet-plus-l6-ultra-4wd-serebristyy-shoot",
+      "queue": 1,
+      "brand": "TENET PLUS",
+      "model": "L6",
+      "trim": "Ультра 4WD",
+      "drive": "4WD",
+      "color": "серебристый",
+      "stage": "shoot",
+      "reason": "В проверенном каталоге Drive нет подходящего комплекта для L6 Ультра 4WD серебристый: папка «L6 Ultra серебро» без указания привода использована для уже выложенной серебристой 4WD в салоне и привязана к 2WD-группе; «L6 Ultra 4wd» — оранжевая. В текущих выгрузках фото для VIN EDEMD31B8TE165669 не найдены, в CM.Expert машины нет.",
+      "photo_folder": null,
+      "cars": [
+        {
+          "vin": "EDEMD31B8TE165669",
+          "state": "в пути"
         }
       ]
     }
