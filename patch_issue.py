@@ -185,14 +185,20 @@ if __name__ == "__main__":
         from pathlib import Path as _P
         import patch_km_fix as _km
 
+        pinners = []
         if hasattr(_km, "pin_jan2027_terms_inv"):
-            for p in (_P("_site/index.html"), _P("index.html")):
-                if not p.exists() or p.stat().st_size < 100000:
-                    continue
-                raw = p.read_text(encoding="utf-8")
-                out = _km.pin_jan2027_terms_inv(raw)
-                if out != raw and _km.js_ok(out):
-                    p.write_text(out, encoding="utf-8")
-                    print("terms-inv:", p, "pinned jan2027")
+            pinners.append(_km.pin_jan2027_terms_inv)
+        if hasattr(_km, "pin_jan2027_rrc_visible"):
+            pinners.append(_km.pin_jan2027_rrc_visible)
+        for p in (_P("_site/index.html"), _P("index.html")):
+            if not p.exists() or p.stat().st_size < 100000:
+                continue
+            raw = p.read_text(encoding="utf-8")
+            out = raw
+            for pin in pinners:
+                out = pin(out)
+            if out != raw and _km.js_ok(out):
+                p.write_text(out, encoding="utf-8")
+                print("jan2027-pin:", p, "ok")
     except BaseException as e:
         print("terms-inv: skipped:", e)

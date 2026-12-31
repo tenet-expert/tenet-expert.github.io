@@ -36,7 +36,7 @@ def _num(s):
 
 
 def _span(text, name):
-    m = re.search(r"^\s*const " + name + r" = ", text, re.M)
+    m = re.search(r"^\s*const " + re.escape(name) + r"\s*=\s*", text, re.M)
     if not m:
         return None
     i, depth, q = m.end(), 0, None
@@ -2775,6 +2775,214 @@ def pin_jan2027_terms_inv(text):
         return text
     text = text[:sp[0]] + JAN2027_TERMS_INV + text[sp[1]:]
     print("km-fix: jan2027 TERMS_INV pinned")
+    return text
+
+
+JAN2027_T7_DEAL = """    const T7_DEAL = [
+      {name:"T7 Актив 2WD", rec:2830000, max:2650000, trade:180000, credit:0},
+      {name:"T7 Прайм 2WD", rec:3005000, max:2775000, trade:180000, credit:50000},
+      {name:"T7 Актив 4WD", rec:3010000, max:2860000, trade:150000, credit:0},
+      {name:"T7 Прайм 4WD", rec:3210000, max:3060000, trade:150000, credit:0}
+    ];"""
+
+JAN2027_PRICE_ROWS = """    const PRICE_ROWS = [
+      {model:"t4l", brand:"TENET", name:"T4L МТ", motor:"1.5 113 MT", price:2149000},
+      {model:"t4l", brand:"TENET", name:"T4L Актив 2WD", motor:"1.5 147 DCT6", price:2359000},
+      {model:"t4l", brand:"TENET", name:"T4L Прайм 2WD", motor:"1.5 147 DCT6", price:2509000},
+      {model:"t4l", brand:"TENET", name:"T4L Актив 4WD", motor:"1.5T DCT7", price:2549000},
+      {model:"t4l", brand:"TENET", name:"T4L Прайм 4WD", motor:"1.5T DCT7", price:2699000},
+      {model:"t7", brand:"TENET", name:"T7 Актив 2WD", motor:"1.6 150 DCT7", price:2830000},
+      {model:"t7", brand:"TENET", name:"T7 Прайм 2WD", motor:"1.6 150 DCT7", price:3005000},
+      {model:"t7", brand:"TENET", name:"T7 Актив 4WD", motor:"1.6 150 DCT7", price:3010000},
+      {model:"t7", brand:"TENET", name:"T7 Прайм 4WD", motor:"1.6 150 DCT7", price:3210000},
+      {model:"t8", brand:"TENET", name:"T8 Актив 5 мест 2WD", motor:"1.6 186 DCT", price:3099000},
+      {model:"t8", brand:"TENET", name:"T8 Прайм 5 мест 2WD", motor:"1.6 186 DCT", price:3329000},
+      {model:"t8", brand:"TENET", name:"T8 Прайм 7 мест 4WD", motor:"2.0 197 DCT", price:3660000},
+      {model:"t8", brand:"TENET", name:"T8 Ультра 7 мест 4WD", motor:"2.0 197 DCT", price:3915000},
+      {model:"tt9", brand:"TENET", name:"T9 Прайм 5 мест", motor:"2.0 197 4WD", price:3979000},
+      {model:"tt9", brand:"TENET", name:"T9 Ультра 5 мест · Black/Black", motor:"2.0 197 4WD", price:4329000},
+      {model:"tt9", brand:"TENET", name:"T9 Ультра 5 мест · Black/Brown", motor:"2.0 197 4WD", price:4349000},
+      {model:"tt9", brand:"TENET", name:"T9 Ультра 7 мест", motor:"2.0 197 4WD", price:4479000},
+      {model:"tt9", brand:"TENET", name:"T9 Престиж 7 мест", motor:"2.0 197 4WD", price:4699000},
+      {model:"t9", brand:"CHERY", name:"Tiggo 9 Прайм", motor:"2.0 197 4WD", price:4335000},
+      {model:"t9", brand:"CHERY", name:"Tiggo 9 Ультра", motor:"2.0 197 4WD", price:4640000},
+      {model:"t9", brand:"CHERY", name:"Tiggo 9 Ультра Чёрный", motor:"2.0 197 4WD", price:4710000},
+      {model:"a8", brand:"CHERY", name:"Arrizo 8 Актив", motor:"1.6 150 DCT7", price:2865000},
+      {model:"a8", brand:"CHERY", name:"Arrizo 8 Прайм", motor:"1.6 150 DCT7", price:3060000},
+      {model:"a8", brand:"CHERY", name:"Arrizo 8 Ультра Черный", motor:"1.6 150 DCT7", price:3275000}
+    ];"""
+
+JAN2027_FLEET_CAT = """    const FLEET_CAT=[
+      ["T4L МТ",2149000,2079000,2049000,2079000,100000],
+      ["T4L Active",2359000,2234000,2204000,2234000,100000],
+      ["T4L Prime",2509000,2314000,2294000,2314000,100000],
+      ["T4L Active 4WD",2549000,2414000,2394000,2414000,100000],
+      ["T4L Prime 4WD",2699000,2508000,2478000,2508000,100000],
+      ["T7 Active 2WD",2830000,2499000,2399000,2449000,150000],
+      ["T7 Prime 2WD",3005000,2669000,2499000,2599000,150000],
+      ["T7 Active 4WD",3010000,2649000,2499000,2599000,150000],
+      ["T7 Prime 4WD",3210000,2799000,2669000,2749000,150000],
+      ["T8 Active 2WD",3099000,2819000,2599000,2779000,110000],
+      ["T8 Prime 2WD",3329000,2929000,2779000,2889000,110000],
+      ["T8 Prime 4WD",3660000,3229000,3079000,3169000,110000],
+      ["T8 Ultra 4WD",3915000,3429000,3279000,3379000,110000],
+      ["T9 Prime 5 мест",3979000,3479000,3279000,3429000,190000],
+      ["T9 Ultra 5 мест",4329000,3729000,3579000,3679000,190000],
+      ["T9 Ultra 7 мест",4479000,3829000,3669000,3779000,190000],
+      ["T9 Prestige 7 мест",4699000,4049000,3839000,3969000,190000],
+      ["A8 Prime",2999000,2649000,2528990,2599000,0],
+      ["A8 Ultra",3499000,3049000,2949000,2999000,150000],
+      ["L4 Style",2540000,2249000,2199000,2199000,100000],
+      ["L4 Elegant",2690000,2349000,2249000,2299000,100000],
+      ["L6 Elegant",2890000,2499000,2399000,2449000,150000],
+      ["L6 Ultra",3060000,2649000,2549000,2599000,150000]
+    ];"""
+
+JAN2027_RRC_MAP = (
+    "const map={t4p:2449000,t4la:2359000,t4lp:2509000,t4la4:2549000,t4lp4:2699000,"
+    "t7a:2830000,t7p:3005000,t7a4:3010000,t7p4:3210000,t8a:3099000,t8p:3329000,"
+    "t8p4:3660000,t8u4:3915000,tt9p:3979000,tt9u:4329000,tt9ub:4349000,"
+    "t9p:4335000,t9u:4640000,ta8p:2999000,ta8u:3499000,a8a:2865000,a8p:3060000,"
+    "a8u:3275000,t7l:2735000};"
+)
+
+# (id, rrc, dealer) — FLEET_BFS и дубли в пресетах fleetRow
+JAN2027_FLEET_BFS_RRC = [
+    ("t4la", 2359000, 2264000),
+    ("t4lp", 2509000, 2414000),
+    ("t4la4", 2549000, 2454000),
+    ("t4lp4", 2699000, 2604000),
+    ("t7p", 3005000, 2860000),
+    ("t8p", 3329000, 3179000),
+    ("t8p4", 3660000, 3495000),
+    ("t8u4", 3915000, 3735000),
+    ("tt9p", 3979000, 3829000),
+    ("tt9u", 4329000, 4129000),
+    ("tt9ub", 4349000, 4149000),
+    ("tt9u7", 4479000, 4229000),
+    ("tt9s7", 4699000, 4349000),
+]
+
+JAN2027_SBER_RRC = [
+    ('["TENET T4L","1.5T 6DCT Active",', 2344000, 2359000),
+    ('["TENET T4L","1.5T 6DCT Prime",', 2494000, 2509000),
+    ('["TENET T8","1.6T Prime 2WD",', 3299000, 3329000),
+    ('["TENET T8","2.0T DCT7 Prime 4WD",', 3630000, 3660000),
+    ('["TENET T8","2.0T DCT7 Ultra 4WD",', 3885000, 3915000),
+    ('["TENET T9","2.0T 8AT Prime 4WD · 5 мест",', 3949000, 3979000),
+    ('["TENET T9","2.0T 8AT Ultra 4WD · 5 мест",', 4299000, 4329000),
+    ('["TENET T9","2.0T 8AT Ultra 4WD · 7 мест",', 4449000, 4479000),
+    ('["TENET T9","2.0 8AT Prestige 4WD · 7 мест",', 4649000, 4699000),
+]
+
+
+def _replace_const(text, name, new_block):
+    sp = _span(text, name)
+    if not sp:
+        return text, False
+    block = text[sp[0] : sp[1]]
+    if block == new_block:
+        return text, False
+    return text[: sp[0]] + new_block + text[sp[1] :], True
+
+
+def pin_jan2027_rrc_visible(text):
+    """Прайс, T7_DEAL, флит-таблицы и прочие «текущие» РРЦ на _site (01.2027)."""
+    changed = False
+    for name, blk in (
+        ("T7_DEAL", JAN2027_T7_DEAL),
+        ("PRICE_ROWS", JAN2027_PRICE_ROWS),
+        ("FLEET_CAT", JAN2027_FLEET_CAT),
+    ):
+        text, n = _replace_const(text, name, blk)
+        changed = changed or n
+    if JAN2027_RRC_MAP not in text:
+        text2, n = re.subn(
+            r"const map=\{t4p:2449000,t4la:\d+,t4lp:\d+,t4la4:\d+,t4lp4:\d+,"
+            r"t7a:\d+,t7p:\d+,t7a4:\d+,t7p4:\d+,t8a:\d+,t8p:\d+,"
+            r"t8p4:\d+,t8u4:\d+,tt9p:\d+,tt9u:\d+,t9p:4335000,t9u:4640000,"
+            r"ta8p:\d+,ta8u:\d+,a8a:\d+,a8p:\d+,a8u:\d+,t7l:\d+\};",
+            JAN2027_RRC_MAP,
+            text,
+            count=1,
+        )
+        if n:
+            text = text2
+            changed = True
+    sp = _span(text, "SBER_ROWS")
+    if sp:
+        block = text[sp[0] : sp[1]]
+        block2 = block
+        for prefix, old_rrc, new_rrc in JAN2027_SBER_RRC:
+            m = re.search(
+                re.escape(prefix) + r"(\d+),(\d+)\]",
+                block2,
+            )
+            if not m or int(m.group(1)) != old_rrc:
+                continue
+            aff = int(round(int(m.group(2)) * new_rrc / old_rrc))
+            block2 = block2.replace(
+                prefix + "%d,%d]" % (old_rrc, int(m.group(2))),
+                prefix + "%d,%d]" % (new_rrc, aff),
+                1,
+            )
+        if block2 != block:
+            text = text[: sp[0]] + block2 + text[sp[1] :]
+            changed = True
+    sp = _span(text, "FLEET_BFS")
+    if sp:
+        block = text[sp[0] : sp[1]]
+        block2 = block
+        for fid, rrc, dealer in JAN2027_FLEET_BFS_RRC:
+            pat = r'(%s:\{name:"[^"]+",rrc:)\d+(,dealer:)\d+' % re.escape(fid)
+            if re.search(pat, block2):
+                block2 = re.sub(pat, r"\g<1>%d\g<2>%d" % (rrc, dealer), block2, count=1)
+        if "tt9ub:" not in block2 and "tt9u:" in block2:
+            mu = re.search(r"tt9u:\{[^}]+\},", block2)
+            if mu:
+                ins = (
+                    'tt9ub:{name:"T9 Ultra 5-seat · Black/Brown",rrc:4349000,'
+                    "dealer:4149000,an:200000,client:3789120,prem:489840,"
+                    "km:31016,tidy:3669000,sub:190000,do:70000,casco:80000},"
+                )
+                block2 = block2[: mu.end()] + "\n      " + ins + block2[mu.end() :]
+        if block2 != block:
+            text = text[: sp[0]] + block2 + text[sp[1] :]
+            changed = True
+    for fid, rrc, dealer in JAN2027_FLEET_BFS_RRC:
+        for pat_tpl in (
+            r'(%s:\{name:"[^"]+",rrc:)\d+(,dealer:)\d+',
+            r'(\{id:"%s"[^}]*rrc:)\d+(,dealer:)\d+',
+        ):
+            pat = pat_tpl % re.escape(fid)
+            if re.search(pat, text):
+                text, n = re.subn(pat, r"\g<1>%d\g<2>%d" % (rrc, dealer), text, count=1)
+                changed = changed or bool(n)
+    # KM t7p / t7a4 компенсации (после синка)
+    text2 = text
+    text2 = re.sub(
+        r'(\{id:"t7p"[^}]*tiBack:)\d+',
+        r"\g<1>120000",
+        text2,
+        count=1,
+    )
+    text2 = re.sub(
+        r'(\{id:"t7p"[^}]*crBack:)\d+',
+        r"\g<1>50000",
+        text2,
+        count=1,
+    )
+    text2 = re.sub(
+        r'(\{id:"t7a4"[^}]*tiBack:)\d+',
+        r"\g<1>105000",
+        text2,
+        count=1,
+    )
+    if text2 != text:
+        text = text2
+        changed = True
+    if changed:
+        print("km-fix: jan2027 RRC / T7_DEAL / PRICE_ROWS pinned")
     return text
 
 
