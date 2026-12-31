@@ -343,7 +343,6 @@ PLUS_CARS = [
     {"vin": "EDEMB31B1TE162442", "model": "pl6", "name": "L6", "trim": "Ультра", "color": "Серебристый", "status": "in", "note": "В салоне · с 24.12.2026", "rrc": 3060000},
     {"vin": "EDEMD31B8TE159791", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Чёрный", "status": "in", "note": "В салоне · с 24.12.2026", "rrc": 3290000},
     {"vin": "EDEMB31B1TE143034", "model": "pl6", "name": "L6", "trim": "Элегант", "color": "Серебристый", "status": "in", "note": "В салоне · с 24.12.2026", "rrc": 2890000},
-    {"vin": "EDEMD31B2TE165621", "model": "pl6", "name": "L6", "trim": "Ультра 4WD", "color": "Серебристый", "status": "in", "note": "В салоне · с 24.12.2026", "rrc": 3290000},
     {"vin": "EFEDB21B2T3003778", "model": "pl4", "name": "L4", "trim": "Стайл", "color": "Чёрный", "status": "way", "note": "СПб Мидас / не отгружен", "rrc": 2540000},
     {"vin": "EFEDB21B2T3003649", "model": "pl4", "name": "L4", "trim": "Стайл", "color": "Белый", "status": "way", "note": "СПб Мидас / не отгружен", "rrc": 2540000},
     {"vin": "EFEDB21B2T3000637", "model": "pl4", "name": "L4", "trim": "Стайл", "color": "Белый", "status": "in", "note": "В салоне · с 30.09.2026", "rrc": 2540000},
