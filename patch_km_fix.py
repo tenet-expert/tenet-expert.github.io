@@ -2744,6 +2744,39 @@ JAN2027_PANGO = {
     "tt9u7": (3900000, 3800000),
 }
 
+# 01.2027: «Спец · TENET» — финальный список (после pin_spec_today / pin_t4l_direct_fee_spec).
+JAN2027_TERMS_INV = """    const TERMS_INV = [
+      {model:"T4L",trim:"Актив",price:"2 300 нал, 2 250 ТИ"},
+      {model:"T4L",trim:"Прайм",price:"2 400 нал, 2 350 ТИ"},
+      {model:"T4L",trim:"Актив 4WD",price:"2 500 нал, 2 400 ТИ"},
+      {model:"T4L",trim:"Прайм 4WD",price:"2 600 нал, 2 500 ТИ"},
+      {model:"T7",trim:"Актив 2WD",price:"2 500 нал, 2 400 ТИ"},
+      {model:"T7",trim:"Прайм 2WD",price:"2 600 нал, 2 500 ТИ"},
+      {model:"T7",trim:"Актив 4WD",price:"2 700 нал, 2 600 ТИ"},
+      {model:"T7",trim:"Прайм 4WD",price:"2 900 нал, 2 800 ТИ"},
+      {model:"T8",trim:"Актив 2WD 5 мест",price:"2 850 нал, 2 750 ТИ"},
+      {model:"T8",trim:"Прайм 4WD 7 мест",price:"3 250 нал, 3 150 ТИ"},
+      {model:"T8",trim:"Ультра 4WD 7 мест",price:"3 450 нал, 3 350 ТИ"},
+      {model:"A8",trim:"Ультра 2.0",price:"3 200 нал, 3 100 ТИ"},
+      {model:"T9",trim:"Прайм 5 мест",price:"3 500 нал, 3 400 ТИ"},
+      {model:"T9",trim:"Ультра 5 мест · салон Black/Black",price:"3 800 нал, 3 700 ТИ"},
+      {model:"T9",trim:"Ультра 5 мест · салон Black/Brown",price:"3 850 нал, 3 750 ТИ"},
+      {model:"T9",trim:"Ультра 7 мест",price:"3 900 нал, 3 800 ТИ"}
+    ];"""
+
+
+def pin_jan2027_terms_inv(text):
+    """Заменяет TERMS_INV целиком — последний пин спец-таблицы ТУ (01.2027)."""
+    sp = _span(text, "TERMS_INV")
+    if not sp:
+        return text
+    block = text[sp[0]:sp[1]]
+    if block == JAN2027_TERMS_INV:
+        return text
+    text = text[:sp[0]] + JAN2027_TERMS_INV + text[sp[1]:]
+    print("km-fix: jan2027 TERMS_INV pinned")
+    return text
+
 
 def pin_jan2027_terms(text):
     """01.2027: ТУ и калькулятор TENET после синка канона / patch_terms_sync."""
@@ -2791,13 +2824,6 @@ def pin_jan2027_terms(text):
     if n:
         text = text2
         print("km-fix: jan2027 TERMS_BG_UNTIL")
-    try:
-        import patch_terms_sync as _ts
-
-        if hasattr(_ts, "ensure_tt9_inv_salon_rows"):
-            text = _ts.ensure_tt9_inv_salon_rows(text)
-    except Exception:
-        pass
     if "tt9ub:{cash:" not in text and re.search(r"tt9u:\{cash:\d+,ti:\d+\}", text):
         text = re.sub(
             r"(tt9u:\{cash:\d+,ti:\d+\})",
@@ -2806,7 +2832,7 @@ def pin_jan2027_terms(text):
             count=1,
         )
         print("km-fix: jan2027 insert tt9ub PANGO_FIX fallback")
-    return text
+    return pin_jan2027_terms_inv(text)
 
 
 def apply(text):
@@ -2833,7 +2859,8 @@ def apply(text):
     text = pin_km_rop(text)
     text = pin_t4la_spec(text)
     text = pin_jan2027_terms(text)
-    return pin_km_debt_finalize(text)
+    text = pin_km_debt_finalize(text)
+    return pin_jan2027_terms_inv(text)
 
 
 def main():

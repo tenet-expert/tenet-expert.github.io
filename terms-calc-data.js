@@ -34,27 +34,22 @@
       ]}
     ];
     const TERMS_INV = [
-      {model:"T4L",trim:"Active",price:"2 300 нал, 2 250 ТИ"},
-      {model:"T4L",trim:"Prime",price:"2 400 нал, 2 350 ТИ"},
-      {model:"T4L",trim:"Active 4WD",price:"2 500 нал, 2 400 ТИ"},
-      {model:"T4L",trim:"Prime 4WD",price:"2 600 нал, 2 500 ТИ"},
-      {model:"T7",trim:"Active 2WD",price:"2 500 нал, 2 400 ТИ"},
-      {model:"T7",trim:"Prime 2WD",price:"2 600 нал, 2 500 ТИ"},
-      {model:"T7",trim:"Active 4WD",price:"2 700 нал, 2 600 ТИ"},
-      {model:"T7",trim:"Prime 4WD",price:"2 900 нал, 2 800 ТИ"},
-      {model:"T8",trim:"Active 2WD",price:"2 850 нал, 2 750 ТИ"},
-      {model:"T8",trim:"Prime 4WD",price:"3 250 нал, 3 150 ТИ"},
-      {model:"T8",trim:"Ultra 4WD",price:"3 450 нал, 3 350 ТИ"},
+      {model:"T4L",trim:"Актив",price:"2 300 нал, 2 250 ТИ"},
+      {model:"T4L",trim:"Прайм",price:"2 400 нал, 2 350 ТИ"},
+      {model:"T4L",trim:"Актив 4WD",price:"2 500 нал, 2 400 ТИ"},
+      {model:"T4L",trim:"Прайм 4WD",price:"2 600 нал, 2 500 ТИ"},
+      {model:"T7",trim:"Актив 2WD",price:"2 500 нал, 2 400 ТИ"},
+      {model:"T7",trim:"Прайм 2WD",price:"2 600 нал, 2 500 ТИ"},
+      {model:"T7",trim:"Актив 4WD",price:"2 700 нал, 2 600 ТИ"},
+      {model:"T7",trim:"Прайм 4WD",price:"2 900 нал, 2 800 ТИ"},
+      {model:"T8",trim:"Актив 2WD 5 мест",price:"2 850 нал, 2 750 ТИ"},
+      {model:"T8",trim:"Прайм 4WD 7 мест",price:"3 250 нал, 3 150 ТИ"},
+      {model:"T8",trim:"Ультра 4WD 7 мест",price:"3 450 нал, 3 350 ТИ"},
       {model:"A8",trim:"Ультра 2.0",price:"3 200 нал, 3 100 ТИ"},
-      {model:"T9",trim:"Prime 5 мест 4WD",price:"3 500 нал, 3 400 ТИ"},
+      {model:"T9",trim:"Прайм 5 мест",price:"3 500 нал, 3 400 ТИ"},
       {model:"T9",trim:"Ультра 5 мест · салон Black/Black",price:"3 800 нал, 3 700 ТИ"},
       {model:"T9",trim:"Ультра 5 мест · салон Black/Brown",price:"3 850 нал, 3 750 ТИ"},
-      {model:"T9",trim:"Ultra 7 мест 4WD",price:"3 900 нал, 3 800 ТИ"},
-      {model:"L4",trim:"Style",price:"2 200 нал, 2 100 ТИ"},
-      {model:"L4",trim:"Elegant",price:"2 350 нал, 2 250 ТИ"},
-      {model:"L6",trim:"Elegant",price:"2 550 нал, 2 450 ТИ"},
-      {model:"L6",trim:"Ultra",price:"2 700 нал, 2 600 ТИ"},
-      {model:"L6",trim:"Ultra 4WD",price:"2 900 нал, 2 800 ТИ"}
+      {model:"T9",trim:"Ультра 7 мест",price:"3 900 нал, 3 800 ТИ"}
     ];
     const PANGO_FIX = {
       t4la:{cash:2300000,ti:2250000},

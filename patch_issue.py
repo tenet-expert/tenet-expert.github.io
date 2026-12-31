@@ -180,3 +180,19 @@ if __name__ == "__main__":
             runpy.run_path("patch_opsboard.py", run_name="__main__")
     except BaseException as e:
         print("opsboard: skipped:", e)
+    # 01.2027: TERMS_INV после всех шагов сборки (pin_spec_today и др. не должны откатить спец).
+    try:
+        from pathlib import Path as _P
+        import patch_km_fix as _km
+
+        if hasattr(_km, "pin_jan2027_terms_inv"):
+            for p in (_P("_site/index.html"), _P("index.html")):
+                if not p.exists() or p.stat().st_size < 100000:
+                    continue
+                raw = p.read_text(encoding="utf-8")
+                out = _km.pin_jan2027_terms_inv(raw)
+                if out != raw and _km.js_ok(out):
+                    p.write_text(out, encoding="utf-8")
+                    print("terms-inv:", p, "pinned jan2027")
+    except BaseException as e:
+        print("terms-inv: skipped:", e)
