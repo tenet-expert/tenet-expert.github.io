@@ -13,22 +13,23 @@
       a8p:{name:"Arrizo 8 Prime",rrc:3060000,dealer:2699000,an:491000,client:2570400,prem:189800,km:49016,tidy:2569000,sub:150000,do:70000,casco:80000},
       a8u:{name:"Arrizo 8 Ultra Black",rrc:3275000,dealer:2899000,an:596000,client:2685500,prem:279000,km:48361,tidy:2679000,sub:150000,do:70000,casco:80000},
       t4p:{name:"T4 Prime 2025",rrc:2449000,dealer:2369000,an:200000,client:2253080,prem:164900,km:36803,tidy:2249000,sub:120000,do:70000,casco:80000},
-      t4la:{name:"T4L Active",rrc:2344000,dealer:2249000,an:140000,client:2226800,prem:69080,km:32033,tidy:2219000,sub:100000,do:70000,casco:80000},
-      t4lp:{name:"T4L Prime",rrc:2494000,dealer:2404000,an:230000,client:2319420,prem:134460,km:24148,tidy:2299000,sub:100000,do:70000,casco:80000},
-      t4la4:{name:"T4L Active 4WD",rrc:2504000,dealer:2409000,an:140000,client:2378800,prem:80280,km:33016,tidy:2369000,sub:100000,do:70000,casco:80000},
-      t4lp4:{name:"T4L Prime 4WD",rrc:2670000,dealer:2580000,an:230000,client:2483100,prem:150300,km:40410,tidy:2479000,sub:100000,do:70000,casco:80000},
+      t4la:{name:"T4L Active",rrc:2359000,dealer:2264000,an:95000,client:2231800,prem:74080,km:32033,tidy:2229000,sub:100000,do:70000,casco:80000},
+      t4lp:{name:"T4L Prime",rrc:2509000,dealer:2414000,an:95000,client:2334420,prem:144460,km:24148,tidy:2309000,sub:100000,do:70000,casco:80000},
+      t4la4:{name:"T4L Active 4WD",rrc:2549000,dealer:2454000,an:95000,client:2423800,prem:85280,km:33016,tidy:2419000,sub:100000,do:70000,casco:80000},
+      t4lp4:{name:"T4L Prime 4WD",rrc:2699000,dealer:2604000,an:95000,client:2528100,prem:160300,km:40410,tidy:2529000,sub:100000,do:70000,casco:80000},
       t7a:{name:"T7 Active 2WD",rrc:2830000,dealer:2690000,an:331000,client:2462100,prem:284500,km:35656,tidy:2449000,sub:150000,do:70000,casco:80000},
       t7p:{name:"T7 Prime 2WD",rrc:3005000,dealer:2860000,an:456000,client:2614350,prem:305750,km:36680,tidy:2599000,sub:150000,do:70000,casco:80000},
       t7a4:{name:"T7 Active 4WD",rrc:3010000,dealer:2880000,an:461000,client:2618700,prem:321500,km:33197,tidy:2599000,sub:150000,do:70000,casco:80000},
       t7p4:{name:"T7 Prime 4WD",rrc:3210000,dealer:3065000,an:491000,client:2760600,prem:368600,km:43115,tidy:2749000,sub:150000,do:70000,casco:80000},
       t8a:{name:"T8 Active 2WD",rrc:3099000,dealer:2999000,an:310000,client:2789100,prem:271880,km:50721,tidy:2789000,sub:110000,do:70000,casco:80000},
-      t8p:{name:"T8 Prime 2WD",rrc:3299000,dealer:3149000,an:430000,client:2870130,prem:344850,km:53156,tidy:2869000,sub:110000,do:70000,casco:80000},
-      t8p4:{name:"T8 Prime 4WD",rrc:3630000,dealer:3465000,an:481000,client:3158100,prem:379500,km:52049,tidy:3149000,sub:110000,do:70000,casco:80000},
-      t8u4:{name:"T8 Ultra 4WD",rrc:3885000,dealer:3705000,an:536000,client:3379950,prem:402750,km:38320,tidy:3349000,sub:110000,do:70000,casco:80000},
-      tt9p:{name:"T9 Prime 5-seat",rrc:3949000,dealer:3799000,an:550000,client:3435630,prem:442350,km:34713,tidy:3399000,sub:190000,do:70000,casco:80000},
-      tt9u:{name:"T9 Ultra 5-seat",rrc:4299000,dealer:4099000,an:650000,client:3697140,prem:487840,km:31016,tidy:3649000,sub:190000,do:70000,casco:80000},
-      tt9u7:{name:"T9 Ultra 7-seat",rrc:4449000,dealer:4199000,an:650000,client:3781650,prem:506330,km:46172,tidy:3749000,sub:190000,do:70000,casco:80000},
-      tt9s7:{name:"T9 Prestige 7-seat",rrc:4649000,dealer:4299000,an:650000,client:3951650,prem:440330,km:49451,tidy:3919000,sub:190000,do:70000,casco:80000},
+      t8p:{name:"T8 Prime 2WD",rrc:3329000,dealer:3179000,an:430000,client:2900130,prem:354850,km:53156,tidy:2889000,sub:110000,do:70000,casco:80000},
+      t8p4:{name:"T8 Prime 4WD",rrc:3660000,dealer:3495000,an:481000,client:3188100,prem:389500,km:52049,tidy:3179000,sub:110000,do:70000,casco:80000},
+      t8u4:{name:"T8 Ultra 4WD",rrc:3915000,dealer:3735000,an:536000,client:3409950,prem:412750,km:38320,tidy:3379000,sub:110000,do:70000,casco:80000},
+      tt9p:{name:"T9 Prime 5-seat",rrc:3979000,dealer:3829000,an:550000,client:3465630,prem:452350,km:34713,tidy:3429000,sub:190000,do:70000,casco:80000},
+      tt9u:{name:"T9 Ultra 5-seat",rrc:4329000,dealer:4129000,an:600000,client:3727140,prem:497840,km:31016,tidy:3679000,sub:190000,do:70000,casco:80000},
+      tt9ub:{name:"T9 Ultra 5-seat · Black/Brown",rrc:4349000,dealer:4149000,an:600000,client:3747140,prem:499840,km:31016,tidy:3699000,sub:190000,do:70000,casco:80000},
+      tt9u7:{name:"T9 Ultra 7-seat",rrc:4479000,dealer:4229000,an:650000,client:3811650,prem:516330,km:46172,tidy:3779000,sub:190000,do:70000,casco:80000},
+      tt9s7:{name:"T9 Prestige 7-seat",rrc:4699000,dealer:4349000,an:650000,client:3981650,prem:450330,km:49451,tidy:3949000,sub:190000,do:70000,casco:80000},
       ta8p:{name:"A8 Prime 1.6",rrc:2999000,dealer:2874000,an:400000,client:2639120,prem:294860,km:16279,tidy:2599000,sub:150000,do:70000,casco:80000},
       ta8u:{name:"A8 Ultra 2.0",rrc:3499000,dealer:3354000,an:500000,client:3044130,prem:379850,km:20369,tidy:2999000,sub:150000,do:70000,casco:80000},
       l4s:{name:"L4 Style",rrc:2540000,dealer:2438400,an:0,client:2235200,prem:0,km:0,tidy:2235200,sub:100000,do:70000,casco:80000},
@@ -144,7 +145,7 @@
       if(t.includes("4wd")||t.includes("ультра")||t.includes("7 мест")) return false;
       return t.includes("2wd") || t.includes("актив") || t.includes("прайм") || !t;
     }
-    function carIsMpt(c){ return !!(c && !c.invoice && (c.mpt || isT8TwoWd(c))); }
+    function carIsMpt(c){ return !!(c && (c.mpt || (!c.invoice && isT8TwoWd(c)))); }
     function carIsCorp(c){ return !!(c && !c.invoice && (c.corp || (typeof CORP_VINS!=="undefined"&&CORP_VINS.has(c.vin)) || isT8TwoWd(c))); }
     function kmHasBrandSub(m){
       if(!m) return false;

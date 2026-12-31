@@ -115,6 +115,11 @@
       if(car.model==="t7l") return "t7l";
       return "";
     }
+    function kmPickId(car, fallbackId){
+      const base=car&&typeof kmIdFromCar==="function"?kmIdFromCar(car):(fallbackId||"");
+      if(car&&typeof pangoModelId==="function") return pangoModelId(base,car)||base||fallbackId||"";
+      return base||fallbackId||"";
+    }
     function kmLineOf(id){
       if(id==="t4p") return "T4";
       if(id==="t4la"||id==="t4lp"||id==="t4lmt"||id==="t4la4"||id==="t4lp4") return "T4L";
@@ -203,7 +208,7 @@
     }
     function kmChipGroups(active){
       const groups={};
-      const off={t4p:1,t7l:1,t9p:1,a8a:1,a8u:1};
+      const off={t4p:1,t7l:1,t9p:1,a8a:1,a8u:1,tt9ub:1};
       KM_MODELS.forEach(x=>{
         if(off[x.id]) return;
         const g=kmLineOf(x.id);
@@ -242,7 +247,7 @@
       const refPay=typeof calcPay==="function"?calcPay(price0+extra, Math.round(price0*pct/100), term, 10):0;
       const prioOff=new Set((typeof TERMS_PRIO!=="undefined"?TERMS_PRIO:[]).filter(r=>r.sold||r.reserved).map(r=>r.vin));
       return list.filter(c=>PRIO_VINS.has(c.vin) && c.vin!==kmVin && !c.reserved && !c.sold && !prioOff.has(c.vin) && !(typeof stockIsDemo==="function"?stockIsDemo(c):c.demo)).map(c=>{
-        const id=typeof kmIdFromCar==="function"?kmIdFromCar(c):"";
+        const id=typeof kmPickId==="function"?kmPickId(c,""):(typeof kmIdFromCar==="function"?kmIdFromCar(c):"");
         const mm=KM_MODELS.find(x=>x.id===id);
         const rrc=mm?mm.rrc:(Number(c.price)||price0);
         const tiAmt=useTi?(mm&&mm.ti||0):0;

@@ -1,4 +1,4 @@
-    const TERMS_DATE = "22.11.2026";
+    const TERMS_DATE = "01.01.2027";
     const KM_CORRIDOR = [
       {model:"T4",trim:"Все",km:"0 / 50",note:""},
       {model:"T4L",trim:"Все",km:"0 / 50",note:""},
@@ -34,43 +34,40 @@
       ]}
     ];
     const TERMS_INV = [
-      {model:"T4L",trim:"Active",price:"2 250 нал, 2 200 ТИ"},
-      {model:"T4L",trim:"Prime",price:"2 350 нал, 2 300 ТИ"},
-      {model:"T4L",trim:"Active 4WD",price:"2 450 нал, 2 350 ТИ"},
-      {model:"T4L",trim:"Prime 4WD",price:"2 550 нал, 2 450 ТИ"},
-      {model:"T7",trim:"Active 2WD",price:"2 500 нал, 2 400 ТИ"},
-      {model:"T7",trim:"Prime 2WD",price:"2 600 нал, 2 500 ТИ"},
-      {model:"T7",trim:"Active 4WD",price:"2 700 нал, 2 600 ТИ"},
-      {model:"T7",trim:"Prime 4WD",price:"2 900 нал, 2 800 ТИ"},
-      {model:"T8",trim:"Active 2WD",price:"2 800 нал, 2 700 ТИ"},
-      {model:"T8",trim:"Prime 4WD",price:"3 200 нал, 3 100 ТИ"},
-      {model:"T8",trim:"Ultra 4WD",price:"3 300 нал, 3 200 ТИ"},
-      {model:"A8",trim:"Ультра 2.0",price:"3 100 нал, 3 000 ТИ"},
-      {model:"T9",trim:"Prime 5 мест 4WD",price:"3 400 нал, 3 300 ТИ"},
-      {model:"T9",trim:"Ultra 5 мест 4WD",price:"3 700 нал, 3 600 ТИ"},
-      {model:"T9",trim:"Ultra 7 мест 4WD",price:"3 800 нал, 3 700 ТИ"},
-      {model:"L4",trim:"Style",price:"2 200 нал, 2 100 ТИ"},
-      {model:"L4",trim:"Elegant",price:"2 350 нал, 2 250 ТИ"},
-      {model:"L6",trim:"Elegant",price:"2 550 нал, 2 450 ТИ"},
-      {model:"L6",trim:"Ultra",price:"2 700 нал, 2 600 ТИ"},
-      {model:"L6",trim:"Ultra 4WD",price:"2 900 нал, 2 800 ТИ"}
+      {model:"T4L",trim:"Актив",price:"2 300 нал, 2 250 ТИ"},
+      {model:"T4L",trim:"Прайм",price:"2 400 нал, 2 350 ТИ"},
+      {model:"T4L",trim:"Актив 4WD",price:"2 500 нал, 2 400 ТИ"},
+      {model:"T4L",trim:"Прайм 4WD",price:"2 600 нал, 2 500 ТИ"},
+      {model:"T7",trim:"Актив 2WD",price:"2 500 нал, 2 400 ТИ"},
+      {model:"T7",trim:"Прайм 2WD",price:"2 600 нал, 2 500 ТИ"},
+      {model:"T7",trim:"Актив 4WD",price:"2 700 нал, 2 600 ТИ"},
+      {model:"T7",trim:"Прайм 4WD",price:"2 900 нал, 2 800 ТИ"},
+      {model:"T8",trim:"Актив 2WD 5 мест",price:"2 850 нал, 2 750 ТИ"},
+      {model:"T8",trim:"Прайм 4WD 7 мест",price:"3 250 нал, 3 150 ТИ"},
+      {model:"T8",trim:"Ультра 4WD 7 мест",price:"3 450 нал, 3 350 ТИ"},
+      {model:"A8",trim:"Ультра 2.0",price:"3 200 нал, 3 100 ТИ"},
+      {model:"T9",trim:"Прайм 5 мест",price:"3 500 нал, 3 400 ТИ"},
+      {model:"T9",trim:"Ультра 5 мест · салон Black/Black",price:"3 800 нал, 3 700 ТИ"},
+      {model:"T9",trim:"Ультра 5 мест · салон Black/Brown",price:"3 850 нал, 3 750 ТИ"},
+      {model:"T9",trim:"Ультра 7 мест",price:"3 900 нал, 3 800 ТИ"}
     ];
     const PANGO_FIX = {
-      t4la:{cash:2250000,ti:2200000},
-      t4lp:{cash:2350000,ti:2300000},
-      t4la4:{cash:2450000,ti:2350000},
-      t4lp4:{cash:2550000,ti:2450000},
+      t4la:{cash:2300000,ti:2250000},
+      t4lp:{cash:2400000,ti:2350000},
+      t4la4:{cash:2500000,ti:2400000},
+      t4lp4:{cash:2600000,ti:2500000},
       t7a:{cash:2500000,ti:2400000},
       t7p:{cash:2600000,ti:2500000},
       t7a4:{cash:2700000,ti:2600000},
       t7p4:{cash:2900000,ti:2800000},
-      t8a:{cash:2800000,ti:2700000},
-      t8p4:{cash:3200000,ti:3100000},
-      t8u4:{cash:3300000,ti:3200000},
-      ta8u:{cash:3100000,ti:3000000},
-      tt9p:{cash:3400000,ti:3300000},
-      tt9u:{cash:3700000,ti:3600000},
-      tt9u7:{cash:3800000,ti:3700000},
+      t8a:{cash:2850000,ti:2750000},
+      t8p4:{cash:3250000,ti:3150000},
+      t8u4:{cash:3450000,ti:3350000},
+      ta8u:{cash:3200000,ti:3100000},
+      tt9p:{cash:3500000,ti:3400000},
+      tt9u:{cash:3800000,ti:3700000},
+      tt9ub:{cash:3850000,ti:3750000},
+      tt9u7:{cash:3900000,ti:3800000},
       l4s:{cash:2200000,ti:2100000},
       l4e:{cash:2350000,ti:2250000},
       l6e:{cash:2550000,ti:2450000},
@@ -93,51 +90,72 @@
         return new Date(Date.now()+4*3600*1000).toISOString().slice(0,10)<=until;
       }
     }
+    function pangoSalonTone(car){
+      if(!car) return "";
+      const id=typeof kmIdFromCar==="function"?kmIdFromCar(car):"";
+      if(id!=="tt9u") return "";
+      const s=String(car.salon||"").toLowerCase().replace(/ё/g,"е");
+      if(s.includes("brown")||s.includes("коричн")||s.includes("черно-корич")) return "brown";
+      return "black";
+    }
+    function pangoModelId(id,car){
+      if(id==="tt9u" && pangoSalonTone(car)==="brown") return "tt9ub";
+      return id;
+    }
     function pangoOf(id){
       const vin=typeof kmVin==="string"?String(kmVin).toUpperCase():"";
+      const car=(typeof STOCK!=="undefined"?STOCK:[]).find(x=>String(x.vin||"").toUpperCase()===vin);
+      const mid=pangoModelId(id,car);
       const vinPrice=(vin && typeof EXCL_FIX!=="undefined" && EXCL_FIX[vin]) || (vin && typeof PANGO_VIN!=="undefined" && PANGO_VIN[vin]) || null;
-      const trimPrice=(typeof PANGO_FIX!=="undefined" && PANGO_FIX[id]) || null;
-      const bg=(typeof termsBgActive==="function" && termsBgActive() && typeof PANGO_BG!=="undefined" && PANGO_BG[id]) || null;
+      const trimPrice=(typeof PANGO_FIX!=="undefined" && PANGO_FIX[mid]) || (typeof PANGO_FIX!=="undefined" && PANGO_FIX[id]) || null;
+      const bg=(typeof termsBgActive==="function" && termsBgActive() && typeof PANGO_BG!=="undefined" && (PANGO_BG[mid]||PANGO_BG[id])) || null;
       const plus=(typeof tplusChoiceOn==="function" && tplusChoiceOn() && TPLUS_CHOICE.prices[id]) || null;
       const camp=pangoBetter(bg, plus);
       if(vinPrice) return pangoBetter(vinPrice, camp);
       return pangoBetter(trimPrice, camp);
     }
 
-    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. 16.12.2026: T7 Прайм 2WD 2 600 000 / 2 500 000, Актив 4WD 2 700 000 / 2 600 000, Прайм 4WD 2 900 000 / 2 800 000 — как спец. */
-    const TERMS_BG_UNTIL = "2026-12-31";
+    /* TENET_BG_START 01.2027: аналог спеца до 31.01.2027 включительно, Europe/Samara. */
+    const TERMS_BG_UNTIL = "2027-01-31";
     const TERMS_BG = [
       {model:"T4L",trim:"1.5T MT Line",price:"2 250 нал, 2 200 ТИ"},
-      {model:"T4L",trim:"Актив 4WD",price:"2 450 нал, 2 350 ТИ"},
-      {model:"T4L",trim:"Прайм 4WD",price:"2 550 нал, 2 450 ТИ"},
+      {model:"T4L",trim:"Актив",price:"2 300 нал, 2 250 ТИ"},
+      {model:"T4L",trim:"Прайм",price:"2 400 нал, 2 350 ТИ"},
+      {model:"T4L",trim:"Актив 4WD",price:"2 500 нал, 2 400 ТИ"},
+      {model:"T4L",trim:"Прайм 4WD",price:"2 600 нал, 2 500 ТИ"},
       {model:"T7",trim:"Актив 4WD",price:"2 700 нал, 2 600 ТИ"},
       {model:"T7",trim:"Прайм 2WD",price:"2 600 нал, 2 500 ТИ"},
       {model:"T7",trim:"Прайм 4WD",price:"2 900 нал, 2 800 ТИ"},
-      {model:"T8",trim:"Актив 2WD 5 мест",price:"2 800 нал, 2 700 ТИ"},
-      {model:"T8",trim:"Прайм 2WD 5 мест",price:"2 900 нал, 2 800 ТИ"},
-      {model:"T8",trim:"Прайм 4WD 7 мест",price:"3 200 нал, 3 100 ТИ"},
-      {model:"T8",trim:"Ультра 4WD 7 мест",price:"3 300 нал, 3 200 ТИ"},
-      {model:"T9",trim:"Прайм 5 мест",price:"3 400 нал, 3 300 ТИ"},
-      {model:"T9",trim:"Ультра 5 мест",price:"3 700 нал, 3 600 ТИ"},
-      {model:"T9",trim:"Ультра 7 мест",price:"3 800 нал, 3 700 ТИ"}
+      {model:"T8",trim:"Актив 2WD 5 мест",price:"2 850 нал, 2 750 ТИ"},
+      {model:"T8",trim:"Прайм 2WD 5 мест",price:"2 950 нал, 2 850 ТИ"},
+      {model:"T8",trim:"Прайм 4WD 7 мест",price:"3 250 нал, 3 150 ТИ"},
+      {model:"T8",trim:"Ультра 4WD 7 мест",price:"3 450 нал, 3 350 ТИ"},
+      {model:"T9",trim:"Прайм 5 мест",price:"3 500 нал, 3 400 ТИ"},
+      {model:"T9",trim:"Ультра 5 мест · салон Black/Black",price:"3 800 нал, 3 700 ТИ"},
+      {model:"T9",trim:"Ультра 5 мест · салон Black/Brown",price:"3 850 нал, 3 750 ТИ"},
+      {model:"T9",trim:"Ультра 7 мест",price:"3 900 нал, 3 800 ТИ"},
+      {model:"A8",trim:"Ультра 2.0",price:"3 200 нал, 3 100 ТИ"}
     ];
     const PANGO_BG = {
-      t4lmt:{cash:2250000,ti:2200000},/*ИП 3164/И 23.12.2026*/
-      t4la4:{cash:2450000,ti:2350000},
-      t4lp4:{cash:2550000,ti:2450000},
+      t4lmt:{cash:2250000,ti:2200000},
+      t4la:{cash:2300000,ti:2250000},
+      t4lp:{cash:2400000,ti:2350000},
+      t4la4:{cash:2500000,ti:2400000},
+      t4lp4:{cash:2600000,ti:2500000},
       t7a4:{cash:2700000,ti:2600000},
       t7p:{cash:2600000,ti:2500000},
       t7p4:{cash:2900000,ti:2800000},
-      t8a:{cash:2800000,ti:2700000},
-      t8p:{cash:2900000,ti:2800000},
-      t8p4:{cash:3200000,ti:3100000},
-      t8u4:{cash:3300000,ti:3200000},
-      tt9p:{cash:3400000,ti:3300000},
-      tt9u:{cash:3700000,ti:3600000},
-      tt9u7:{cash:3800000,ti:3700000}
+      t8a:{cash:2850000,ti:2750000},
+      t8p:{cash:2950000,ti:2850000},
+      t8p4:{cash:3250000,ti:3150000},
+      t8u4:{cash:3450000,ti:3350000},
+      tt9p:{cash:3500000,ti:3400000},
+      tt9u:{cash:3800000,ti:3700000},
+      tt9ub:{cash:3850000,ti:3750000},
+      tt9u7:{cash:3900000,ti:3800000},
+      ta8u:{cash:3200000,ti:3100000}
     };
     function termsBgActive(){
-      /* Until 2026-12-31 inclusive, Europe/Samara (UTC+4, no DST). */
       try{
         const ymd=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Samara",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
         return ymd<=TERMS_BG_UNTIL;
@@ -154,7 +172,7 @@
       if(!car || typeof termsBgActive!=="function" || !termsBgActive() || typeof PANGO_BG==="undefined") return false;
       const t=String(car.trim||"").toLowerCase();
       if(t.includes("престиж")||t.includes("prestige")) return false;
-      const id=typeof kmIdFromCar==="function"?kmIdFromCar(car):"";
+      const id=pangoModelId(typeof kmIdFromCar==="function"?kmIdFromCar(car):"", car);
       return !!(id && PANGO_BG[id]);
     }
     function isPangoPlus(car){
@@ -197,24 +215,25 @@
     const KM_MODELS = [
       {id:"t4p",brand:"TENET",name:"T4 Prime 2025",stock:"t4",rrc:2449000,dealer:2369000,ti:100000,tiBack:80000,cr:0,crBack:0,bonus:0.03,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"t4lmt",brand:"TENET",name:"T4L МТ",stock:"t4l",rrc:2149000,dealer:2099000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0,kmMin:0,kmMax:0,prioMin:0,prioMax:0,noKM:true},
-      {id:"t4la",brand:"TENET",name:"T4L Active",stock:"t4l",rrc:2344000,dealer:2249000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0.04,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-      {id:"t4lp",brand:"TENET",name:"T4L Prime",stock:"t4l",rrc:2494000,dealer:2404000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0.04,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-      {id:"t4la4",brand:"TENET",name:"T4L Active 4WD",stock:"t4l",rrc:2504000,dealer:2409000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-      {id:"t4lp4",brand:"TENET",name:"T4L Prime 4WD",stock:"t4l",rrc:2670000,dealer:2580000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
+      {id:"t4la",brand:"TENET",name:"T4L Active",stock:"t4l",rrc:2359000,dealer:2264000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0.04,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
+      {id:"t4lp",brand:"TENET",name:"T4L Prime",stock:"t4l",rrc:2509000,dealer:2414000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0,vat:1.22,fee:0.04,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
+      {id:"t4la4",brand:"TENET",name:"T4L Active 4WD",stock:"t4l",rrc:2549000,dealer:2454000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
+      {id:"t4lp4",brand:"TENET",name:"T4L Prime 4WD",stock:"t4l",rrc:2699000,dealer:2604000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.06,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"t7a",brand:"TENET",name:"T7 Active 2WD",stock:"t7",rrc:2830000,dealer:2690000,ti:150000,tiBack:110000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.03,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-      {id:"t7p",brand:"TENET",name:"T7 Prime 2WD",stock:"t7",rrc:3005000,dealer:2860000,ti:200000,tiBack:150000,cr:50000,crBack:30000,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-      {id:"t7a4",brand:"TENET",name:"T7 Active 4WD",stock:"t7",rrc:3010000,dealer:2880000,ti:130000,tiBack:90000,cr:50000,crBack:30000,bonus:0,vat:1.22,fee:0.03,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
+      {id:"t7p",brand:"TENET",name:"T7 Prime 2WD",stock:"t7",rrc:3005000,dealer:2860000,ti:180000,tiBack:120000,cr:50000,crBack:50000,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
+      {id:"t7a4",brand:"TENET",name:"T7 Active 4WD",stock:"t7",rrc:3010000,dealer:2880000,ti:150000,tiBack:105000,cr:50000,crBack:30000,bonus:0,vat:1.22,fee:0.03,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"t7p4",brand:"TENET",name:"T7 Prime 4WD",stock:"t7",rrc:3210000,dealer:3065000,ti:150000,tiBack:110000,cr:50000,crBack:30000,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"t8a",brand:"TENET",name:"T8 Active 2WD",stock:"t8",rrc:3099000,dealer:2999000,ti:200000,tiBack:150000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-      {id:"t8p",brand:"TENET",name:"T8 Prime 2WD",stock:"t8",rrc:3299000,dealer:3149000,ti:200000,tiBack:150000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-      {id:"t8p4",brand:"TENET",name:"T8 Prime 4WD",stock:"t8",rrc:3630000,dealer:3465000,ti:150000,tiBack:100000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-      {id:"t8u4",brand:"TENET",name:"T8 Ultra 4WD",stock:"t8",rrc:3885000,dealer:3705000,ti:150000,tiBack:100000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
+      {id:"t8p",brand:"TENET",name:"T8 Prime 2WD",stock:"t8",rrc:3329000,dealer:3179000,ti:200000,tiBack:150000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
+      {id:"t8p4",brand:"TENET",name:"T8 Prime 4WD",stock:"t8",rrc:3660000,dealer:3495000,ti:150000,tiBack:100000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
+      {id:"t8u4",brand:"TENET",name:"T8 Ultra 4WD",stock:"t8",rrc:3915000,dealer:3735000,ti:150000,tiBack:100000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"ta8p",brand:"TENET",name:"A8 Prime 1.6",stock:"ta8",rrc:2999000,dealer:2874000,ti:100000,tiBack:70000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"ta8u",brand:"TENET",name:"A8 Ultra 2.0",stock:"ta8",rrc:3499000,dealer:3354000,ti:100000,tiBack:70000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-      {id:"tt9p",brand:"TENET",name:"T9 Prime 5-seat",stock:"tt9",rrc:3949000,dealer:3799000,ti:200000,tiBack:130000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-      {id:"tt9u",brand:"TENET",name:"T9 Ultra 5-seat",stock:"tt9",rrc:4299000,dealer:4099000,ti:200000,tiBack:130000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-      {id:"tt9u7",brand:"TENET",name:"T9 Ultra 7-seat",stock:"tt9",rrc:4449000,dealer:4199000,ti:200000,tiBack:150000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
-      {id:"tt9s7",brand:"TENET",name:"T9 Prestige 7-seat",stock:"tt9",rrc:4649000,dealer:4299000,ti:200000,tiBack:150000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
+      {id:"tt9p",brand:"TENET",name:"T9 Prime 5-seat",stock:"tt9",rrc:3979000,dealer:3829000,ti:200000,tiBack:130000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
+      {id:"tt9u",brand:"TENET",name:"T9 Ultra 5-seat · Black/Black",stock:"tt9",rrc:4329000,dealer:4129000,ti:200000,tiBack:130000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50,kmHide:true},
+      {id:"tt9ub",brand:"TENET",name:"T9 Ultra 5-seat · Black/Brown",stock:"tt9",rrc:4349000,dealer:4149000,ti:200000,tiBack:130000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50,kmHide:true},
+      {id:"tt9u7",brand:"TENET",name:"T9 Ultra 7-seat",stock:"tt9",rrc:4479000,dealer:4229000,ti:200000,tiBack:150000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
+      {id:"tt9s7",brand:"TENET",name:"T9 Prestige 7-seat",stock:"tt9",rrc:4699000,dealer:4349000,ti:200000,tiBack:150000,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},
       {id:"t9p",brand:"CHERY",name:"Tiggo 9 Prime 4WD",stock:"t9",rrc:4335000,dealer:3895000,ti:300000,tiBack:250000,cr:0,crBack:0,bonus:0.02,vat:1.2,fee:0.02,kmMin:-30,kmMax:0,prioMin:0,prioMax:0},
       {id:"t9u",brand:"CHERY",name:"Tiggo 9 Ultra 4WD",stock:"t9",rrc:4640000,dealer:4200000,ti:200000,tiBack:150000,cr:200000,crBack:0,bonus:0.02,vat:1.2,fee:0.02,kmMin:-30,kmMax:0,prioMin:0,prioMax:0},
       {id:"a8a",brand:"CHERY",name:"Arrizo 8 Active",stock:"a8",rrc:2865000,dealer:2649000,ti:250000,tiBack:230000,cr:0,crBack:0,bonus:0.02,vat:1.2,fee:0.02,kmMin:-30,kmMax:0,prioMin:0,prioMax:0},

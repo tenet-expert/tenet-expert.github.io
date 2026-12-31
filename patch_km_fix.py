@@ -36,7 +36,7 @@ def _num(s):
 
 
 def _span(text, name):
-    m = re.search(r"^\s*const " + name + r" = ", text, re.M)
+    m = re.search(r"^\s*const " + re.escape(name) + r"\s*=\s*", text, re.M)
     if not m:
         return None
     i, depth, q = m.end(), 0, None
@@ -605,43 +605,50 @@ def js_ok(html):
     return True
 
 
-BG_START = "    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. 03.12.2026: T4L 4WD в «Без границ»; 16.12.2026: T7 Прайм 2WD 2 600 000 / 2 500 000, Актив 4WD 2 700 000 / 2 600 000, Прайм 4WD 2 900 000 / 2 800 000 — как спец. В таблице T4L: сначала 2WD (Актив, Прайм), затем 4WD. */"
+BG_START = "    /* TENET_BG_START 01.2027: аналог спеца до 31.01.2027 включительно, Europe/Samara. */"
 BG_END = "    /* TENET_BG_END */"
 
-BG_BLOCK = r'''    /* TENET_BG_START 19.11.2026: аналог спеца до 31.12.2026 включительно, Europe/Samara. С 01.01.2027 termsBgActive()=false. 03.12.2026: T4L 4WD в «Без границ»; 16.12.2026: T7 Прайм 2WD 2 600 000 / 2 500 000, Актив 4WD 2 700 000 / 2 600 000, Прайм 4WD 2 900 000 / 2 800 000 — как спец. В таблице T4L: сначала 2WD (Актив, Прайм), затем 4WD. */
-    const TERMS_BG_UNTIL = "2026-12-31";
+BG_BLOCK = r'''    /* TENET_BG_START 01.2027: аналог спеца до 31.01.2027 включительно, Europe/Samara. */
+    const TERMS_BG_UNTIL = "2027-01-31";
     const TERMS_BG = [
       {model:"T4L",trim:"1.5T MT Line",price:"2 250 нал, 2 200 ТИ"},
-      {model:"T4L",trim:"Актив 4WD",price:"2 350 нал, 2 250 ТИ"},
-      {model:"T4L",trim:"Прайм 4WD",price:"2 450 нал, 2 350 ТИ"},
+      {model:"T4L",trim:"Актив",price:"2 300 нал, 2 250 ТИ"},
+      {model:"T4L",trim:"Прайм",price:"2 400 нал, 2 350 ТИ"},
+      {model:"T4L",trim:"Актив 4WD",price:"2 500 нал, 2 400 ТИ"},
+      {model:"T4L",trim:"Прайм 4WD",price:"2 600 нал, 2 500 ТИ"},
       {model:"T7",trim:"Актив 4WD",price:"2 700 нал, 2 600 ТИ"},
       {model:"T7",trim:"Прайм 2WD",price:"2 600 нал, 2 500 ТИ"},
       {model:"T7",trim:"Прайм 4WD",price:"2 900 нал, 2 800 ТИ"},
-      {model:"T8",trim:"Актив 2WD 5 мест",price:"2 800 нал, 2 700 ТИ"},
-      {model:"T8",trim:"Прайм 2WD 5 мест",price:"2 900 нал, 2 800 ТИ"},
-      {model:"T8",trim:"Прайм 4WD 7 мест",price:"3 200 нал, 3 100 ТИ"},
-      {model:"T8",trim:"Ультра 4WD 7 мест",price:"3 300 нал, 3 200 ТИ"},
-      {model:"T9",trim:"Прайм 5 мест",price:"3 400 нал, 3 300 ТИ"},
-      {model:"T9",trim:"Ультра 5 мест",price:"3 700 нал, 3 600 ТИ"},
-      {model:"T9",trim:"Ультра 7 мест",price:"3 800 нал, 3 700 ТИ"}
+      {model:"T8",trim:"Актив 2WD 5 мест",price:"2 850 нал, 2 750 ТИ"},
+      {model:"T8",trim:"Прайм 2WD 5 мест",price:"2 950 нал, 2 850 ТИ"},
+      {model:"T8",trim:"Прайм 4WD 7 мест",price:"3 250 нал, 3 150 ТИ"},
+      {model:"T8",trim:"Ультра 4WD 7 мест",price:"3 450 нал, 3 350 ТИ"},
+      {model:"T9",trim:"Прайм 5 мест",price:"3 500 нал, 3 400 ТИ"},
+      {model:"T9",trim:"Ультра 5 мест · салон Black/Black",price:"3 800 нал, 3 700 ТИ"},
+      {model:"T9",trim:"Ультра 5 мест · салон Black/Brown",price:"3 850 нал, 3 750 ТИ"},
+      {model:"T9",trim:"Ультра 7 мест",price:"3 900 нал, 3 800 ТИ"},
+      {model:"A8",trim:"Ультра 2.0",price:"3 200 нал, 3 100 ТИ"}
     ];
     const PANGO_BG = {
       t4lmt:{cash:2250000,ti:2200000},
-      t4la4:{cash:2350000,ti:2250000},
-      t4lp4:{cash:2450000,ti:2350000},
+      t4la:{cash:2300000,ti:2250000},
+      t4lp:{cash:2400000,ti:2350000},
+      t4la4:{cash:2500000,ti:2400000},
+      t4lp4:{cash:2600000,ti:2500000},
       t7a4:{cash:2700000,ti:2600000},
       t7p:{cash:2600000,ti:2500000},
       t7p4:{cash:2900000,ti:2800000},
-      t8a:{cash:2800000,ti:2700000},
-      t8p:{cash:2900000,ti:2800000},
-      t8p4:{cash:3200000,ti:3100000},
-      t8u4:{cash:3300000,ti:3200000},
-      tt9p:{cash:3400000,ti:3300000},
-      tt9u:{cash:3700000,ti:3600000},
-      tt9u7:{cash:3800000,ti:3700000}
+      t8a:{cash:2850000,ti:2750000},
+      t8p:{cash:2950000,ti:2850000},
+      t8p4:{cash:3250000,ti:3150000},
+      t8u4:{cash:3450000,ti:3350000},
+      tt9p:{cash:3500000,ti:3400000},
+      tt9u:{cash:3800000,ti:3700000},
+      tt9ub:{cash:3850000,ti:3750000},
+      tt9u7:{cash:3900000,ti:3800000},
+      ta8u:{cash:3200000,ti:3100000}
     };
     function termsBgActive(){
-      /* Until 2026-12-31 inclusive, Europe/Samara (UTC+4, no DST). */
       try{
         const ymd=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Samara",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
         return ymd<=TERMS_BG_UNTIL;
@@ -658,7 +665,7 @@ BG_BLOCK = r'''    /* TENET_BG_START 19.11.2026: аналог спеца до 31
       if(!car || typeof termsBgActive!=="function" || !termsBgActive() || typeof PANGO_BG==="undefined") return false;
       const t=String(car.trim||"").toLowerCase();
       if(t.includes("престиж")||t.includes("prestige")) return false;
-      const id=typeof kmIdFromCar==="function"?kmIdFromCar(car):"";
+      const id=typeof pangoModelId==="function"?pangoModelId(typeof kmIdFromCar==="function"?kmIdFromCar(car):"", car):(typeof kmIdFromCar==="function"?kmIdFromCar(car):"");
       return !!(id && PANGO_BG[id]);
     }
     function isPangoPlus(car){
@@ -675,11 +682,25 @@ BG_BLOCK = r'''    /* TENET_BG_START 19.11.2026: аналог спеца до 31
     /* TENET_BG_END */
 '''
 
-PANGO_OF = '''    function pangoOf(id){
+PANGO_OF = '''    function pangoSalonTone(car){
+      if(!car) return "";
+      const id=typeof kmIdFromCar==="function"?kmIdFromCar(car):"";
+      if(id!=="tt9u") return "";
+      const s=String(car.salon||"").toLowerCase().replace(/ё/g,"е");
+      if(s.includes("brown")||s.includes("коричн")||s.includes("черно-корич")) return "brown";
+      return "black";
+    }
+    function pangoModelId(id,car){
+      if(id==="tt9u" && pangoSalonTone(car)==="brown") return "tt9ub";
+      return id;
+    }
+    function pangoOf(id){
       const vin=typeof kmVin==="string"?String(kmVin).toUpperCase():"";
+      const car=(typeof STOCK!=="undefined"?STOCK:[]).find(x=>String(x.vin||"").toUpperCase()===vin);
+      const mid=pangoModelId(id,car);
       const vinPrice=(vin && typeof EXCL_FIX!=="undefined" && EXCL_FIX[vin]) || (vin && typeof PANGO_VIN!=="undefined" && PANGO_VIN[vin]) || null;
-      const trimPrice=(typeof PANGO_FIX!=="undefined" && PANGO_FIX[id]) || null;
-      const bg=(typeof termsBgActive==="function" && termsBgActive() && typeof PANGO_BG!=="undefined" && PANGO_BG[id]) || null;
+      const trimPrice=(typeof PANGO_FIX!=="undefined" && PANGO_FIX[mid]) || (typeof PANGO_FIX!=="undefined" && PANGO_FIX[id]) || null;
+      const bg=(typeof termsBgActive==="function" && termsBgActive() && typeof PANGO_BG!=="undefined" && (PANGO_BG[mid]||PANGO_BG[id])) || null;
       const plus=(typeof tplusChoiceOn==="function" && tplusChoiceOn() && TPLUS_CHOICE.prices[id]) || null;
       const camp=pangoBetter(bg, plus);
       if(vinPrice) return pangoBetter(vinPrice, camp);
@@ -694,7 +715,7 @@ BG_SECTION = (
     '<section class="terms-acc spec-bg"><h2 class="terms-acc-h">'
     '<button type="button" class="terms-acc-btn" aria-expanded="false" aria-controls="spec-bg-panel">'
     '<span class="terms-chevron" aria-hidden="true"></span>'
-    '<span class="terms-acc-title">Без границ · до 31.12</span></button></h2>'
+    '<span class="terms-acc-title">Без границ · до 31.01</span></button></h2>'
     '<div class="terms-acc-panel" id="spec-bg-panel" hidden><div class="terms-cards">`+termGroup(TERMS_BG,"price")+`</div></div></section>`:""}`+'
 )
 
@@ -740,7 +761,7 @@ def _insert_block(text):
 
 
 def _insert_terms_section(text):
-    if "spec-bg-panel" in text and "Без границ · до 31.12" in text:
+    if "spec-bg-panel" in text and "Без границ · до 31.01" in text:
         return text
     needle = '`<div class="terms-spec">`+\n        `<section class="terms-acc spec-tenet">'
     if needle not in text:
@@ -860,7 +881,7 @@ def _insert_plus_section(text):
     """TENET Plus Выбор sits in the same спеццены block as «Без границ»."""
     if "TENET Plus Выбор" in text and "spec-vybor-panel" in text:
         return text
-    needle = 'id="spec-bg-panel"><h3>Без границ · до 31.12</h3><div class="terms-cards">`+termGroup(TERMS_BG,"price")+`</div></section>`:""}`+'
+    needle = 'id="spec-bg-panel"><h3>Без границ · до 31.01</h3><div class="terms-cards">`+termGroup(TERMS_BG,"price")+`</div></section>`:""}`+'
     section = (
         needle + "\n        "
         '`${typeof tplusChoiceOn==="function"&&tplusChoiceOn()?'
@@ -1110,12 +1131,12 @@ def pin_t4l_4wd(text):
     """26.11.2026: T4L Active/Prime 4WD из прайса. РРЦ и дилерская, официальные скидки 0.
     Держит строки, если синк канона их ещё не привёз или привёз со старыми цифрами."""
     rows = {
-        "t4la4": '{id:"t4la4",brand:"TENET",name:"T4L Active 4WD",stock:"t4l",rrc:2504000,dealer:2409000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50}',
-        "t4lp4": '{id:"t4lp4",brand:"TENET",name:"T4L Prime 4WD",stock:"t4l",rrc:2670000,dealer:2580000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50}',
+        "t4la4": '{id:"t4la4",brand:"TENET",name:"T4L Active 4WD",stock:"t4l",rrc:2549000,dealer:2454000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50}',
+        "t4lp4": '{id:"t4lp4",brand:"TENET",name:"T4L Prime 4WD",stock:"t4l",rrc:2699000,dealer:2604000,ti:0,tiBack:0,cr:0,crBack:0,bonus:0.02,vat:1.22,fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50}',
     }
     nums = {
-        "t4la4": {"rrc": 2504000, "dealer": 2409000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0, "bonus": 0.02, "vat": 1.22, "fee": 0.01, "kmMin": 0, "kmMax": 50, "prioMin": 0, "prioMax": 50},
-        "t4lp4": {"rrc": 2670000, "dealer": 2580000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0, "bonus": 0.02, "vat": 1.22, "fee": 0.01, "kmMin": 0, "kmMax": 50, "prioMin": 0, "prioMax": 50},
+        "t4la4": {"rrc": 2549000, "dealer": 2454000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0, "bonus": 0.02, "vat": 1.22, "fee": 0.01, "kmMin": 0, "kmMax": 50, "prioMin": 0, "prioMax": 50},
+        "t4lp4": {"rrc": 2699000, "dealer": 2604000, "ti": 0, "tiBack": 0, "cr": 0, "crBack": 0, "bonus": 0.02, "vat": 1.22, "fee": 0.01, "kmMin": 0, "kmMax": 50, "prioMin": 0, "prioMax": 50},
     }
     a = text.find("const KM_MODELS")
     b = text.find("];", a if a >= 0 else 0)
@@ -2319,14 +2340,15 @@ T7P4_T8_PANGO = r'''
 def pin_t4la_spec(text):
     """28.12.2026: спец T4L Актив 2WD (t4la) 2 250 000 / 2 200 000.
     Было 2 150 000 / 2 100 000. TERMS_BG / PANGO_BG и t4lmt не трогать."""
-    text = text.replace("t4la:{cash:2150000,ti:2100000}", "t4la:{cash:2250000,ti:2200000}")
-    text = text.replace("t4la:{cash:2150000,ti:2050000}", "t4la:{cash:2250000,ti:2200000}")
-    text = text.replace("t4la:{cash:2200000,ti:2150000}", "t4la:{cash:2250000,ti:2200000}")
+    text = text.replace("t4la:{cash:2150000,ti:2100000}", "t4la:{cash:2300000,ti:2250000}")
+    text = text.replace("t4la:{cash:2150000,ti:2050000}", "t4la:{cash:2300000,ti:2250000}")
+    text = text.replace("t4la:{cash:2200000,ti:2150000}", "t4la:{cash:2300000,ti:2250000}")
+    text = text.replace("t4la:{cash:2250000,ti:2200000}", "t4la:{cash:2300000,ti:2250000}")
     for trim in ("Active", "Актив"):
-        for old in ("2 150 нал, 2 100 ТИ", "2 150 нал, 2 050 ТИ", "2 200 нал, 2 150 ТИ"):
+        for old in ("2 150 нал, 2 100 ТИ", "2 150 нал, 2 050 ТИ", "2 200 нал, 2 150 ТИ", "2 250 нал, 2 200 ТИ"):
             text = text.replace(
                 '{model:"T4L",trim:"%s",price:"%s"}' % (trim, old),
-                '{model:"T4L",trim:"%s",price:"2 250 нал, 2 200 ТИ"}' % trim,
+                '{model:"T4L",trim:"%s",price:"2 300 нал, 2 250 ТИ"}' % trim,
             )
     spec_ch = (
         '    const SPEC_TODAY_CH = { /* 28.12.2026: спец T4L Актив 2WD 2 250 / 2 200 (было 2 150 / 2 100); 20.12 T7 Актив оставлен; w = было (нал, ТИ, тыс.) */\n'
@@ -2345,8 +2367,8 @@ def pin_t4la_spec(text):
         if n:
             text = text2
             print("km-fix: pin T4L Active spec mark")
-    if "t4la:{cash:2250000,ti:2200000}" in text:
-        print("km-fix: pin T4L Active spec 2250/2200")
+    if "t4la:{cash:2300000,ti:2250000}" in text:
+        print("km-fix: pin T4L Active spec 2300/2250")
     return text
 
 
@@ -2690,9 +2712,363 @@ def pin_km_debt_return(text):
     return text
 
 
+JAN2027_KM = {
+    "t4la": {"rrc": 2359000, "dealer": 2264000},
+    "t4lp": {"rrc": 2509000, "dealer": 2414000},
+    "t4la4": {"rrc": 2549000, "dealer": 2454000},
+    "t4lp4": {"rrc": 2699000, "dealer": 2604000},
+    "t7p": {"rrc": 3005000, "dealer": 2860000, "ti": 180000, "tiBack": 120000, "cr": 50000, "crBack": 50000},
+    "t7a4": {"rrc": 3010000, "dealer": 2880000, "ti": 150000, "tiBack": 105000},
+    "t8p": {"rrc": 3329000, "dealer": 3179000},
+    "t8p4": {"rrc": 3660000, "dealer": 3495000},
+    "t8u4": {"rrc": 3915000, "dealer": 3735000},
+    "tt9p": {"rrc": 3979000, "dealer": 3829000},
+    "tt9u": {"rrc": 4329000, "dealer": 4129000},
+    "tt9ub": {"rrc": 4349000, "dealer": 4149000},
+    "tt9u7": {"rrc": 4479000, "dealer": 4229000},
+    "tt9s7": {"rrc": 4699000, "dealer": 4349000},
+}
+
+JAN2027_PANGO = {
+    "t4la": (2300000, 2250000),
+    "t4lp": (2400000, 2350000),
+    "t4la4": (2500000, 2400000),
+    "t4lp4": (2600000, 2500000),
+    "t8a": (2850000, 2750000),
+    "t8p4": (3250000, 3150000),
+    "t8u4": (3450000, 3350000),
+    "ta8u": (3200000, 3100000),
+    "tt9p": (3500000, 3400000),
+    "tt9u": (3800000, 3700000),
+    "tt9ub": (3850000, 3750000),
+    "tt9u7": (3900000, 3800000),
+}
+
+# 01.2027: «Спец · TENET» — финальный список (после pin_spec_today / pin_t4l_direct_fee_spec).
+JAN2027_TERMS_INV = """    const TERMS_INV = [
+      {model:"T4L",trim:"Актив",price:"2 300 нал, 2 250 ТИ"},
+      {model:"T4L",trim:"Прайм",price:"2 400 нал, 2 350 ТИ"},
+      {model:"T4L",trim:"Актив 4WD",price:"2 500 нал, 2 400 ТИ"},
+      {model:"T4L",trim:"Прайм 4WD",price:"2 600 нал, 2 500 ТИ"},
+      {model:"T7",trim:"Актив 2WD",price:"2 500 нал, 2 400 ТИ"},
+      {model:"T7",trim:"Прайм 2WD",price:"2 600 нал, 2 500 ТИ"},
+      {model:"T7",trim:"Актив 4WD",price:"2 700 нал, 2 600 ТИ"},
+      {model:"T7",trim:"Прайм 4WD",price:"2 900 нал, 2 800 ТИ"},
+      {model:"T8",trim:"Актив 2WD 5 мест",price:"2 850 нал, 2 750 ТИ"},
+      {model:"T8",trim:"Прайм 4WD 7 мест",price:"3 250 нал, 3 150 ТИ"},
+      {model:"T8",trim:"Ультра 4WD 7 мест",price:"3 450 нал, 3 350 ТИ"},
+      {model:"A8",trim:"Ультра 2.0",price:"3 200 нал, 3 100 ТИ"},
+      {model:"T9",trim:"Прайм 5 мест",price:"3 500 нал, 3 400 ТИ"},
+      {model:"T9",trim:"Ультра 5 мест · салон Black/Black",price:"3 800 нал, 3 700 ТИ"},
+      {model:"T9",trim:"Ультра 5 мест · салон Black/Brown",price:"3 850 нал, 3 750 ТИ"},
+      {model:"T9",trim:"Ультра 7 мест",price:"3 900 нал, 3 800 ТИ"}
+    ];"""
+
+
+def pin_jan2027_terms_inv(text):
+    """Заменяет TERMS_INV целиком — последний пин спец-таблицы ТУ (01.2027)."""
+    sp = _span(text, "TERMS_INV")
+    if not sp:
+        return text
+    block = text[sp[0]:sp[1]]
+    if block == JAN2027_TERMS_INV:
+        return text
+    text = text[:sp[0]] + JAN2027_TERMS_INV + text[sp[1]:]
+    print("km-fix: jan2027 TERMS_INV pinned")
+    return text
+
+
+JAN2027_T7_DEAL = """    const T7_DEAL = [
+      {name:"T7 Актив 2WD", rec:2830000, max:2650000, trade:180000, credit:0},
+      {name:"T7 Прайм 2WD", rec:3005000, max:2775000, trade:180000, credit:50000},
+      {name:"T7 Актив 4WD", rec:3010000, max:2860000, trade:150000, credit:0},
+      {name:"T7 Прайм 4WD", rec:3210000, max:3060000, trade:150000, credit:0}
+    ];"""
+
+JAN2027_PRICE_ROWS = """    const PRICE_ROWS = [
+      {model:"t4l", brand:"TENET", name:"T4L МТ", motor:"1.5 113 MT", price:2149000},
+      {model:"t4l", brand:"TENET", name:"T4L Актив 2WD", motor:"1.5 147 DCT6", price:2359000},
+      {model:"t4l", brand:"TENET", name:"T4L Прайм 2WD", motor:"1.5 147 DCT6", price:2509000},
+      {model:"t4l", brand:"TENET", name:"T4L Актив 4WD", motor:"1.5T DCT7", price:2549000},
+      {model:"t4l", brand:"TENET", name:"T4L Прайм 4WD", motor:"1.5T DCT7", price:2699000},
+      {model:"t7", brand:"TENET", name:"T7 Актив 2WD", motor:"1.6 150 DCT7", price:2830000},
+      {model:"t7", brand:"TENET", name:"T7 Прайм 2WD", motor:"1.6 150 DCT7", price:3005000},
+      {model:"t7", brand:"TENET", name:"T7 Актив 4WD", motor:"1.6 150 DCT7", price:3010000},
+      {model:"t7", brand:"TENET", name:"T7 Прайм 4WD", motor:"1.6 150 DCT7", price:3210000},
+      {model:"t8", brand:"TENET", name:"T8 Актив 5 мест 2WD", motor:"1.6 186 DCT", price:3099000},
+      {model:"t8", brand:"TENET", name:"T8 Прайм 5 мест 2WD", motor:"1.6 186 DCT", price:3329000},
+      {model:"t8", brand:"TENET", name:"T8 Прайм 7 мест 4WD", motor:"2.0 197 DCT", price:3660000},
+      {model:"t8", brand:"TENET", name:"T8 Ультра 7 мест 4WD", motor:"2.0 197 DCT", price:3915000},
+      {model:"tt9", brand:"TENET", name:"T9 Прайм 5 мест", motor:"2.0 197 4WD", price:3979000},
+      {model:"tt9", brand:"TENET", name:"T9 Ультра 5 мест · Black/Black", motor:"2.0 197 4WD", price:4329000},
+      {model:"tt9", brand:"TENET", name:"T9 Ультра 5 мест · Black/Brown", motor:"2.0 197 4WD", price:4349000},
+      {model:"tt9", brand:"TENET", name:"T9 Ультра 7 мест", motor:"2.0 197 4WD", price:4479000},
+      {model:"tt9", brand:"TENET", name:"T9 Престиж 7 мест", motor:"2.0 197 4WD", price:4699000},
+      {model:"t9", brand:"CHERY", name:"Tiggo 9 Прайм", motor:"2.0 197 4WD", price:4335000},
+      {model:"t9", brand:"CHERY", name:"Tiggo 9 Ультра", motor:"2.0 197 4WD", price:4640000},
+      {model:"t9", brand:"CHERY", name:"Tiggo 9 Ультра Чёрный", motor:"2.0 197 4WD", price:4710000},
+      {model:"a8", brand:"CHERY", name:"Arrizo 8 Актив", motor:"1.6 150 DCT7", price:2865000},
+      {model:"a8", brand:"CHERY", name:"Arrizo 8 Прайм", motor:"1.6 150 DCT7", price:3060000},
+      {model:"a8", brand:"CHERY", name:"Arrizo 8 Ультра Черный", motor:"1.6 150 DCT7", price:3275000}
+    ];"""
+
+JAN2027_FLEET_CAT = """    const FLEET_CAT=[
+      ["T4L МТ",2149000,2079000,2049000,2079000,100000],
+      ["T4L Active",2359000,2234000,2204000,2234000,100000],
+      ["T4L Prime",2509000,2314000,2294000,2314000,100000],
+      ["T4L Active 4WD",2549000,2414000,2394000,2414000,100000],
+      ["T4L Prime 4WD",2699000,2508000,2478000,2508000,100000],
+      ["T7 Active 2WD",2830000,2499000,2399000,2449000,150000],
+      ["T7 Prime 2WD",3005000,2669000,2499000,2599000,150000],
+      ["T7 Active 4WD",3010000,2649000,2499000,2599000,150000],
+      ["T7 Prime 4WD",3210000,2799000,2669000,2749000,150000],
+      ["T8 Active 2WD",3099000,2819000,2599000,2779000,110000],
+      ["T8 Prime 2WD",3329000,2929000,2779000,2889000,110000],
+      ["T8 Prime 4WD",3660000,3229000,3079000,3169000,110000],
+      ["T8 Ultra 4WD",3915000,3429000,3279000,3379000,110000],
+      ["T9 Prime 5 мест",3979000,3479000,3279000,3429000,190000],
+      ["T9 Ultra 5 мест",4329000,3729000,3579000,3679000,190000],
+      ["T9 Ultra 7 мест",4479000,3829000,3669000,3779000,190000],
+      ["T9 Prestige 7 мест",4699000,4049000,3839000,3969000,190000],
+      ["A8 Prime",2999000,2649000,2528990,2599000,0],
+      ["A8 Ultra",3499000,3049000,2949000,2999000,150000],
+      ["L4 Style",2540000,2249000,2199000,2199000,100000],
+      ["L4 Elegant",2690000,2349000,2249000,2299000,100000],
+      ["L6 Elegant",2890000,2499000,2399000,2449000,150000],
+      ["L6 Ultra",3060000,2649000,2549000,2599000,150000]
+    ];"""
+
+JAN2027_RRC_MAP = (
+    "const map={t4p:2449000,t4la:2359000,t4lp:2509000,t4la4:2549000,t4lp4:2699000,"
+    "t7a:2830000,t7p:3005000,t7a4:3010000,t7p4:3210000,t8a:3099000,t8p:3329000,"
+    "t8p4:3660000,t8u4:3915000,tt9p:3979000,tt9u:4329000,tt9ub:4349000,"
+    "t9p:4335000,t9u:4640000,ta8p:2999000,ta8u:3499000,a8a:2865000,a8p:3060000,"
+    "a8u:3275000,t7l:2735000};"
+)
+
+# (id, rrc, dealer) — FLEET_BFS и дубли в пресетах fleetRow
+JAN2027_FLEET_BFS_RRC = [
+    ("t4la", 2359000, 2264000),
+    ("t4lp", 2509000, 2414000),
+    ("t4la4", 2549000, 2454000),
+    ("t4lp4", 2699000, 2604000),
+    ("t7p", 3005000, 2860000),
+    ("t8p", 3329000, 3179000),
+    ("t8p4", 3660000, 3495000),
+    ("t8u4", 3915000, 3735000),
+    ("tt9p", 3979000, 3829000),
+    ("tt9u", 4329000, 4129000),
+    ("tt9ub", 4349000, 4149000),
+    ("tt9u7", 4479000, 4229000),
+    ("tt9s7", 4699000, 4349000),
+]
+
+JAN2027_SBER_RRC = [
+    ('["TENET T4L","1.5T 6DCT Active",', 2344000, 2359000),
+    ('["TENET T4L","1.5T 6DCT Prime",', 2494000, 2509000),
+    ('["TENET T8","1.6T Prime 2WD",', 3299000, 3329000),
+    ('["TENET T8","2.0T DCT7 Prime 4WD",', 3630000, 3660000),
+    ('["TENET T8","2.0T DCT7 Ultra 4WD",', 3885000, 3915000),
+    ('["TENET T9","2.0T 8AT Prime 4WD · 5 мест",', 3949000, 3979000),
+    ('["TENET T9","2.0T 8AT Ultra 4WD · 5 мест",', 4299000, 4329000),
+    ('["TENET T9","2.0T 8AT Ultra 4WD · 7 мест",', 4449000, 4479000),
+    ('["TENET T9","2.0 8AT Prestige 4WD · 7 мест",', 4649000, 4699000),
+]
+
+
+def _replace_const(text, name, new_block):
+    sp = _span(text, name)
+    if not sp:
+        return text, False
+    block = text[sp[0] : sp[1]]
+    if block == new_block:
+        return text, False
+    return text[: sp[0]] + new_block + text[sp[1] :], True
+
+
+def pin_jan2027_rrc_visible(text):
+    """Прайс, T7_DEAL, флит-таблицы и прочие «текущие» РРЦ на _site (01.2027)."""
+    changed = False
+    for name, blk in (
+        ("T7_DEAL", JAN2027_T7_DEAL),
+        ("PRICE_ROWS", JAN2027_PRICE_ROWS),
+        ("FLEET_CAT", JAN2027_FLEET_CAT),
+    ):
+        text, n = _replace_const(text, name, blk)
+        changed = changed or n
+    if JAN2027_RRC_MAP not in text:
+        text2, n = re.subn(
+            r"const map=\{t4p:2449000,t4la:\d+,t4lp:\d+,t4la4:\d+,t4lp4:\d+,"
+            r"t7a:\d+,t7p:\d+,t7a4:\d+,t7p4:\d+,t8a:\d+,t8p:\d+,"
+            r"t8p4:\d+,t8u4:\d+,tt9p:\d+,tt9u:\d+,t9p:4335000,t9u:4640000,"
+            r"ta8p:\d+,ta8u:\d+,a8a:\d+,a8p:\d+,a8u:\d+,t7l:\d+\};",
+            JAN2027_RRC_MAP,
+            text,
+            count=1,
+        )
+        if n:
+            text = text2
+            changed = True
+    sp = _span(text, "SBER_ROWS")
+    if sp:
+        block = text[sp[0] : sp[1]]
+        block2 = block
+        for prefix, old_rrc, new_rrc in JAN2027_SBER_RRC:
+            m = re.search(
+                re.escape(prefix) + r"(\d+),(\d+)\]",
+                block2,
+            )
+            if not m or int(m.group(1)) != old_rrc:
+                continue
+            aff = int(round(int(m.group(2)) * new_rrc / old_rrc))
+            block2 = block2.replace(
+                prefix + "%d,%d]" % (old_rrc, int(m.group(2))),
+                prefix + "%d,%d]" % (new_rrc, aff),
+                1,
+            )
+        if block2 != block:
+            text = text[: sp[0]] + block2 + text[sp[1] :]
+            changed = True
+    sp = _span(text, "FLEET_BFS")
+    if sp:
+        block = text[sp[0] : sp[1]]
+        block2 = block
+        for fid, rrc, dealer in JAN2027_FLEET_BFS_RRC:
+            pat = r'(%s:\{name:"[^"]+",rrc:)\d+(,dealer:)\d+' % re.escape(fid)
+            if re.search(pat, block2):
+                block2 = re.sub(pat, r"\g<1>%d\g<2>%d" % (rrc, dealer), block2, count=1)
+        if "tt9ub:" not in block2 and "tt9u:" in block2:
+            mu = re.search(r"tt9u:\{[^}]+\},", block2)
+            if mu:
+                ins = (
+                    'tt9ub:{name:"T9 Ultra 5-seat · Black/Brown",rrc:4349000,'
+                    "dealer:4149000,an:200000,client:3789120,prem:489840,"
+                    "km:31016,tidy:3669000,sub:190000,do:70000,casco:80000},"
+                )
+                block2 = block2[: mu.end()] + "\n      " + ins + block2[mu.end() :]
+        if block2 != block:
+            text = text[: sp[0]] + block2 + text[sp[1] :]
+            changed = True
+    for fid, rrc, dealer in JAN2027_FLEET_BFS_RRC:
+        for pat_tpl in (
+            r'(%s:\{name:"[^"]+",rrc:)\d+(,dealer:)\d+',
+            r'(\{id:"%s"[^}]*rrc:)\d+(,dealer:)\d+',
+        ):
+            pat = pat_tpl % re.escape(fid)
+            if re.search(pat, text):
+                text, n = re.subn(pat, r"\g<1>%d\g<2>%d" % (rrc, dealer), text, count=1)
+                changed = changed or bool(n)
+    # KM t7p / t7a4 компенсации (после синка)
+    text2 = text
+    text2 = re.sub(
+        r'(\{id:"t7p"[^}]*tiBack:)\d+',
+        r"\g<1>120000",
+        text2,
+        count=1,
+    )
+    text2 = re.sub(
+        r'(\{id:"t7p"[^}]*crBack:)\d+',
+        r"\g<1>50000",
+        text2,
+        count=1,
+    )
+    text2 = re.sub(
+        r'(\{id:"t7a4"[^}]*tiBack:)\d+',
+        r"\g<1>105000",
+        text2,
+        count=1,
+    )
+    if text2 != text:
+        text = text2
+        changed = True
+    if changed:
+        print("km-fix: jan2027 RRC / T7_DEAL / PRICE_ROWS pinned")
+    return text
+
+
+def pin_jan2027_terms(text):
+    """01.2027: ТУ и калькулятор TENET после синка канона / patch_terms_sync."""
+    sp = _span(text, "KM_MODELS")
+    if sp:
+        blk = text[sp[0]:sp[1]]
+        for mid, fields in JAN2027_KM.items():
+            m = re.search(r'\{id:"%s"[^}]*\}' % mid, blk)
+            if not m:
+                continue
+            row = m.group(0)
+            for k, v in fields.items():
+                if re.search(r"\b" + k + r":", row):
+                    row = re.sub(r"\b" + k + r":[^,}]+", "%s:%s" % (k, v), row, count=1)
+            blk = blk[: m.start()] + row + blk[m.end():]
+        if '{id:"tt9ub"' not in blk and '{id:"tt9u"' in blk and "tt9ub" in JAN2027_KM:
+            mu = re.search(r'\{id:"tt9u"[^}]*\},', blk)
+            if mu:
+                ub = JAN2027_KM["tt9ub"]
+                ins = (
+                    '{id:"tt9ub",brand:"TENET",name:"T9 Ultra 5-seat · Black/Brown",stock:"tt9",'
+                    "rrc:%d,dealer:%d,ti:200000,tiBack:130000,cr:0,crBack:0,bonus:0.02,vat:1.22,"
+                    "fee:0.01,kmMin:0,kmMax:50,prioMin:0,prioMax:50},"
+                ) % (ub["rrc"], ub["dealer"])
+                blk = blk[: mu.end()] + "\n      " + ins + blk[mu.end():]
+                print("km-fix: jan2027 insert tt9ub KM")
+        text = text[:sp[0]] + blk + text[sp[1]:]
+    for key, (cash, ti) in JAN2027_PANGO.items():
+        pat = r"%s:\{cash:\d+,ti:\d+\}" % re.escape(key)
+        if re.search(pat, text):
+            text, n = re.subn(pat, "%s:{cash:%d,ti:%d}" % (key, cash, ti), text, count=1)
+            if n:
+                print("km-fix: jan2027 pango", key)
+        elif key == "tt9ub" and "tt9u:{cash:" in text and "tt9ub:" not in text:
+            text = re.sub(
+                r"(tt9u:\{cash:\d+,ti:\d+\})",
+                r"\1,\n      tt9ub:{cash:%d,ti:%d}" % (cash, ti),
+                text,
+                count=1,
+            )
+            print("km-fix: jan2027 insert tt9ub")
+    text = text.replace('const TERMS_DATE = "22.11.2026"', 'const TERMS_DATE = "01.01.2027"')
+    text = text.replace("Без границ · до 31.12", "Без границ · до 31.01")
+    text2, n = re.subn(r'const TERMS_BG_UNTIL = "2026-12-31"', 'const TERMS_BG_UNTIL = "2027-01-31"', text, count=1)
+    if n:
+        text = text2
+        print("km-fix: jan2027 TERMS_BG_UNTIL")
+    if "tt9ub:{cash:" not in text and re.search(r"tt9u:\{cash:\d+,ti:\d+\}", text):
+        text = re.sub(
+            r"(tt9u:\{cash:\d+,ti:\d+\})",
+            r"\1,\n      tt9ub:{cash:3850000,ti:3750000}",
+            text,
+            count=1,
+        )
+        print("km-fix: jan2027 insert tt9ub PANGO_FIX fallback")
+    return pin_jan2027_terms_inv(text)
+
+
 def apply(text):
-    text = pin_t4la_spec(pin_km_rop(pin_t7p4(pin_t4la_t4lp_t7a_bonus_fee(pin_t7a4_bonus_fee(pin_t4l_mt(pin_t4l_direct_fee_spec(pin_test_km_pt401(pin_test_fix_pt400(pin_fleet_0812_v2(pin_fleet_t4l_4wd(pin_prio_sale_way(pin_prio_dec_2026(pin_km_month_start(pin_km_rop(pin_t4l_4wd(pin_tplus_extra(pin_l6u4_ui(ensure_borderless(rename_trims(fix_code(fix_data(text))))))))))))))))))))))
-    return pin_km_debt_finalize(text)
+    text = fix_data(text)
+    text = fix_code(text)
+    text = rename_trims(text)
+    text = ensure_borderless(text)
+    text = pin_l6u4_ui(text)
+    text = pin_tplus_extra(text)
+    text = pin_t4l_4wd(text)
+    text = pin_km_rop(text)
+    text = pin_km_month_start(text)
+    text = pin_prio_dec_2026(text)
+    text = pin_prio_sale_way(text)
+    text = pin_fleet_t4l_4wd(text)
+    text = pin_fleet_0812_v2(text)
+    text = pin_test_fix_pt400(text)
+    text = pin_test_km_pt401(text)
+    text = pin_t4l_direct_fee_spec(text)
+    text = pin_t4l_mt(text)
+    text = pin_t7a4_bonus_fee(text)
+    text = pin_t4la_t4lp_t7a_bonus_fee(text)
+    text = pin_t7p4(text)
+    text = pin_km_rop(text)
+    text = pin_t4la_spec(text)
+    text = pin_jan2027_terms(text)
+    text = pin_km_debt_finalize(text)
+    return pin_jan2027_terms_inv(text)
 
 
 def main():

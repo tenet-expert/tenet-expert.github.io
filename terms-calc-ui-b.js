@@ -182,7 +182,13 @@
         </div>
         </div>`;
       }
-      const m0=KM_MODELS.find(x=>x.id===kmId)||KM_MODELS[0];
+      let kmPick=kmId;
+      if(kmVin){
+        const _kc=(typeof STOCK!=="undefined"?STOCK:[]).find(c=>c&&c.vin===kmVin);
+        if(_kc&&typeof kmPickId==="function"){ const _p=kmPickId(_kc,kmId); if(_p) kmPick=_p; }
+        else if(_kc&&typeof kmIdFromCar==="function"&&typeof pangoModelId==="function"){ const _p=pangoModelId(kmIdFromCar(_kc),_kc); if(_p) kmPick=_p; }
+      }
+      const m0=KM_MODELS.find(x=>x.id===kmPick)||KM_MODELS.find(x=>x.id===kmId)||KM_MODELS[0];
       const m=kmMgrModel(m0);/*km-mgr*/
       const mtPlain=!!(m&&m.id==="t4lmt");/*t4lmt-plain*/
       const noKM=mtPlain||(!!(m&&m.noKM)&&!ropOn);/*noKM*//*km-rop*/
@@ -509,7 +515,7 @@ select.km-term:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3
             ${useLoan
               ?`<label class="field" style="max-width:none"><span>Каско расширенное, ₽${noKM&&!mtPlain?" · минимум "+rub(cascoMin):""}</span><input id="kmPack" inputmode="numeric" value="${pack}" /></label>`
               :`<label class="field" style="max-width:none"><span>КАСКО, ₽${noKM&&!mtPlain?" · минимум "+rub(cascoMin):""}</span><input id="kmCasco" inputmode="numeric" value="${casco}" /></label>`}
-            ${mtPlain&&_pg?`<div class="note-box"><!--t4lmt-bg-note-->Без границ · до 31.12 (для изначально директовых авто): <b>${rub(_pg.cash)} ₽</b> нал / <b>${rub(_pg.ti)} ₽</b> с трейд-ин</div>`:""}
+            ${mtPlain&&_pg?`<div class="note-box"><!--t4lmt-bg-note-->Без границ · до 31.01 (для изначально директовых авто): <b>${rub(_pg.cash)} ₽</b> нал / <b>${rub(_pg.ti)} ₽</b> с трейд-ин</div>`:""}
             ${!noKM&&prio?`<div class="note-box">Приоритетный VIN ${escape(kmVin)}. ${lo===hi?"Фикс "+lo:("Коридор "+lo+" … "+hi)} тыс.</div>`:""}
             ${useLoan&&(mtPlain||(!showSplit&&!pShow))?`<p class="eyebrow" style="margin-top:12px">Первый взнос</p>
               <div class="down-mode">
