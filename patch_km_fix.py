@@ -2791,6 +2791,21 @@ def pin_jan2027_terms(text):
     if n:
         text = text2
         print("km-fix: jan2027 TERMS_BG_UNTIL")
+    try:
+        import patch_terms_sync as _ts
+
+        if hasattr(_ts, "ensure_tt9_inv_salon_rows"):
+            text = _ts.ensure_tt9_inv_salon_rows(text)
+    except Exception:
+        pass
+    if "tt9ub:{cash:" not in text and re.search(r"tt9u:\{cash:\d+,ti:\d+\}", text):
+        text = re.sub(
+            r"(tt9u:\{cash:\d+,ti:\d+\})",
+            r"\1,\n      tt9ub:{cash:3850000,ti:3750000}",
+            text,
+            count=1,
+        )
+        print("km-fix: jan2027 insert tt9ub PANGO_FIX fallback")
     return text
 
 
