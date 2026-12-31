@@ -185,7 +185,7 @@
       const id=typeof kmIdFromCar==="function"?kmIdFromCar(car):"";
       return !!(id && TPLUS_CHOICE.prices[id]);
     }
-    function isPangoDeal(car){
+    function isPangoDeal(car,id){
       if(!car) return false;
       if(car.invoice) return true;
       if(typeof isPangoBg==="function" && isPangoBg(car)) return true;

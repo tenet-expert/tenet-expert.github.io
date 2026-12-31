@@ -673,7 +673,7 @@ BG_BLOCK = r'''    /* TENET_BG_START 01.2027: аналог спеца до 31.01
       const id=typeof kmIdFromCar==="function"?kmIdFromCar(car):"";
       return !!(id && TPLUS_CHOICE.prices[id]);
     }
-    function isPangoDeal(car){
+    function isPangoDeal(car,id){
       if(!car) return false;
       if(car.invoice) return true;
       if(typeof isPangoBg==="function" && isPangoBg(car)) return true;
@@ -2368,7 +2368,7 @@ def pin_t4la_spec(text):
             text = text2
             print("km-fix: pin T4L Active spec mark")
     if "t4la:{cash:2300000,ti:2250000}" in text:
-        print("km-fix: pin T4L Active spec 2250/2200")
+        print("km-fix: pin T4L Active spec 2300/2250")
     return text
 
 
