@@ -88,9 +88,10 @@ def ensure_t9(text):
     Прайм 3 400 нал / 3 300 ТИ, Ультра 5 мест 3 700 / 3 600, Ультра 7 мест 3 800 / 3 700.
     Не восстанавливает старые 3 500 / 3 800 / 3 900."""
     pango = {
-        "tt9p": (3400000, 3300000),
-        "tt9u": (3700000, 3600000),
-        "tt9u7": (3800000, 3700000),
+        "tt9p": (3500000, 3400000),
+        "tt9u": (3800000, 3700000),
+        "tt9ub": (3850000, 3750000),
+        "tt9u7": (3900000, 3800000),
     }
     missing = []
     for key, (cash, ti) in pango.items():
@@ -109,9 +110,10 @@ def ensure_t9(text):
         )
         print("terms sync: insert T9 pango after t8u4")
     inv = [
-        (r'(model:"T9",trim:"(?:Prime 5 мест 4WD|Прайм 5 мест)",price:")[^"]+', r"\g<1>3 400 нал, 3 300 ТИ"),
-        (r'(model:"T9",trim:"(?:Ultra 5 мест 4WD|Ультра 5 мест)",price:")[^"]+', r"\g<1>3 700 нал, 3 600 ТИ"),
-        (r'(model:"T9",trim:"(?:Ultra 7 мест 4WD|Ультра 7 мест)",price:")[^"]+', r"\g<1>3 800 нал, 3 700 ТИ"),
+        (r'(model:"T9",trim:"(?:Prime 5 мест 4WD|Прайм 5 мест)",price:")[^"]+', r"\g<1>3 500 нал, 3 400 ТИ"),
+        (r'(model:"T9",trim:"(?:Ultra 5 мест 4WD · салон Black/Black|Ультра 5 мест · салон Black/Black)",price:")[^"]+', r"\g<1>3 800 нал, 3 700 ТИ"),
+        (r'(model:"T9",trim:"(?:Ultra 5 мест 4WD · салон Black/Brown|Ультра 5 мест · салон Black/Brown)",price:")[^"]+', r"\g<1>3 850 нал, 3 750 ТИ"),
+        (r'(model:"T9",trim:"(?:Ultra 7 мест 4WD|Ультра 7 мест)",price:")[^"]+', r"\g<1>3 900 нал, 3 800 ТИ"),
     ]
     for pat, repl in inv:
         text, n = re.subn(pat, repl, text)
@@ -459,10 +461,10 @@ def ensure_terms_date(text):
     if not m:
         return text
     d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
-    if (y, mo, d) >= (2026, 11, 22):
+    if (y, mo, d) >= (2027, 1, 1):
         return text
-    print("terms sync: pin TERMS_DATE 22.11.2026")
-    return text[:m.start()] + 'const TERMS_DATE = "22.11.2026"' + text[m.end():]
+    print("terms sync: pin TERMS_DATE 01.01.2027")
+    return text[:m.start()] + 'const TERMS_DATE = "01.01.2027"' + text[m.end():]
 
 
 def ensure_pango_rates(text):
@@ -550,13 +552,13 @@ def pin_a8_ultra_spec(text):
             needle = "t8u4:{cash:3300000,ti:3200000}"
             block2 = block.replace(
                 needle,
-                needle + ",\n      ta8u:{cash:3100000,ti:3000000}",
+                needle + ",\n      ta8u:{cash:3200000,ti:3100000}",
                 1,
             ) if needle in block else block
         else:
             block2 = re.sub(
                 r"ta8u:\{cash:\d+,ti:\d+\}",
-                "ta8u:{cash:3100000,ti:3000000}",
+                "ta8u:{cash:3200000,ti:3100000}",
                 block,
                 count=1,
             )
@@ -569,7 +571,7 @@ def pin_a8_ultra_spec(text):
     block = text[sp[0]:sp[1]]
     if 'model:"A8"' in block:
         return text
-    row = '{model:"A8",trim:"Ультра 2.0",price:"3 100 нал, 3 000 ТИ"}'
+    row = '{model:"A8",trim:"Ультра 2.0",price:"3 200 нал, 3 100 ТИ"}'
     if re.search(r'\{model:"T9"', block):
         block2 = re.sub(r'(\{model:"T9")', row + ",\n      " + r"\1", block, count=1)
     else:
@@ -1178,6 +1180,12 @@ def ensure_local(text):
         print("terms sync: borderless skipped:", e)
     text = pin_spec_today(text)
     text = pin_hide_yield_and_subtitle(text)
+    try:
+        import patch_km_fix
+        if hasattr(patch_km_fix, "pin_jan2027_terms"):
+            text = patch_km_fix.pin_jan2027_terms(text)
+    except Exception as e:
+        print("terms sync: jan2027 pin skipped:", e)
     try:
         import patch_km_fix
         if hasattr(patch_km_fix, "pin_km_month_start"):

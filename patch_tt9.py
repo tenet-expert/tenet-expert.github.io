@@ -5,7 +5,7 @@ import json, re
 
 TT9_VIN = "EDEHD24"
 T9_VIN = "EDEDD24"
-TT9_RRC = {True: 3949000, False: 4299000}  # prime / ultra
+TT9_RRC = {True: 3979000, False: 4329000}  # prime / ultra
 TIGGO_PRICES = {4335000, 4640000, 4710000}
 
 
@@ -118,7 +118,7 @@ def patch_html(html):
 
     html = html.replace(
         "t8u4:3885000,t9p:4335000,t9u:4640000,",
-        "t8u4:3885000,tt9p:3949000,tt9u:4299000,t9p:4335000,t9u:4640000,",
+        "t8u4:3885000,tt9p:3979000,tt9u:4329000,t9p:4335000,t9u:4640000,",
     )
 
     html = html.replace(
