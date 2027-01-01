@@ -1,9 +1,42 @@
 {
- "generated": "2026-12-31T04:41:02+00:00",
- "stock_updated": "31.12.2026 07:35 MSK",
+ "generated": "2027-01-01T04:36:35+00:00",
+ "stock_updated": "01.01.2027 07:31 MSK",
  "window_days": 14,
- "snapshots": 32,
+ "snapshots": 29,
  "events": [
+  {
+   "ts": "2027-01-01T08:36:19+04:00",
+   "updated": "01.01.2027 07:31 MSK",
+   "type": "unreserved",
+   "cat": "stock",
+   "vin": "EDELB31B6TE137600",
+   "model": "t4l",
+   "trim": "Прайм",
+   "color": "Белый",
+   "text": "Бронь снята: T4L Прайм"
+  },
+  {
+   "ts": "2027-01-01T08:36:19+04:00",
+   "updated": "01.01.2027 07:31 MSK",
+   "type": "unreserved",
+   "cat": "stock",
+   "vin": "EDEFD32BXTE151506",
+   "model": "t7",
+   "trim": "Актив 4WD",
+   "color": "Сине-зелёный",
+   "text": "Бронь снята: T7 Актив 4WD"
+  },
+  {
+   "ts": "2027-01-01T08:36:19+04:00",
+   "updated": "01.01.2027 07:31 MSK",
+   "type": "unreserved",
+   "cat": "stock",
+   "vin": "EDEFD32B2TE166534",
+   "model": "t7",
+   "trim": "Прайм 4WD",
+   "color": "Сине-зелёный",
+   "text": "Бронь снята: T7 Прайм 4WD"
+  },
   {
    "ts": "2026-12-30T18:16:58+04:00",
    "updated": "30.12.2026 17:11 MSK",
