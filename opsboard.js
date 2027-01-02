@@ -11,11 +11,13 @@ var OPS_DEF = {
       { from: 100, label: "план выполнен (100%+)" }
     ]
   },
+  /* Google-таблицы ежедневного трафика: ключ YYYY-MM → fileId. Вкладки «ДД.ММ» (как «30.12»). */
   sheets: {
     "2026-09": "1PvC2EbyeIIewE2PFPKYOI7dxZAEbGAAiwy6jtxLM5kg",
     "2026-10": "1QJ0Wng-oItBWPDw03PKZ-hTAteaYOvUQVOm-6pautVc",
     "2026-11": "1_QVDFtxqjB57DvB7EvoppUKX5Y9Ak9-4aKFac97ftTY",
-    "2026-12": "1RfAmjmO9yQxIgUuFqYHmZaCz4soj6JZJ7L1-UiOmDJY"
+    "2026-12": "1RfAmjmO9yQxIgUuFqYHmZaCz4soj6JZJ7L1-UiOmDJY",
+    "2027-01": "1cv1dja2F7_HF_LLk1LUgr6MjGekZniZDU6jJcx5Hgw8"
   }
 };
 var OPS_CFG = JSON.parse(JSON.stringify(OPS_DEF));
@@ -641,7 +643,7 @@ function opsFunnelPrevHtml(){
   var head = "<div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-dark\">ВОРОНКА</span><b>Воронка · " + opsEsc(OPS_MONTHS[+key.slice(5) - 1]) + "</b>" + (asof ? "<span class=\"ops-asof\">" + opsEsc(asof) + "</span>" : "") + "</div>";
   var inner;
   if (!OPS.months[key]) inner = "<p class=\"ops-note\">Загружаю данные трафика…</p>";
-  else if (!A) inner = "<p class=\"ops-note\">Не удалось получить таблицу трафика.</p>";
+  else if (!A) inner = "<p class=\"ops-note\">нет данных</p>";
   else {
     var roster = A.roster, me = opsMe();
     var personal = !opsIsTest() && roster.map(opsNorm).indexOf(me) >= 0;
@@ -852,7 +854,7 @@ function opsBonusPrevHtml(){
   var head = "<div class=\"ops-prev-head\"><span class=\"ops-prev-tag ops-tag-gold\">ЗП</span><b>Бонус к ЗП за выдачи · " + opsEsc(OPS_MONTHS[+key.slice(5) - 1].toLowerCase()) + "</b>" + (bsnap ? "<span class=\"ops-asof\">данные за " + opsEsc(bsnap.period) + " · без TENET+ (L4, L6)</span>" : "<span class=\"ops-asof\">без TENET+ (L4, L6)</span>") + "</div>";
   var inner;
   if (!m) inner = "<p class=\"ops-note\">Загружаю данные трафика…</p>";
-  else if (m.missing || m.fail) inner = "<p class=\"ops-note\">Не удалось получить таблицу трафика.</p>";
+  else if (m.missing || m.fail) inner = "<p class=\"ops-note\">нет данных</p>";
   else {
     var metric = OPS_CFG.bonus.metric === "contract" ? "contract" : "issue";
     var by = opsBonusAgg(m, key), roster = opsRoster();
@@ -1155,16 +1157,26 @@ function opsTabs(key){
   for (var d = 1; d <= last; d++) out.push(opsP2(d) + "." + opsP2(m));
   return out;
 }
+var OPS_CB_N = 0;
 function opsFetch(fileId, sheet){
   return new Promise(function(resolve){
-    var cb = "opsCb_" + String(fileId).slice(0, 5).replace(/\W/g, "_") + "_" + sheet.replace(/\W/g, "_");
+    var done = false;
+    function finish(v){ if (done) return; done = true; cleanup(); resolve(v); }
+    var cb = "opsCb_" + String(fileId).slice(0, 5).replace(/\W/g, "_") + "_" + sheet.replace(/\W/g, "_") + "_" + (++OPS_CB_N);
     var s = document.createElement("script");
-    var timer = setTimeout(function(){ cleanup(); resolve(null); }, 15000);
+    var timer = setTimeout(function(){ finish(null); }, 15000);
     function cleanup(){ clearTimeout(timer); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
-    window[cb] = function(res){ cleanup(); resolve(res || null); };
-    s.onerror = function(){ cleanup(); resolve(null); };
-    s.src = "https://docs.google.com/spreadsheets/d/" + fileId + "/gviz/tq?tqx=out:json;responseHandler:" + cb + "&sheet=" + encodeURIComponent(sheet) + "&t=" + Date.now();
-    document.head.appendChild(s);
+    window[cb] = function(res){
+      try {
+        if (!res || res.status === "error" || !res.table) finish(null);
+        else finish(res);
+      } catch (e) { finish(null); }
+    };
+    s.onerror = function(){ finish(null); };
+    try {
+      s.src = "https://docs.google.com/spreadsheets/d/" + fileId + "/gviz/tq?tqx=out:json;responseHandler:" + cb + "&sheet=" + encodeURIComponent(sheet) + "&t=" + Date.now();
+      document.head.appendChild(s);
+    } catch (e) { finish(null); }
   });
 }
 function opsCleanName(s){
@@ -1215,12 +1227,19 @@ function opsLoadMonth(key){
   OPS.loading[key] = (function step(i){
     if (i >= tabs.length) return Promise.resolve();
     return Promise.all(tabs.slice(i, i + 6).map(function(tb){
-      return opsFetch(id, tb).then(function(res){ if (res) okN++; return opsRows(res, tb, year); });
+      return opsFetch(id, tb).then(function(res){
+        if (res) okN++;
+        try { return opsRows(res, tb, year); } catch (e) { return []; }
+      }, function(){ return []; });
     })).then(function(parts){ parts.forEach(function(p){ all = all.concat(p); }); return step(i + 6); });
   })(0).then(function(){
     var rec = { at: Date.now(), rows: all, fail: tabs.length > 0 && okN === 0 };
     OPS.months[key] = rec; delete OPS.loading[key];
     if (!cur && !rec.fail) { try { localStorage.setItem("tenet-ops-m1-" + key, JSON.stringify(rec)); } catch (e) {} }
+    return rec;
+  }).catch(function(){
+    var rec = { at: Date.now(), rows: [], fail: true };
+    OPS.months[key] = rec; delete OPS.loading[key];
     return rec;
   });
   return OPS.loading[key];
@@ -1342,7 +1361,7 @@ function opsViewFunnel(){
   var bar = (asofFull ? "<p class=\"ops-asof ops-asof-big\">Воронка: " + opsEsc(asofFull) + "</p>" : "") + "<div class=\"ops-bar\">" + opsChip("period", "cur", "Этот месяц · " + OPS_MONTHS[+curKey.slice(5) - 1], OPS.period === "cur") + opsChip("period", "prev", "Прошлый · " + OPS_MONTHS[+prevKey.slice(5) - 1], OPS.period === "prev") + "</div>";
   var m = OPS.months[key];
   if (!m) return "<div class=\"ops\">" + head + bar + "<p class=\"ops-note\">Загружаю таблицы трафика…</p></div>";
-  if (m.missing || m.fail) return "<div class=\"ops\">" + head + bar + "<div class=\"card ops-card\"><p>Не удалось получить таблицу трафика за " + opsPeriodTitle(key) + ". Проверьте интернет и повторите позже.</p></div></div>";
+  if (m.missing || m.fail) return "<div class=\"ops\">" + head + bar + "<div class=\"card ops-card\"><p>нет данных</p></div></div>";
   var by = opsAgg(m.rows), roster = opsRoster();
   var deptNames = roster.map(opsNorm);
   var dept = opsZero("Отдел");
@@ -1421,7 +1440,7 @@ function opsViewBonus(){
   var warn = "";
   var topNote = opsBonusTopNote(key);
   if (!m) return "<div class=\"ops\">" + head + warn + bar + topNote + "<p class=\"ops-note\">Загружаю таблицы трафика…</p></div>";
-  if (m.missing || m.fail) return "<div class=\"ops\">" + head + warn + bar + topNote + "<div class=\"card ops-card\"><p>Не удалось получить таблицу трафика.</p></div></div>";
+  if (m.missing || m.fail) return "<div class=\"ops\">" + head + warn + bar + topNote + "<div class=\"card ops-card\"><p>нет данных</p></div></div>";
   var metric = OPS_CFG.bonus.metric === "contract" ? "contract" : "issue";
   var mName = metric === "contract" ? "контракты" : "выдачи";
   var by = opsBonusAgg(m, key), roster = opsRoster();
